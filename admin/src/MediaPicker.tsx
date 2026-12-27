@@ -1,9 +1,11 @@
 import { useState } from 'preact/hooks';
+import { motion } from '../../shared/content.ts';
 import { formatSize, thumbnail, type Media } from './api.ts';
+import { Icon } from './icons.tsx';
 import { uploadFile } from './images.ts';
 import { Dialog, Drop, notifyError } from './ui.tsx';
 
-export const acceptedTypes = { image: 'image/jpeg,image/png,image/webp', pdf: 'application/pdf' };
+export const acceptedTypes = { image: 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm', pdf: 'application/pdf' };
 
 /** Uploads files one after another and reports progress over the whole set. */
 export function useUploads(onDone: (added: Media[]) => void) {
@@ -26,9 +28,10 @@ export function useUploads(onDone: (added: Media[]) => void) {
 }
 
 export function MediaTile({ media }: { media: Media }) {
+  const moving = motion(media);
   return (
     <>
-      <span class="tile-image">{media.kind === 'image' ? <img src={thumbnail(media)} alt={media.alt} loading="lazy" /> : <span>PDF</span>}</span>
+      <span class="tile-image">{media.kind === 'image' ? <img src={thumbnail(media)} alt={media.alt} loading="lazy" /> : <Icon name="pdf" />}{moving && <span class="badge">{moving.name.endsWith('gif') ? 'GIF' : 'Video'}</span>}</span>
       <span class="tile-name">{media.filename}</span>
       <span class="tile-size">{formatSize(media.size)}</span>
     </>

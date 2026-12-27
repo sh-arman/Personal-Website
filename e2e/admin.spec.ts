@@ -38,6 +38,9 @@ test('the overview counts the imported content', async ({ page }) => {
   await page.goto('/admin/');
   await expect(page.getByRole('row', { name: /Publications/ })).toContainText('13');
   await expect(page.getByRole('row', { name: /Projects/ })).toContainText('8');
+  await page.getByRole('row', { name: /Projects/ }).getByRole('link', { name: '8' }).click();
+  await expect(page.locator('.item-title')).toHaveCount(8);
+  await page.getByRole('link', { name: 'Overview' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Download a backup' }).click();
   expect(readFileSync(await (await download).path(), 'utf8')).toContain('INSERT OR REPLACE INTO publications');
@@ -98,6 +101,49 @@ test('lists can be searched, filtered and reordered', async ({ page }) => {
   expect((await published()).publications[0]!.title).toBe(second);
 });
 
+test('an item is published and taken down from the list', async ({ page }) => {
+  await page.goto('/admin/#/projects?status=draft');
+  const row = page.locator('.items li', { hasText: 'Maxpro MUPS' });
+  await row.getByLabel('More for Maxpro MUPS').click();
+  await row.getByRole('button', { name: 'Publish' }).click();
+  await expect(notice(page)).toContainText('Published.');
+  await expect(row).toHaveCount(0);
+  expect((await published()).projects.some((item) => item.name === 'Maxpro MUPS')).toBe(true);
+  await page.getByRole('button', { name: /^Published/ }).click();
+  await row.getByLabel('More for Maxpro MUPS').click();
+  await row.getByRole('button', { name: 'Unpublish' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Unpublish' }).click();
+  await expect(notice(page)).toContainText('Unpublished.');
+  expect((await published()).projects.some((item) => item.name === 'Maxpro MUPS')).toBe(false);
+});
+
+test('short entries are added, edited, moved and removed as chips', async ({ page }) => {
+  await page.goto('/admin/#/projects/new');
+  await page.getByLabel('Name').fill('Chips');
+  const input = page.getByLabel('Technologies and tools', { exact: true });
+  const chips = page.locator('[data-field=technologies] .chip');
+  await input.pressSequentially('Python, Python 3');
+  await input.press('Enter');
+  await input.pressSequentially('Rust');
+  await expect(chips).toHaveText(['Python', 'Python 3']);
+  await page.getByRole('button', { name: 'Python 3' }).click();
+  await expect(chips).toHaveCount(3);
+  await page.getByLabel('Edit Technologies and tools 2').fill('PyTorch');
+  await page.getByRole('button', { name: 'Move PyTorch earlier' }).click();
+  await page.getByLabel('Edit Technologies and tools 1').press('Enter');
+  await expect(chips).toHaveText(['PyTorch', 'Python', 'Rust']);
+  await page.getByRole('button', { name: 'Rust' }).click();
+  await page.getByRole('button', { name: 'Remove Rust' }).click();
+  await input.pressSequentially('Go');
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(notice(page)).toContainText('Only you can see this');
+  await page.reload();
+  await expect(chips).toHaveText(['PyTorch', 'Python', 'Go']);
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await expect(notice(page)).toContainText('Moved to the trash.');
+});
+
 test('an article with code and images is written, previewed, published and built', async ({ page }) => {
   await page.goto('/admin/#/posts/new');
   await page.getByLabel('Title').first().fill('Reading Grad-CAM maps');
@@ -125,11 +171,14 @@ test('an article with code and images is written, previewed, published and built
   await page.getByLabel('Tags').fill('XAI, PyTorch');
 
   await page.getByRole('button', { name: 'Preview' }).click();
-  const frame = page.frameLocator('dialog iframe');
+  const frame = page.frameLocator('.preview iframe');
   await expect(frame.getByRole('heading', { name: 'Reading Grad-CAM maps' })).toBeVisible();
   await expect(frame.locator('.hljs-keyword')).toHaveText('import');
   await expect.poll(() => frame.locator('.article figure img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await page.getByLabel('Title').first().fill('Reading Grad-CAM maps, live');
+  await expect(frame.getByRole('heading', { name: 'Reading Grad-CAM maps, live' })).toBeVisible();
+  await page.getByLabel('Title').first().fill('Reading Grad-CAM maps');
+  await page.getByRole('button', { name: 'Close preview' }).click();
 
   await page.getByRole('button', { name: 'Publish' }).click();
   await expect(page.locator('.editor .error')).toHaveCount(0);
@@ -168,6 +217,27 @@ test('images and PDFs can be uploaded, described and deleted', async ({ page }) 
   expect(Object.values((await published()).media)[0]!.alt).toBe('A portrait');
 });
 
+test('a video and a GIF are uploaded with a still picture', async ({ page }) => {
+  await page.goto('/admin/#/projects/new');
+  await page.getByLabel('Name').fill('Moving picture');
+  const field = page.locator('[data-field=thumbnail]');
+  await field.locator('input[type=file]').setInputFiles(join(import.meta.dirname, 'clip.webm'));
+  await expect(field.getByText('clip.webm')).toBeVisible();
+  await expect.poll(() => field.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(64);
+  await page.getByRole('button', { name: 'Preview', exact: true }).click();
+  await expect(page.frameLocator('.preview iframe').locator('video[src$="video.webm"]')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(notice(page)).toContainText('Only you can see this');
+
+  await page.goto('/admin/#/media');
+  await page.locator('input[type=file]').setInputFiles(join(import.meta.dirname, 'dot.gif'));
+  await page.getByRole('button', { name: /dot\.gif/ }).click();
+  await expect(page.getByRole('dialog').locator('img[src$="animation.gif"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: /clip\.webm/ }).click();
+  await expect.poll(() => page.getByRole('dialog').locator('video').evaluate((video: HTMLVideoElement) => video.readyState)).toBeGreaterThan(0);
+});
+
 test('a resume is uploaded, activated and replaced', async ({ page }) => {
   await page.goto('/admin/#/resumes');
   for (const name of ['first', 'second']) {
@@ -188,11 +258,13 @@ test('the profile can be edited and published', async ({ page }) => {
   await page.getByRole('button', { name: 'Publish' }).click();
   await expect(notice(page)).toContainText('Published.');
   expect((await published()).profile.title).toBe('Machine Learning Researcher');
-  await page.getByRole('button', { name: 'Preview' }).click();
-  await expect(page.frameLocator('dialog iframe').locator('.role')).toHaveText('Machine Learning Researcher');
+  await page.getByRole('button', { name: 'Preview', exact: true }).click();
+  await expect(page.frameLocator('.preview iframe').locator('.role')).toHaveText('Machine Learning Researcher');
 });
 
 test('a message sent from the built website reaches the dashboard', async ({ page, context }) => {
+  // Without the test build, this would open the real website and send its owner a message.
+  expect(builtSite, 'the article test must run first').not.toBe('');
   await context.route('https://sh-arman.github.io/**', (route) => {
     const path = new URL(route.request().url()).pathname.replace('/home/', '');
     return route.fulfill({ path: join(builtSite, 'dist', path || 'index.html') });
@@ -210,15 +282,18 @@ test('a message sent from the built website reaches the dashboard', async ({ pag
   await form.getByRole('button', { name: 'Send message' }).click();
   await expect(form.getByRole('status')).toContainText('Thank you');
   await page.goto('http://localhost:8788/admin/#/messages');
+  await expect(page.getByRole('link', { name: 'Contact messages 1 unread' })).toBeVisible();
   await page.getByText('Collaboration').click();
-  await expect(page.getByText('Hello there, <b>Arman</b>.')).toBeVisible();
+  await expect(page.locator('.message-text')).toHaveText('Hello there, <b>Arman</b>.');
+  await expect(page.getByRole('link', { name: 'Contact messages', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Delete' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByText('No messages yet.')).toBeVisible();
 });
 
-test('the dashboard has no accessibility problems and fits a phone', async ({ page }) => {
-  for (const [path, ready] of [['', 'Recently edited'], ['publications', 'Add publication'], ['posts/new', 'Article'], ['profile', 'Biography'], ['media', 'choose files'], ['resumes', 'Active']] as const) {
+for (const colorScheme of ['light', 'dark'] as const) test(`the dashboard has no accessibility problems and fits a phone, ${colorScheme}`, async ({ page }) => {
+  await page.emulateMedia({ colorScheme });
+  for (const [path, ready] of [['', 'Recently edited'], ['publications', 'Add publication'], ['posts/new', 'Article'], ['profile', 'Biography'], ['media', 'choose files'], ['resumes', 'On the website']] as const) {
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/admin/#/${path}`);
