@@ -29,8 +29,8 @@ const filesName = `${database.database_name}-files`;
 // 1. What is there now
 const secretNames = ['ADMIN_EMAIL', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GITHUB_TOKEN'];
 const apiUrl = process.env.CLOUDFLARE_API_BASE_URL ?? 'https://api.cloudflare.com/client/v4';
-async function readBindings() {
-  const response = await fetch(`${apiUrl}/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/workers/scripts/${config.name}/settings`, {
+async function readBindings(name = config.name) {
+  const response = await fetch(`${apiUrl}/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/workers/scripts/${name}/settings`, {
     headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` },
   });
   if (response.status === 404) return [];
@@ -38,6 +38,11 @@ async function readBindings() {
   return (await response.json()).result.bindings;
 }
 const before = await readBindings();
+// Deploying under the new name first would create a second, empty backend and block the rename.
+const oldName = 'personal-website-cms';
+if (!before.length && (await readBindings(oldName)).length) {
+  throw new Error(`Rename the Worker "${oldName}" to "${config.name}" in Cloudflare first (its Settings page), then run this again. Nothing was changed.`);
+}
 // Wrangler prints values that were saved as Text. GitHub hides them from the public log from here on.
 const asText = before.filter(({ type, name }) => type === 'plain_text' && secretNames.includes(name));
 for (const { text } of asText) if (text) console.log(`::add-mask::${text}`);

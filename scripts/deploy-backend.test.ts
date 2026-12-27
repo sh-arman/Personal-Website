@@ -14,11 +14,12 @@ import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
  */
 interface Binding { type: string; name: string; text?: string; [key: string]: unknown }
 const root = join(import.meta.dirname, '..');
-const name = 'personal-website-cms';
+const name = 'admin';
 let bindings: Binding[] | null;
 let database: DatabaseSync;
 let calls: string[];
 let loginWorks: boolean;
+let renamed: boolean;
 
 const formOf = async (request: IncomingMessage, body: Buffer) =>
   new Response(new Uint8Array(body), { headers: { 'Content-Type': request.headers['content-type']! } }).formData();
@@ -53,6 +54,7 @@ const server = createServer(async (request, response) => {
   if (path === `${script}/assets-upload-session`) return send({ jwt: 'done', buckets: [] });
   if (path === `${script}/subdomain`) return send({ enabled: true, previews_enabled: false });
   if (path === `/workers/workers/${name}`) return send({ id: name, subdomain: { enabled: true, previews_enabled: false } });
+  if (path === '/workers/scripts/personal-website-cms/settings') return renamed ? send(null, 404) : send({ bindings: [{ type: 'd1', name: 'DB', id: 'database-1' }] });
   if (path === `${script}/settings`) return bindings ? send({ bindings }) : send(null, 404);
   if (path === `${script}/secrets`) return send(bindings?.filter(({ type }) => type === 'secret_text').map(({ type, name: secret }) => ({ type, name: secret })));
   if (path === script && request.method === 'PUT' || path === `${script}/versions` && request.method === 'POST') {
@@ -87,6 +89,7 @@ afterAll(() => { server.close(); });
 beforeEach(() => {
   calls = [];
   loginWorks = true;
+  renamed = true;
   database = new DatabaseSync(':memory:');
   const folder = join(root, 'worker/migrations');
   for (const file of ['0001_initial.sql', '0002_publication_authors.sql', '0003_links_and_second_email.sql']) database.exec(readFileSync(join(folder, file), 'utf8'));
@@ -133,6 +136,15 @@ it.each([
   change();
   const { ok, output } = await deploy();
   expect(output).toContain(message);
+  expect(ok).toBe(false);
+  expect(calls.filter((call) => !call.startsWith('GET'))).toEqual([]);
+}, 60_000);
+
+it('stops before changing anything while the backend still has its old name', async () => {
+  bindings = null;
+  renamed = false;
+  const { ok, output } = await deploy();
+  expect(output).toContain('Rename the Worker "personal-website-cms" to "admin"');
   expect(ok).toBe(false);
   expect(calls.filter((call) => !call.startsWith('GET'))).toEqual([]);
 }, 60_000);

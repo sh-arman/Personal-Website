@@ -60,7 +60,7 @@ The run creates the database and file storage, copies the current website conten
 
 ## 6. Give the backend its secrets, and choose the administrator
 
-In Cloudflare, open **Workers & Pages**, then **personal-website-cms**, then **Settings**, then **Variables and Secrets**. Add these four and choose **Deploy**.
+In Cloudflare, open **Workers & Pages**, then **admin**, then **Settings**, then **Variables and Secrets**. Add these four and choose **Deploy**.
 
 **Set the type of each one to Secret, not Text.** Cloudflare starts with Text, which leaves the value readable in the dashboard and to the deployment.
 

@@ -25,11 +25,20 @@ Add migrations as new numbered files in `worker/migrations/`. Never edit one tha
 
 GitHub Pages addresses follow the repository name, and **old addresses stop working**. After a rename or a new domain, run **Deploy website** and then **Deploy backend**. Both pick up the new address. The publishing token keeps working. Update links on LinkedIn, Google Scholar and your CV yourself.
 
+## Change the dashboard's address
+
+The address is `https://<Worker name>.<account subdomain>.workers.dev/admin/`. The website stores it in `content/site.json` (`apiOrigin`) for the contact form, files and the `/admin/` shortcut.
+
+1. In Google, add the new address, ending in `/auth/callback`, to the client's redirect addresses. Keep the old one for now.
+2. In Cloudflare, rename the Worker or change the account subdomain. The database, files and secrets belong to the Worker and the account, not to the address. The next deployment checks that they are all still there.
+3. If the Worker was renamed, change `name` in `worker/wrangler.jsonc` to match, and `apiOrigin` in `content/site.json`. Merge, then run **Deploy backend**. A name that does not match would create a second backend.
+4. Sign in at the new address and publish anything once. Then remove the old redirect address in Google.
+
 ## Go back to an earlier version
 
 - **One item:** choose **Unpublish**, or edit it and publish again. Deleted items can be restored from the trash.
 - **The website:** in [Deploy website](https://github.com/sh-arman/home/actions/workflows/deploy-site.yml), open the last good run and choose **Re-run all jobs**. For a code change, revert its pull request.
-- **The backend:** in Cloudflare, open **personal-website-cms**, then **Deployments**, and roll back to an earlier version. This does not undo migrations.
+- **The backend:** in Cloudflare, open **admin**, then **Deployments**, and roll back to an earlier version. This does not undo migrations.
 - **The database:** D1 keeps 7 days of history on the free plan. `npx wrangler d1 time-travel restore personal-website --timestamp=<time>`
 
 ## Back up and restore
