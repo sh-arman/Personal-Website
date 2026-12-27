@@ -1,40 +1,26 @@
+import { deleteFromDrive, downloadFromDrive } from './drive.ts';
 import type { Env } from './env.ts';
-import { ApiError } from './errors.ts';
+import { ApiError, log } from './errors.ts';
 
-/**
- * Files live in R2 when it is turned on, and in Workers KV otherwise. KV needs no payment card.
- * Reads try both, so turning R2 on later does not break files that were uploaded before.
- */
-const limitBytes = (env: Env) => (env.FILES_R2 ? 9_000_000_000 : 900_000_000);
+const copySeconds = 60 * 24 * 60 * 60;
 
-export const storageName = (env: Env) => (env.FILES_R2 ? 'R2' : 'KV');
-
-export async function usedBytes(env: Env) {
-  const row = await env.DB.prepare(
-    'SELECT (SELECT COALESCE(SUM(size), 0) FROM media) + (SELECT COALESCE(SUM(size), 0) FROM resumes) AS used',
-  ).first<{ used: number }>();
-  return { used: row?.used ?? 0, limit: limitBytes(env) };
+/** A public file is copied to KV when it is first visited, so visitors do not wait for Google Drive or depend on it. */
+export async function getPublicFile(env: Env, key: string): Promise<ReadableStream | ArrayBuffer | null> {
+  const copy = await env.FILES_KV.get(key, 'stream');
+  if (copy) return copy;
+  const data = await (await downloadFromDrive(env, key))?.arrayBuffer();
+  if (!data) return null;
+  await env.FILES_KV.put(key, data, { expirationTtl: copySeconds }).catch((error) => log('copy_failed', { key, message: String(error) }));
+  return data;
 }
 
-/** Stops uploads before the free allowance runs out, so storage can never cost money. */
-export async function ensureRoom(env: Env, incoming: number) {
-  const { used, limit } = await usedBytes(env);
-  if (used + incoming > limit) throw new ApiError(413, 'storage_full', 'The free storage is almost full. Delete files you no longer use.');
+export const getPrivateFile = async (env: Env, key: string) => (await downloadFromDrive(env, key))?.body ?? null;
+
+/** Never fails: a file that could not be deleted is logged and stays in the Drive folder. */
+export async function deleteFiles(env: Env, keys: string[]) {
+  const results = await Promise.allSettled([deleteFromDrive(env, keys), ...keys.map((key) => env.FILES_KV.delete(key))]);
+  if (results.some(({ status }) => status === 'rejected')) log('orphan_files', { keys });
 }
-
-export const putFile = async (env: Env, key: string, data: ArrayBuffer) => {
-  if (env.FILES_R2) await env.FILES_R2.put(key, data);
-  else await env.FILES_KV.put(key, data);
-};
-
-export async function getFile(env: Env, key: string): Promise<ReadableStream | null> {
-  const object = await env.FILES_R2?.get(key);
-  return object?.body ?? env.FILES_KV.get(key, 'stream');
-}
-
-export const deleteFiles = async (env: Env, keys: string[]) => {
-  await Promise.all([env.FILES_R2?.delete(keys), ...keys.map((key) => env.FILES_KV.delete(key))]);
-};
 
 const startsWith = (bytes: Uint8Array, signature: number[], offset = 0) => signature.every((byte, i) => bytes[offset + i] === byte);
 

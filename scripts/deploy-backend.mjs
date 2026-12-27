@@ -1,5 +1,5 @@
 // Creates what is missing on Cloudflare, updates the database and deploys the backend. Safe to run again.
-// Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Set USE_R2=true to store new files in R2.
+// Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -33,10 +33,6 @@ const ensure = (find, create) => {
 };
 database.database_id = ensure(findDatabase, () => wrangler('d1', 'create', database.database_name));
 files.id = ensure(findFiles, () => wrangler('kv', 'namespace', 'create', filesName));
-if (process.env.USE_R2 === 'true') {
-  if (!wrangler('r2', 'bucket', 'list').includes(filesName)) wrangler('r2', 'bucket', 'create', filesName);
-  config.r2_buckets = [{ binding: 'FILES_R2', bucket_name: filesName }];
-}
 writeFileSync(configFile, JSON.stringify(config, null, 2));
 
 const remote = ['--remote', '-c', configFile];

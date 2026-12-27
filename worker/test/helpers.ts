@@ -51,9 +51,7 @@ const blobSha = async (text: string) => {
 /** A stand-in for the GitHub contents API that enforces the same "file changed" rule. */
 export function fakeGitHub() {
   const state = { text: '', commits: [] as string[], failWith: 0, conflicts: 0, authorization: '' };
-  vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) => {
-    const url = new URL(input instanceof Request ? input.url : input);
-    if (url.hostname !== 'api.github.com') throw new Error(`Unexpected request to ${url.hostname}`);
+  const answer = async (_url: URL, init?: RequestInit) => {
     state.authorization = new Headers(init?.headers).get('Authorization') ?? '';
     if (state.failWith) return Response.json({ message: 'no' }, { status: state.failWith });
     if (init?.method !== 'PUT') return state.text ? Response.json({ sha: await blobSha(state.text) }) : new Response(null, { status: 404 });
@@ -62,8 +60,66 @@ export function fakeGitHub() {
     state.text = new TextDecoder().decode(Uint8Array.from(atob(body.content), (char) => char.charCodeAt(0)));
     state.commits.push(body.message);
     return Response.json({ commit: { sha: `commit-${state.commits.length}` } });
+  };
+  return Object.assign(state, { answer, site: () => JSON.parse(state.text) as SiteContent });
+}
+
+/** A stand-in for Google's token endpoint and Drive. It only accepts files for the folder it knows. */
+export function fakeDrive() {
+  const files = new Map<string, { name: string; data: ArrayBuffer }>();
+  const state = {
+    files, folder: 'folder-the-owner-chose', permissionIds: ['owner'], revoked: false, refuse: null as { status: number; reason: string } | null,
+    downloads: 0, tokenRequest: new URLSearchParams(), tokens: { access_token: 'drive-access', refresh_token: 'drive-refresh', expires_in: 3600 } as Record<string, unknown>,
+  };
+  const names = new Map<string, string>();
+  const missing = () => Response.json({ error: { errors: [{ reason: 'notFound' }] } }, { status: 404 });
+  const answer = async (url: URL, init?: RequestInit) => {
+    if (url.hostname === 'oauth2.googleapis.com') {
+      state.tokenRequest = new URLSearchParams(String(init?.body));
+      return state.revoked ? Response.json({ error: 'invalid_grant' }, { status: 400 }) : Response.json(state.tokens);
+    }
+    if (new Headers(init?.headers).get('Authorization') !== 'Bearer drive-access') return Response.json({}, { status: 401 });
+    if (state.refuse) return Response.json({ error: { errors: [{ reason: state.refuse.reason }] } }, { status: state.refuse.status });
+    const id = url.pathname.split('/files/')[1] ?? '';
+    if (init?.method === 'POST') {
+      const { name, parents } = JSON.parse(String(init.body)) as { name: string; parents: string[] };
+      if (parents[0] !== state.folder) return missing();
+      const created = crypto.randomUUID();
+      names.set(created, name);
+      if (!url.pathname.startsWith('/upload/')) {
+        files.set(created, { name, data: new ArrayBuffer(0) });
+        return Response.json({ id: created, permissionIds: state.permissionIds });
+      }
+      return new Response(null, { headers: { Location: `https://www.googleapis.com/upload/files/${created}` } });
+    }
+    if (init?.method === 'PUT') {
+      files.set(id, { name: names.get(id)!, data: init.body as ArrayBuffer });
+      return Response.json({ id });
+    }
+    if (init?.method === 'DELETE') return files.delete(id) ? new Response(null, { status: 204 }) : missing();
+    state.downloads++;
+    return files.has(id) ? new Response(files.get(id)!.data) : missing();
+  };
+  return Object.assign(state, { answer });
+}
+
+export function stubFetch(github: ReturnType<typeof fakeGitHub>, drive: ReturnType<typeof fakeDrive>) {
+  vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    if (url.hostname === 'api.github.com') return github.answer(url, init);
+    if (url.hostname.endsWith('.googleapis.com')) return drive.answer(url, init);
+    throw new Error(`Unexpected request to ${url.hostname}`);
   });
-  return Object.assign(state, { site: () => JSON.parse(state.text) as SiteContent });
+}
+
+/** Goes through the connect flow the way a browser does. */
+export async function connectDrive(cookie: string, picked = 'folder-the-owner-chose') {
+  const start = await call('/auth/drive', { headers: { Cookie: cookie, 'CF-Connecting-IP': crypto.randomUUID() } });
+  const google = new URL(start.headers.get('Location')!);
+  const flow = start.headers.get('Set-Cookie')!.split(';')[0]!;
+  const query = new URLSearchParams({ state: google.searchParams.get('state')!, code: 'code', ...(picked && { picked_file_ids: picked }) });
+  const response = await call(`/auth/callback?${query}`, { headers: { Cookie: flow, 'CF-Connecting-IP': crypto.randomUUID() } });
+  return { google, result: new URL(response.headers.get('Location')!, origin).searchParams.get('drive') };
 }
 
 export const values = (name: CollectionName, own: Record<string, unknown>) => ({ ...emptyItem(collections[name]), ...own });

@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { isCollectionName, type CollectionName } from '../../shared/schema.ts';
 import { auth, requireAdmin, requireSameOrigin } from './auth.ts';
 import { deleteMessage, listMessages, markMessage, receiveMessage } from './contact.ts';
+import { driveStatus } from './drive.ts';
 import type { App } from './env.ts';
 import { ApiError, log, notFound } from './errors.ts';
 import { getItem, listItems, publishItem, purgeItem, reorderItems, restoreItem, saveItem, trashItem, unpublishItem } from './items.ts';
@@ -65,6 +66,7 @@ admin.use(requireAdmin, requireSameOrigin, async (c, next) => {
 
 admin.get('/session', (c) => c.json({ email: c.get('adminEmail'), siteUrl: c.env.SITE_URL }));
 admin.get('/overview', async (c) => c.json(await overview(c.env)));
+admin.get('/storage', async (c) => c.json(await driveStatus(c.env)));
 admin.get('/status', async (c) => c.json(await publishStatus(c.env)));
 admin.get('/preview', async (c) => c.json(await buildContent(c.env, originOf(c.req.raw), 'preview')));
 admin.post('/sync', async (c) => c.json(await syncSite(c.env, originOf(c.req.raw), 'update site')));

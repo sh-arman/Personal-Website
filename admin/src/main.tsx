@@ -5,7 +5,7 @@ import './admin.css';
 import { api, type PublishState } from './api.ts';
 import { EditPage, ListPage, MediaPage, MessagesPage, OverviewPage, ResumesPage } from './pages.tsx';
 import { useRoute } from './router.ts';
-import { ConfirmHost, Dialog, notifyError, notifyPublished, Notices } from './ui.tsx';
+import { ConfirmHost, Dialog, notify, notifyError, notifyPublished, Notices } from './ui.tsx';
 
 const menu: [string, string][] = [
   ['', 'Overview'],
@@ -17,6 +17,14 @@ const loginNotes: Record<string, string> = {
   failed: 'The login did not finish. Please try again.',
   setup: 'Google login is not set up yet. Follow the setup guide in the repository.',
 };
+const driveNotes: Record<string, string> = {
+  connected: 'Google Drive is connected. New files go to the folder you chose.',
+  temporary: 'Google Drive is connected, but Google will end the access in a few days. Set the app to "In production" (setup guide, step 4), then connect again.',
+  folder: 'No usable folder was chosen. Pick a folder in your Drive that you can add files to.',
+  shared: 'That folder is open to anyone with the link, so your private files would be too. Set it to "Restricted" in Google Drive, then connect again.',
+  failed: 'Google Drive was not connected. Please try again.',
+};
+const driveResult = new URLSearchParams(location.search).get('drive') ?? '';
 const stateLabels: Record<PublishState['state'], string> = {
   never: '', live: 'Website is up to date', building: 'Website is updating…', unknown: 'Sent to the website', failed: 'Website was not updated', build_failed: 'The website build failed',
 };
@@ -68,6 +76,7 @@ function App() {
     addEventListener('signed-out', end);
     return () => removeEventListener('signed-out', end);
   }, []);
+  useEffect(() => { if (session && driveNotes[driveResult]) notify(driveNotes[driveResult], driveResult !== 'connected'); }, [session]);
   useEffect(() => setMenuOpen(false), [route]);
   if (session === undefined) return <p class="empty">Loading…</p>;
   if (session === null) return <Login />;

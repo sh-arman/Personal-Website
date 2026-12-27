@@ -2,11 +2,14 @@ import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { base64Url, digest, randomToken, toHex } from './crypto.ts';
+import { connectDrive, driveScope, requestTokens } from './drive.ts';
 import type { App, Env } from './env.ts';
 import { ApiError, log } from './errors.ts';
 
 const sessionCookie = '__Host-session';
 const loginCookie = '__Host-login';
+const driveCookie = '__Host-drive';
+const flowCookie = { path: '/', httpOnly: true, secure: true, sameSite: 'Lax', maxAge: 600 } as const;
 const sessionSeconds = 12 * 60 * 60;
 const idleSeconds = 2 * 60 * 60;
 const googleKeys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
@@ -45,6 +48,20 @@ export const requireSameOrigin: MiddlewareHandler<App> = async (c, next) => {
   await next();
 };
 
+const googleUrl = async (c: Context<App>, state: string, verifier: string, params: Record<string, string>) =>
+  `https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
+    client_id: c.env.GOOGLE_CLIENT_ID ?? '',
+    redirect_uri: callbackUrl(c),
+    response_type: 'code',
+    state,
+    code_challenge: base64Url(await digest('SHA-256', verifier)),
+    code_challenge_method: 'S256',
+    ...params,
+  })}`;
+
+const exchangeCode = (c: Context<App>, code: string, verifier: string) =>
+  requestTokens(c.env, { grant_type: 'authorization_code', code, redirect_uri: callbackUrl(c), code_verifier: verifier });
+
 export const auth = new Hono<App>();
 
 auth.use(async (c, next) => {
@@ -59,39 +76,50 @@ auth.use(async (c, next) => {
 auth.get('/login', async (c) => {
   if (!c.env.GOOGLE_CLIENT_ID || !c.env.GOOGLE_CLIENT_SECRET || !c.env.ADMIN_EMAIL) return backToLogin(c, 'setup');
   const [state, nonce, verifier] = [randomToken(), randomToken(), randomToken()];
-  setCookie(c, loginCookie, `${state}.${nonce}.${verifier}`, { path: '/', httpOnly: true, secure: true, sameSite: 'Lax', maxAge: 600 });
-  const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-  url.search = new URLSearchParams({
-    client_id: c.env.GOOGLE_CLIENT_ID,
-    redirect_uri: callbackUrl(c),
-    response_type: 'code',
-    scope: 'openid email',
-    state,
-    nonce,
-    code_challenge: base64Url(await digest('SHA-256', verifier)),
-    code_challenge_method: 'S256',
-    prompt: 'select_account',
-  }).toString();
-  return c.redirect(url.href);
+  setCookie(c, loginCookie, `${state}.${nonce}.${verifier}`, flowCookie);
+  return c.redirect(await googleUrl(c, state, verifier, { scope: 'openid email', nonce, prompt: 'select_account' }));
 });
+
+/**
+ * Asks for access to one Drive folder. Google shows its own folder picker, and the backend can use nothing outside that folder.
+ * The state cookie can only come from here, so it proves that the administrator started the request.
+ */
+auth.get('/drive', requireAdmin, async (c) => {
+  const [state, verifier] = [randomToken(), randomToken()];
+  setCookie(c, driveCookie, `${state}.${verifier}`, flowCookie);
+  return c.redirect(await googleUrl(c, state, verifier, {
+    scope: driveScope, access_type: 'offline', prompt: 'consent',
+    trigger_onepick: 'true', allow_folder_selection: 'true', mimetypes: 'application/vnd.google-apps.folder',
+  }));
+});
+
+async function finishDrive(c: Context<App>, verifier: string) {
+  const back = (result: string) => c.redirect(`/admin/?drive=${result}`);
+  const { code, picked_file_ids: folder = '' } = c.req.query();
+  if (!code) return back('failed');
+  if (!/^[\w-]{10,100}$/.test(folder)) return back('folder');
+  const { ok, status, tokens } = await exchangeCode(c, code, verifier);
+  if (!ok || !tokens.access_token || !tokens.refresh_token) {
+    log('drive_error', { step: 'token_exchange', status, reason: tokens.error });
+    return back('failed');
+  }
+  return back(await connectDrive(c.env, folder, tokens));
+}
 
 auth.get('/callback', async (c) => {
   const [state, nonce, verifier] = getCookie(c, loginCookie)?.split('.') ?? [];
   deleteCookie(c, loginCookie, { path: '/', secure: true });
   const { code, state: returnedState } = c.req.query();
+  const [driveState, driveVerifier] = getCookie(c, driveCookie)?.split('.') ?? [];
+  if (driveState && driveVerifier && returnedState === driveState) {
+    deleteCookie(c, driveCookie, { path: '/', secure: true });
+    return finishDrive(c, driveVerifier);
+  }
   if (!state || !nonce || !verifier || !code || returnedState !== state) return backToLogin(c, 'failed');
 
-  const response = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    body: new URLSearchParams({
-      code, client_id: c.env.GOOGLE_CLIENT_ID ?? '', client_secret: c.env.GOOGLE_CLIENT_SECRET ?? '',
-      redirect_uri: callbackUrl(c), grant_type: 'authorization_code', code_verifier: verifier,
-    }),
-    signal: AbortSignal.timeout(10_000),
-  });
-  const tokens = await response.json<{ id_token?: string }>().catch(() => null);
-  if (!response.ok || !tokens?.id_token) {
-    log('login_failed', { reason: 'token_exchange', status: response.status });
+  const { ok, status, tokens } = await exchangeCode(c, code, verifier);
+  if (!ok || !tokens.id_token) {
+    log('login_failed', { reason: 'token_exchange', status });
     return backToLogin(c, 'failed');
   }
 
