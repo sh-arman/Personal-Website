@@ -18,7 +18,7 @@
 | `content/site.json` | Everything public. The dashboard writes it; the site is built from it |
 | `legacy/` | The previous version of the website, kept as it was. It is not deployed |
 
-To add a field, add it to `shared/schema.ts`, add a migration for its column, and show it in `site/src/components/`. The form, validation and publishing follow from the schema.
+To add a field, add it to `shared/schema.ts`, add a migration for its column, and show it in `site/src/components/`. The form, validation and publishing follow from the schema. For search engines and shared links, see [SEO.md](SEO.md).
 
 ## Decisions
 

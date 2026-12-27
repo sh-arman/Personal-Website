@@ -50,3 +50,14 @@ test('texts are cut at a word, and a pasted verification tag gives its code', ()
   expect(verificationCode('<meta name="msvalidate.01" content="AB12" />')).toBe('AB12');
   expect(verificationCode(' AB12 ')).toBe('AB12');
 });
+
+test('every page of the news archive is listed, and shares the picture of the site', () => {
+  const content = load();
+  content.settings.newsPageSize = Math.ceil(content.news.length / 2);
+  const news = pagesOf(content).filter((page) => page.path.startsWith('news/'));
+  expect(news.map((page) => page.path)).toEqual(['news/', 'news/2/']);
+  expect(new Set(news.map((page) => page.title)).size).toBe(2);
+  expect(news.some((page) => isDrawn(page, content.media))).toBe(false);
+  content.news = [];
+  expect(pagesOf(content).some((page) => page.path.startsWith('news/'))).toBe(false);
+});

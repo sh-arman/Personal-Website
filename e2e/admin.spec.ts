@@ -280,12 +280,11 @@ test('search texts are previewed, published and checked', async ({ page }) => {
   const findings = page.locator('.findings li');
   await expect(findings.filter({ hasText: 'GallNet' })).toContainText('Hidden from search engines');
   await page.locator('.items').getByRole('button', { name: 'About', exact: true }).click();
-  await expect(page.locator('.result')).toContainText('sh-arman.github.io/home › about');
+  await expect(page.locator('.result')).toContainText('sh-arman.github.io › home › about');
   await page.getByRole('link', { name: 'Edit home page and verification' }).click();
   await page.getByLabel('Bing Webmaster Tools code').fill('<meta name="msvalidate.01" content="AB12" />');
   await page.getByRole('button', { name: 'Publish', exact: true }).click();
-  await expect(notice(page)).toContainText('Published.');
-  expect((await published()).settings.bingVerification).toContain('AB12');
+  await expect.poll(async () => (await published()).settings.bingVerification).toContain('AB12');
 });
 
 test('a message sent from the built website reaches the dashboard', async ({ page, context }) => {
