@@ -11,6 +11,7 @@ export default defineConfig({
   base: url.pathname,
   trailingSlash: 'always',
   outDir: process.env.SITE_OUT ?? '../dist',
+  build: { inlineStylesheets: 'always' },
   devToolbar: { enabled: false },
   integrations: [preact()],
   vite: { resolve: { alias: { '#content': fileURLToPath(new URL(process.env.SITE_CONTENT ?? '../content/site.json', import.meta.url)) } } },

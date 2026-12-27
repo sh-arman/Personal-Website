@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import type { Achievement, Post, Project, Publication } from '../../../shared/content.ts';
+import { newsPages, newsPath } from '../../../shared/seo.ts';
 import { achievementCategories } from '../../../shared/schema.ts';
 import { readingMinutes } from '../../../shared/richText.ts';
 import type { SiteContext } from './context.ts';
@@ -65,9 +66,6 @@ function ContactForm({ apiOrigin }: { apiOrigin: string }) {
 export function HomePage({ site }: { site: SiteContext }) {
   const { content, base } = site;
   const { profile, settings, news } = content;
-  const recent = settings.recentNewsCount || news.length;
-  const older = news.slice(recent).filter((item) => !item.featured);
-  const shown = news.filter((item) => !older.includes(item));
   const showSkills = settings.showSkills && profile.skills.length > 0;
   return (
     <Layout site={site} current="home">
@@ -95,8 +93,10 @@ export function HomePage({ site }: { site: SiteContext }) {
 
       {news.length > 0 && (
         <Section id="news" title="News">
-          <ul class="entries">{shown.map((item) => <NewsEntry key={item.id} item={item} />)}</ul>
-          {older.length > 0 && <details class="older"><summary>Older news</summary><ul class="entries">{older.map((item) => <NewsEntry key={item.id} item={item} />)}</ul></details>}
+          <div class="news-list" role="region" aria-label="Recent news" tabIndex={0}>
+            <ul class="entries">{news.slice(0, settings.recentNewsCount || 10).map((item) => <NewsEntry key={item.id} item={item} />)}</ul>
+          </div>
+          <p class="more"><a class="forward" href={`${base}news/`}>View All News <span aria-hidden="true">→</span></a></p>
         </Section>
       )}
 
@@ -154,6 +154,39 @@ export function HomePage({ site }: { site: SiteContext }) {
         {emailsOf(profile).length > 0 && <ul class="more">{emailsOf(profile).map((email) => <li key={email}><a href={`mailto:${email}`}>{email}</a></li>)}</ul>}
         {settings.showContactForm && content.apiOrigin && <ContactForm apiOrigin={content.apiOrigin} />}
       </Section>
+    </Layout>
+  );
+}
+
+function Pagination({ page, count, href }: { page: number; count: number; href: (page: number) => string }) {
+  if (count < 2) return null;
+  const near = Array.from({ length: count }, (_, i) => i + 1).filter((n) => n === 1 || n === count || Math.abs(n - page) < 2);
+  return (
+    <nav class="pagination" aria-label="News pages">
+      {page > 1 && <a href={href(page - 1)} rel="prev">Previous</a>}
+      <ol>
+        {near.map((n, i) => (
+          <li key={n}>
+            {i > 0 && n - near[i - 1]! > 1 && <span aria-hidden="true">…</span>}
+            <a href={href(n)} aria-label={`Page ${n}`} aria-current={n === page ? 'page' : undefined}>{n}</a>
+          </li>
+        ))}
+      </ol>
+      {page < count && <a href={href(page + 1)} rel="next">Next</a>}
+    </nav>
+  );
+}
+
+export function NewsPage({ site, page }: { site: SiteContext; page: number }) {
+  const pages = newsPages(site.content);
+  return (
+    <Layout site={site} current="news">
+      <section class="news-archive">
+        <h1>News</h1>
+        <p class="meta" role="status" data-news-status>{site.content.news.length} entries, newest first{pages.length > 1 && ` · Page ${page} of ${pages.length}`}</p>
+        <ul class="entries">{pages[page - 1]!.map((item) => <NewsEntry key={item.id} item={item} anchor />)}</ul>
+        <Pagination page={page} count={pages.length} href={(n) => site.base + newsPath(n)} />
+      </section>
     </Layout>
   );
 }

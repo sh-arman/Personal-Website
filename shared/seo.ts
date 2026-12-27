@@ -1,4 +1,4 @@
-import type { Project, Publication, SiteContent } from './content.ts';
+import type { News, Project, Publication, SiteContent } from './content.ts';
 import { richTextToPlain, type RichNode } from './richText.ts';
 import type { CollectionName } from './schema.ts';
 
@@ -27,7 +27,7 @@ export function clip(text: string, max = 160) {
 }
 
 /** Papers, projects and articles without a picture of their own share a drawn one, with their title. */
-export const isDrawn = (page: PageInfo, media: SiteContent['media']) => page.path.split('/').length === 3 && !media[page.image ?? ''];
+export const isDrawn = (page: PageInfo, media: SiteContent['media']) => !page.path.startsWith('news/') && page.path.split('/').length === 3 && !media[page.image ?? ''];
 
 /** The sharing image: an uploaded picture, or the path of one that comes with the site. */
 export function shareImageOf(page: Pick<PageInfo, 'path' | 'image'>, { media, settings }: SiteContent, drawn: boolean) {
@@ -39,6 +39,13 @@ const listOf = (names: string[]) => new Intl.ListFormat('en').format(names);
 export const hasProjectPage = (project: Project) => Boolean(project.description || project.images.length);
 export const publicationPath = (item: Pick<Publication, 'slug'>) => `publications/${item.slug}/`;
 export const venueLine = (item: Publication) => [item.venue, item.date.slice(0, 4)].filter(Boolean).join(', ');
+
+/** The published news, newest first, split into the pages of the archive. */
+export function newsPages({ news, settings }: Pick<SiteContent, 'news' | 'settings'>): News[][] {
+  const size = settings.newsPageSize || 10;
+  return Array.from({ length: Math.ceil(news.length / size) }, (_, i) => news.slice(i * size, (i + 1) * size));
+}
+export const newsPath = (page: number) => `news/${page > 1 ? `${page}/` : ''}`;
 
 export function pagesOf(content: SiteContent): PageInfo[] {
   const { profile, settings, publications, projects, posts } = content;
@@ -58,6 +65,13 @@ export function pagesOf(content: SiteContent): PageInfo[] {
       description: `Biography of ${name}${role && `, ${role}`}${profile.university && ` at the ${profile.university}`}: research, experience, education and achievements.`,
       updated: newest(content.experience, content.education, content.achievements), source: { collection: 'profile', id: 'profile' },
     },
+    ...newsPages(content).map((_, i) => {
+      const label = i ? `News, page ${i + 1}` : 'News';
+      return {
+        ...base, path: newsPath(i + 1), label, title: `${label} — ${name}`, description: `${label}: papers, talks, positions and other updates from ${name}.`,
+        updated: newest(content.news), source: { collection: 'news' as const, id: '' },
+      };
+    }),
     ...(publications.length ? [{
       ...base, path: 'publications/', label: 'Publications', title: `Publications — ${name}`,
       description: clip(`Research papers by ${name} on ${listOf(profile.researchInterests.slice(0, 3).map((item) => item.label))}, with abstracts, DOIs and citations.`, 200),
@@ -97,7 +111,7 @@ const linksIn = (node: RichNode | null): string[] =>
 /** Plain problems worth fixing, never a score. Two items cannot share an address, because the database refuses it. */
 export function checkPages(content: SiteContent, siteUrl: string): Finding[] {
   const pages = pagesOf(content);
-  const known = new Set([...pages.map((page) => page.path), 'news/']);
+  const known = new Set(pages.map((page) => page.path));
   const repeated = (page: PageInfo, key: 'title' | 'description') =>
     pages.find((other) => other !== page && other[key].toLowerCase() === page[key].toLowerCase());
   const findings = pages.flatMap((page) => {
@@ -122,7 +136,7 @@ export function checkPages(content: SiteContent, siteUrl: string): Finding[] {
     for (const link of linksIn(node)) {
       if (!link.startsWith(siteUrl)) continue;
       const target = link.slice(siteUrl.length).replace(/[?#].*$/, '');
-      if (!known.has(target) && !known.has(`${target}/`) && !target.startsWith('news/')) findings.push({ path, text: `A link leads to a page that does not exist: ${link}` });
+      if (!known.has(target) && !known.has(`${target}/`)) findings.push({ path, text: `A link leads to a page that does not exist: ${link}` });
     }
   }
   return findings;

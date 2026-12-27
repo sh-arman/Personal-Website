@@ -1,5 +1,5 @@
 import { motion, stills } from '../../../shared/content.ts';
-import { figures } from '../figures.ts';
+import { figures, logos } from '../figures.ts';
 import { useSite } from './context.ts';
 
 export function useMedia() {
@@ -59,6 +59,14 @@ export function Cover({ of, image, sizes, eager }: { of: string; image: string |
       <img src={src} width={moving.width} height={moving.height} alt={item.alt} loading="lazy" decoding="async" />
     </picture>
   );
+}
+
+/** The university mark that comes with the site. The sidebar and the education list share one file. */
+export function Logo({ of, eager }: { of: string; eager?: boolean }) {
+  const { base } = useSite();
+  const logo = logos[of];
+  if (!logo) return null;
+  return <img class="logo" src={`${base}images/logos/${logo.file}`} width={192} height={192} alt={logo.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />;
 }
 
 export function PdfLink({ id, label }: { id: string | null; label: string }) {

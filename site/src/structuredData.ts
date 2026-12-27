@@ -68,7 +68,7 @@ export function structuredData(content: SiteContent, page: PageInfo, home: strin
   return { '@graph': [...main, ...(page.path ? [breadcrumbs(page, home)] : [])] };
 }
 
-const sections: Record<string, string> = { publications: 'Publications', projects: 'Projects', blog: 'Blog' };
+const sections: Record<string, string> = { publications: 'Publications', projects: 'Projects', blog: 'Blog', news: 'News' };
 
 /** The same trail that the page shows, ending with the page itself. */
 function breadcrumbs(page: PageInfo, home: string) {

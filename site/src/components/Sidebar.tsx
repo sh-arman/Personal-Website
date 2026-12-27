@@ -1,7 +1,7 @@
 import type { Profile, SiteContent } from '../../../shared/content.ts';
 import { useSite } from './context.ts';
 import { Icon, type IconName } from './Icon.tsx';
-import { Image, useMedia } from './Media.tsx';
+import { Image, Logo, useMedia } from './Media.tsx';
 
 /** Addresses for reading the CV inside a page and for saving it. A Google Drive link becomes Drive's own viewer. */
 export function cvLinks({ hasResume, apiOrigin, profile }: SiteContent) {
@@ -20,7 +20,7 @@ function Portrait() {
   const { content, base } = useSite();
   const { fullName, photo } = content.profile;
   if (useMedia().item(photo)) return <Image id={photo} sizes="176px" class="portrait" eager alt={`Portrait of ${fullName}`} />;
-  return <img class="portrait" src={`${base}images/shajedul-hasan-arman.webp`} width={480} height={480} alt={`Portrait of ${fullName}`} />;
+  return <img class="portrait" src={`${base}images/shajedul-hasan-arman.webp`} srcset={`${base}images/shajedul-hasan-arman-352.webp 352w, ${base}images/shajedul-hasan-arman.webp 480w`} sizes="(max-width: 48rem) 88px, 176px" width={480} height={480} alt={`Portrait of ${fullName}`} />;
 }
 
 export function Sidebar() {
@@ -40,10 +40,13 @@ export function Sidebar() {
         <div>
           <p class="name"><a href={base}>{profile.fullName}</a></p>
           {profile.title && <p class="role">{profile.title}</p>}
-          <p class="affiliation">
-            {[profile.academicStatus, profile.department].filter(Boolean).join(', ')}
-            {profile.university && <><br />{profile.universityUrl ? <a href={profile.universityUrl}>{profile.university}</a> : profile.university}</>}
-          </p>
+          <div class="affiliation">
+            <Logo of={profile.university} eager />
+            <p>
+              {[profile.academicStatus, profile.department].filter(Boolean).join(', ')}
+              {profile.university && <><br />{profile.universityUrl ? <a href={profile.universityUrl}>{profile.university}</a> : profile.university}</>}
+            </p>
+          </div>
           {profile.showLocation && profile.location && <p class="place"><Icon name="pin" />{profile.location}</p>}
           {emailsOf(profile).map((email) => <p key={email} class="place"><Icon name="mail" /><a href={`mailto:${email}`}>{email}</a></p>)}
         </div>

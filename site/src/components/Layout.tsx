@@ -4,7 +4,7 @@ import { Icon } from './Icon.tsx';
 import { Profiles } from './Profiles.tsx';
 import { cvLinks, Sidebar } from './Sidebar.tsx';
 
-interface LayoutProps { site: SiteContext; current?: 'home' | 'about' | 'publications' | 'projects' | 'blog' | 'cv'; children: ComponentChildren }
+interface LayoutProps { site: SiteContext; current?: 'home' | 'about' | 'news' | 'publications' | 'projects' | 'blog' | 'cv'; children: ComponentChildren }
 
 export function Layout({ site, current, children }: LayoutProps) {
   const { content, base } = site;

@@ -42,6 +42,7 @@ export interface Settings {
   googleVerification: string;
   bingVerification: string;
   recentNewsCount: number;
+  newsPageSize: number;
   showContactForm: boolean;
   showSkills: boolean;
   showReferences: boolean;
