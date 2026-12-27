@@ -61,7 +61,7 @@ export const collections: Record<CollectionName, Collection> = {
     name: 'profile', label: 'Profile', singular: 'profile', titleField: 'fullName', singleton: true,
     fields: [
       { name: 'fullName', label: 'Full name', kind: 'text', required: true, group: 'Sidebar' },
-      { name: 'photo', label: 'Profile photo', kind: 'image', help: 'The photo already on the website stays until you choose another.' },
+      { name: 'photo', label: 'Profile photo', kind: 'image', help: 'Shown in a circle, so a square photo with your face in the middle works best. The current photo stays until you choose another.' },
       { name: 'title', label: 'Professional title', kind: 'text' },
       { name: 'academicStatus', label: 'Degree and academic status', kind: 'text' },
       { name: 'department', label: 'Department', kind: 'text' },
