@@ -13,10 +13,11 @@
     "location": "Orlando, FL, USA",
     "showLocation": true,
     "email": "shajedul.arman@ucf.edu",
+    "personalEmail": "arman98.uap@gmail.com",
     "linkedinUrl": "https://www.linkedin.com/in/armanhasan98/",
     "githubUrl": "https://github.com/sh-arman",
-    "scholarUrl": "https://scholar.google.com/citations?user=X2wj0XcAAAAJ&hl=en",
-    "orcidUrl": "",
+    "scholarUrl": "https://scholar.google.com/citations?user=HgD7uIAAAAAJ&hl=en",
+    "orcidUrl": "https://orcid.org/0009-0003-6930-8847",
     "researchgateUrl": "https://www.researchgate.net/profile/Shajedul-Arman",
     "extraLinks": [],
     "externalCvUrl": "https://drive.google.com/uc?export=download&id=14V0gh_tkEdmtsdFzJoEtkWxlfXZX3RDI",
@@ -28,20 +29,7 @@
           "content": [
             {
               "type": "text",
-              "text": "I am Shajedul Hasan Arman (also known as "
-            },
-            {
-              "type": "text",
-              "text": "Arman Hasan",
-              "marks": [
-                {
-                  "type": "bold"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "text": "), a "
+              "text": "I am Arman, a "
             },
             {
               "type": "text",
@@ -94,7 +82,7 @@
             },
             {
               "type": "text",
-              "text": " at Panacea Live and Nextgen Innovation Ltd. in Dhaka, architecting enterprise web applications for pharmaceutical supply-chain clients serving 50,000+ users and designing nationally deployed anti-counterfeiting systems for medicine — experience that grounds my research in production-grade engineering. I received my B.Sc. in Computer Science and Engineering from the University of Asia Pacific (UAP) in 2021, advised by Tahira Alam. At UCF I am a graduate research assistant, and in 2025 and 2026 I was a teaching assistant for courses in computer networks and advanced software systems security."
+              "text": " at Panacea Live and Nextgen Innovation Ltd. in Dhaka, architecting enterprise web applications for pharmaceutical supply-chain clients serving 50,000+ users and designing nationally deployed anti-counterfeiting systems for medicine experience that grounds my research in production-grade engineering. I received my B.Sc. in Computer Science and Engineering from the University of Asia Pacific (UAP) in 2021, advised by Tahira Alam. At UCF I am a graduate research assistant, and in 2025 and 2026 I was a teaching assistant for courses in computer networks and advanced software systems security."
             }
           ]
         }
@@ -186,7 +174,7 @@
             },
             {
               "type": "text",
-              "text": " If your lab works on explainable AI, medical imaging, or trustworthy ML — or your team needs an engineer who has shipped production systems and publishes research — I'd love to talk."
+              "text": " If your lab works on explainable AI, medical imaging, or trustworthy ML or your team needs an engineer who has shipped production systems and publishes research I'd love to talk."
             }
           ]
         }
@@ -212,147 +200,145 @@
       "Shajedul Hasan",
       "S.H. Arman",
       "Md Shajedul Hasan Arman"
-    ],
-    "personalEmail": "arman98.uap@gmail.com"
+    ]
   },
   "settings": {
     "siteTitle": "Shajedul Hasan Arman — PhD Student, Computer Science, UCF",
     "seoDescription": "Shajedul Hasan Arman (Arman Hasan) is a Computer Science Ph.D. student at UCF researching explainable AI and machine learning for healthcare, and a former software engineer.",
     "shareImage": null,
+    "googleVerification": "00-ZzbPxAORREPAIKZGs-RMveULLQR-WP9wNPVjurDs",
+    "bingVerification": "",
     "recentNewsCount": 10,
     "newsPageSize": 10,
     "showContactForm": true,
     "showSkills": true,
-    "showReferences": true,
-    "googleVerification": "00-ZzbPxAORREPAIKZGs-RMveULLQR-WP9wNPVjurDs",
-    "bingVerification": ""
+    "showReferences": true
   },
   "news": [
     {
-      "slug": "started-as-graduate-teaching-assistant-for-cnt-3004-computer-network-concepts-at",
       "title": "Started as Graduate Teaching Assistant for CNT 3004 — Computer Network Concepts at UCF (Spring 2026).",
       "date": "2026-01",
       "description": null,
       "url": "",
       "image": null,
       "featured": false,
+      "slug": "started-as-graduate-teaching-assistant-for-cnt-3004-computer-network-concepts-at",
       "id": "5989418a-f1a9-58d3-b26b-2b326136c818",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "state-of-the-art-review-on-multimodal-deep-learning-for-medical-diagnosis-submit",
       "title": "State-of-the-art review on multimodal deep learning for medical diagnosis submitted for journal review.",
       "date": "2026",
       "description": null,
       "url": "",
       "image": null,
       "featured": false,
+      "slug": "state-of-the-art-review-on-multimodal-deep-learning-for-medical-diagnosis-submit",
       "id": "3e0ad9ce-f6b1-5cb9-a0c2-bb3a7d6bb451",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "paper-accepted-in-materials-advances-royal-society-of-chemistry-ml-dl-driven-ana",
       "title": "Paper accepted in Materials Advances (Royal Society of Chemistry): ML/DL-driven analysis of RbGeI₃ perovskite solar cells.",
       "date": "2026",
       "description": null,
       "url": "https://doi.org/10.1039/D5MA01427A",
       "image": null,
       "featured": false,
+      "slug": "paper-accepted-in-materials-advances-royal-society-of-chemistry-ml-dl-driven-ana",
       "id": "402d2681-6c21-5ba3-84fb-980c7d6433db",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "presented-xai-driven-ensemble-for-customer-churn-prediction-at-iccit-2025",
       "title": "Presented XAI-driven ensemble for customer churn prediction at ICCIT 2025.",
       "date": "2025-12",
       "description": null,
       "url": "",
       "image": null,
       "featured": false,
+      "slug": "presented-xai-driven-ensemble-for-customer-churn-prediction-at-iccit-2025",
       "id": "a366f6d9-c5ae-59e0-931d-d3ec96c48511",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "joined-the-university-of-central-florida-as-a-ph-d-student-in-computer-science-a",
       "title": "Joined the University of Central Florida as a Ph.D. student in Computer Science; appointed GTA for CIS 6614 — Advanced Software Systems Security.",
       "date": "2025-08",
       "description": null,
       "url": "",
       "image": null,
       "featured": false,
+      "slug": "joined-the-university-of-central-florida-as-a-ph-d-student-in-computer-science-a",
       "id": "109a6d77-c890-55fe-bf13-79f52218946b",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "two-papers-presented-at-ecbios-2025-knowledge-distillation-for-facial-attribute",
       "title": "Two papers presented at ECBIOS 2025: knowledge distillation for facial attribute prediction, and DroneDeep RL for traffic congestion control.",
       "date": "2025",
       "description": null,
       "url": "",
       "image": null,
       "featured": false,
+      "slug": "two-papers-presented-at-ecbios-2025-knowledge-distillation-for-facial-attribute",
       "id": "08a3180f-5ed0-50ce-aa5c-a96f870d3541",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "four-papers-on-explainable-ssl-for-medical-imaging-breast-cancer-brain-tumor-mri",
       "title": "Four papers on explainable SSL for medical imaging (breast cancer, brain tumor MRI, gallbladder ultrasound, heart disease) submitted for journal review.",
       "date": "2025",
       "description": null,
       "url": "",
       "image": null,
       "featured": false,
+      "slug": "four-papers-on-explainable-ssl-for-medical-imaging-breast-cancer-brain-tumor-mri",
       "id": "a421317d-cd93-5ec8-a43d-3993db14c627",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "scored-102-on-toefl-ibt-reading-30-writing-27",
       "title": "Scored 102 on TOEFL iBT (Reading 30 / Writing 27).",
       "date": "2024-07",
       "description": null,
       "url": "",
       "image": null,
       "featured": false,
+      "slug": "scored-102-on-toefl-ibt-reading-30-writing-27",
       "id": "2bd54540-34b4-552f-b1d2-0bf6dbec9b10",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "paper-automatic-violence-detection-technique-using-mobinet-accepted-at-ieee-ecbi",
       "title": "Paper \"Automatic Violence Detection Technique Using MobiNet\" accepted at IEEE ECBIOS 2024; completed poster presentation.",
       "date": "2024-06",
       "description": null,
       "url": "",
       "image": null,
       "featured": false,
+      "slug": "paper-automatic-violence-detection-technique-using-mobinet-accepted-at-ieee-ecbi",
       "id": "992941e4-1442-5319-93fd-467afe88a0bb",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "scored-321-on-the-gre-verbal-166-97th-percentile",
       "title": "Scored 321 on the GRE — Verbal 166 (97th percentile).",
       "date": "2024-03",
       "description": null,
       "url": "",
       "image": null,
       "featured": false,
+      "slug": "scored-321-on-the-gre-verbal-166-97th-percentile",
       "id": "9c60c692-931f-5de3-94de-d8bd53aa6c86",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "b-sc-in-cse-completed-at-university-of-asia-pacific-joined-nextgen-innovation-lt",
       "title": "B.Sc. in CSE completed at University of Asia Pacific; joined Nextgen Innovation Ltd. as software engineer.",
       "date": "2021",
       "description": null,
       "url": "",
       "image": null,
       "featured": false,
+      "slug": "b-sc-in-cse-completed-at-university-of-asia-pacific-joined-nextgen-innovation-lt",
       "id": "8a27c47e-fc6d-5e5d-bb9f-e5c9ce9dac1d",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     }
   ],
   "publications": [
     {
-      "slug": "multimodal-deep-learning-medical-diagnosis-review",
       "title": "A State-of-the-Art Review on Multimodal Deep Learning for Medical Diagnosis: Integrating Text and Image",
       "authors": [
         "Shajedul Hasan Arman",
@@ -374,11 +360,15 @@
       "links": [],
       "bibtex": "@misc{arman2026state,\n  title = {{A State-of-the-Art Review on Multimodal Deep Learning for Medical Diagnosis: Integrating Text and Image}},\n  author = {Arman, Shajedul Hasan and Siyam, Omar Faruque and Tusti, Tasnim Anam and Rafsun, Zaman Mohammad and Fahim, Khalid Abdullah},\n  howpublished = {Preprint, Research Square},\n  year = {2026},\n  doi = {10.21203/rs.3.rs-9658144/v1}\n}",
       "featured": false,
+      "slug": "multimodal-deep-learning-medical-diagnosis-review",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "90bef656-d254-5bdb-a358-780f6018514a",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "rbgei3-perovskite-solar-cell-machine-learning",
       "title": "Investigating the Impact of Non-Ideal Conditions on the Performance of an RbGeI₃ Perovskite Solar Cell Through a Combination of SCAPS-1D, Machine Learning and Deep Learning Approaches",
       "authors": [
         "Tanvir Mahtab Khan",
@@ -404,11 +394,15 @@
       "links": [],
       "bibtex": "@article{khan2026investigating,\n  title = {{Investigating the Impact of Non-Ideal Conditions on the Performance of an {RbGeI$_3$} Perovskite Solar Cell Through a Combination of SCAPS-1D, Machine Learning and Deep Learning Approaches}},\n  author = {Khan, Tanvir Mahtab and Shams, Md. Atik and Marzia Khatun, Most. and Ahamed, Tahmid and Akter, Manjuara and Arman, Shajedul Hasan and Shakil, Mirza Md. and Asad, Hafiz Al and Ahmed, Sheikh Rashel Al},\n  journal = {Materials Advances},\n  volume = {7},\n  number = {7},\n  pages = {3800--3821},\n  year = {2026},\n  publisher = {The Royal Society of Chemistry},\n  doi = {10.1039/D5MA01427A}\n}",
       "featured": false,
+      "slug": "rbgei3-perovskite-solar-cell-machine-learning",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "16e14c15-d761-5c4e-9899-fe9937102313",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "healthcare-documentation-nlp",
       "title": "Revolutionizing Healthcare Documentation with NLP: From Clinical Interaction to Structured Record",
       "authors": [
         "Munshaibur Rahman Mahin",
@@ -431,11 +425,15 @@
       "links": [],
       "bibtex": "@inproceedings{mahin2026revolutionizing,\n  title = {{Revolutionizing Healthcare Documentation with NLP: From Clinical Interaction to Structured Record}},\n  author = {Mahin, Munshaibur Rahman and Arman, Shajedul Hasan and Siyam, Omar Faruque and Islam, Most. Sonia and Liza, Sharmin Akter and Rahman, Nur Nabi},\n  booktitle = {2026 IEEE 2nd International Conference on Quantum Photonics, Artificial Intelligence \\& Networking (QPAIN)},\n  pages = {1--6},\n  year = {2026},\n  organization = {IEEE},\n  doi = {10.1109/QPAIN69676.2026.11546253}\n}",
       "featured": false,
+      "slug": "healthcare-documentation-nlp",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "2fdf370c-e684-52b9-be65-dd3c8c1ade63",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "3d-u-net-brain-tumor-segmentation-brats",
       "title": "Exploring Deep 3D U-Net Architectures for Automated Brain Tumor Segmentation: A Study on the BraTS Benchmark Dataset",
       "authors": [
         "Moinul Hossain",
@@ -458,11 +456,15 @@
       "links": [],
       "bibtex": "@inproceedings{hossain2026exploring,\n  title = {{Exploring Deep 3D U-Net Architectures for Automated Brain Tumor Segmentation: A Study on the BraTS Benchmark Dataset}},\n  author = {Hossain, Moinul and Promi, Sadia Afrin and Arman, Shajedul Hasan and Rabeya, Afsana and Al Huda, Md Sadi and Shrestha, Tahmid Enam},\n  booktitle = {International Conference on Intelligent Data Analysis and Applications (IDAA 2025)},\n  pages = {101--115},\n  year = {2026},\n  organization = {Atlantis Press},\n  doi = {10.2991/978-94-6239-664-7_9}\n}",
       "featured": false,
+      "slug": "3d-u-net-brain-tumor-segmentation-brats",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "3099cbaa-3f4a-516b-b3e5-ef3b5ab3edb1",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "facial-attribute-prediction-using-knowledge-distillation",
       "title": "Facial Attribute Prediction Using Knowledge Distillation",
       "authors": [
         "Maisha Zaman",
@@ -486,11 +488,15 @@
       "links": [],
       "bibtex": "@article{zaman2026facial,\n  title = {{Facial Attribute Prediction Using Knowledge Distillation}},\n  author = {Zaman, Maisha and Mohona, Mahfuja Akhter and Ahmad, Syed Minhaj and Akhlakuzzaman, Md and Shopon, Md and Alam, Tahira and Arman, Shajedul Hasan},\n  journal = {Engineering Proceedings},\n  volume = {129},\n  number = {1},\n  year = {2026},\n  publisher = {MDPI},\n  pages = {31},\n  doi = {10.3390/engproc2026129031}\n}",
       "featured": false,
+      "slug": "facial-attribute-prediction-using-knowledge-distillation",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "3d4e3623-b3fb-583c-b461-ea731acc581f",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "dronedeep-rl-traffic-congestion-control",
       "title": "DroneDeep RL (DDR): A Traffic Congestion Control Strategy Using Prioritization LLM Agent and Circular Deep Q-Network",
       "authors": [
         "Md. Mujahid Hasan",
@@ -513,11 +519,15 @@
       "links": [],
       "bibtex": "@article{hasan2026dronedeep,\n  title = {{DroneDeep RL (DDR): A Traffic Congestion Control Strategy Using Prioritization LLM Agent and Circular Deep Q-Network}},\n  author = {Hasan, Md. Mujahid and Siddika, Afsana and Khushi, Maria Akter and Sultan, Salman Md and Alam, Tahira and Arman, Shajedul Hasan},\n  journal = {Engineering Proceedings},\n  volume = {129},\n  number = {1},\n  year = {2026},\n  publisher = {MDPI},\n  pages = {30},\n  doi = {10.3390/engproc2026129030}\n}",
       "featured": false,
+      "slug": "dronedeep-rl-traffic-congestion-control",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "6033ecf1-c0b8-5af8-a679-b5bba29cedbe",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "explainable-ai-customer-churn-prediction",
       "title": "Explainable AI (XAI) Driven Neural–Machine Learning Ensemble for Business Customer Churn Prediction",
       "authors": [
         "Munshaibur Rahman Mahin",
@@ -540,11 +550,15 @@
       "links": [],
       "bibtex": "@inproceedings{mahin2025explainable,\n  title = {{Explainable AI (XAI) Driven Neural--Machine Learning Ensemble for Business Customer Churn Prediction}},\n  author = {Mahin, Munshaibur Rahman and Al Prince, Abdullah and Samad, Arif Rahman and Ahmed, Md Rajib and Arman, Shajedul Hasan and Hasan, Md Mahadi},\n  booktitle = {2025 28th International Conference on Computer and Information Technology (ICCIT)},\n  pages = {2563--2568},\n  year = {2025},\n  organization = {IEEE},\n  doi = {10.1109/ICCIT68739.2025.11491640}\n}",
       "featured": false,
+      "slug": "explainable-ai-customer-churn-prediction",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "751e2bf4-9a6f-56a8-a53f-39b00f81263c",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "interpretable-lung-cancer-prediction-1d-cnn",
       "title": "Interpretable Deep Learning for Symptom-Based Lung Cancer Prediction Using a 1D CNN Framework",
       "authors": [
         "Omar Faruque Siyam",
@@ -568,11 +582,15 @@
       "links": [],
       "bibtex": "@misc{siyam2025interpretable,\n  title = {{Interpretable Deep Learning for Symptom-Based Lung Cancer Prediction Using a 1D CNN Framework}},\n  author = {Siyam, Omar Faruque and Arman, Shajedul Hasan and Rahman, Mahzabin Binte and Asha, Jarin Sultana and Rudro, Md. Faishal Ahmed and Yasin, Mohammad and Rahman, Afiah},\n  howpublished = {Preprint, Zenodo},\n  year = {2025},\n  doi = {10.5281/zenodo.17428159}\n}",
       "featured": false,
+      "slug": "interpretable-lung-cancer-prediction-1d-cnn",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "423ca5ba-b9c9-551c-aad2-5470e997f51e",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "explainable-self-supervised-heart-disease-prediction",
       "title": "An Explainable Self-Supervised Learning Framework for Interpretable and Accurate Heart Disease Prediction Using EDA–SimCLR–SHAP Pipeline",
       "authors": [
         "Shajedul Hasan Arman",
@@ -593,11 +611,15 @@
       "links": [],
       "bibtex": "@misc{arman2025explainable,\n  title = {{An Explainable Self-Supervised Learning Framework for Interpretable and Accurate Heart Disease Prediction Using EDA--SimCLR--SHAP Pipeline}},\n  author = {Arman, Shajedul Hasan and Siyam, Omar Faruque and Rudro, Md. Faishal Ahmed and Rahman, Afiah},\n  howpublished = {Preprint, Research Square},\n  year = {2025},\n  doi = {10.21203/rs.3.rs-7890495/v1}\n}",
       "featured": false,
+      "slug": "explainable-self-supervised-heart-disease-prediction",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "b605745a-f510-5610-b920-5d8c7201702b",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "explainable-breast-cancer-classification-simclr",
       "title": "Towards Explainable Breast Cancer Classification Using SimCLR-Based Self-Supervised Representation Learning",
       "authors": [
         "Md. Faishal Ahmed Rudro",
@@ -620,11 +642,15 @@
       "links": [],
       "bibtex": "@misc{rudro2025towards,\n  title = {{Towards Explainable Breast Cancer Classification Using SimCLR-Based Self-Supervised Representation Learning}},\n  author = {Rudro, Md. Faishal Ahmed and Siyam, Omar Faruque and Arman, Shajedul Hasan and Nabil, Anzim Hasan and Rahman, Nur Nabi and Rahman, Afiah},\n  howpublished = {Preprint, Research Square},\n  year = {2025},\n  doi = {10.21203/rs.3.rs-7812447/v1}\n}",
       "featured": false,
+      "slug": "explainable-breast-cancer-classification-simclr",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "354e354a-b205-55f6-b64a-3559eadb6edd",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "explainable-ssl-brain-tumor-classification-mri",
       "title": "An Explainable SSL-Based Model for Robust Multi-Class Brain Tumor Classification from MRI Images",
       "authors": [
         "Md. Faishal Ahmed Rudro",
@@ -648,11 +674,15 @@
       "links": [],
       "bibtex": "@misc{rudro2025explainable,\n  title = {{An Explainable SSL-Based Model for Robust Multi-Class Brain Tumor Classification from MRI Images}},\n  author = {Rudro, Md. Faishal Ahmed and Arman, Shajedul Hasan and Siyam, Omar Faruque and Rahman, Nur Nabi and Nabil, Anzim Hasan and Rahman, Afiah and Ferdus, Zannatul},\n  howpublished = {Preprint, Research Square},\n  year = {2025},\n  doi = {10.21203/rs.3.rs-7725530/v1}\n}",
       "featured": false,
+      "slug": "explainable-ssl-brain-tumor-classification-mri",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "51804275-d52c-50c2-823d-13362fa542d7",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "gallnet-gallbladder-disease-classification-ultrasound",
       "title": "GallNet: An Explainable Deep Learning Model for Multi-Class Gallbladder Disease Classification Using Ultrasound Imaging",
       "authors": [
         "Md. Faishal Ahmed Rudro",
@@ -677,11 +707,15 @@
       "links": [],
       "bibtex": "@misc{rudro2025gallnet,\n  title = {{GallNet: An Explainable Deep Learning Model for Multi-Class Gallbladder Disease Classification Using Ultrasound Imaging}},\n  author = {Rudro, Md. Faishal Ahmed and Rahman, Afiah and Ferdus, Zannatul and Rahman, Nur Nabi and Arman, Shajedul Hasan and Siyam, Omar Faruque and Chowdhury, Puspita and Al Muhaimin, Zobayer},\n  howpublished = {Preprint, Research Square},\n  year = {2025},\n  doi = {10.21203/rs.3.rs-7625399/v1}\n}",
       "featured": false,
+      "slug": "gallnet-gallbladder-disease-classification-ultrasound",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "a3111718-8d74-560a-86dd-e141136241e2",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "automatic-violence-detection-technique-using-mobinet",
       "title": "Automatic Violence Detection Technique Using MobiNet",
       "authors": [
         "Md Abdul Karim",
@@ -704,13 +738,17 @@
       "links": [],
       "bibtex": "@inproceedings{karim2024automatic,\n  title = {{Automatic Violence Detection Technique Using MobiNet}},\n  author = {Karim, Md Abdul and Razin, Md. Jahidul Islam and Shopon, Md and Alam, Tahira and Chowdhury, Jamim Hossain and Arman, Shajedul Hasan},\n  booktitle = {2024 IEEE 6th Eurasia Conference on Biomedical Engineering, Healthcare and Sustainability (ECBIOS)},\n  pages = {266--270},\n  year = {2024},\n  organization = {IEEE},\n  doi = {10.1109/ECBIOS61468.2024.10885412}\n}",
       "featured": false,
+      "slug": "automatic-violence-detection-technique-using-mobinet",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "58bad506-00e5-59fc-be17-6de7d71beb55",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     }
   ],
   "projects": [
     {
-      "slug": "dynamicmac",
       "name": "DynamicMac",
       "summary": "A free, open-source Mac app that turns the top of the screen into a small workspace: calendar, mail, clipboard history, music and system monitor, on Macs with or without a notch.",
       "category": "Independent product",
@@ -864,23 +902,29 @@
           }
         ]
       },
+      "problem": null,
+      "implementation": null,
       "thumbnail": null,
       "images": [],
       "githubUrl": "https://github.com/sh-arman/DynamicMac",
       "demoUrl": "https://sh-arman.github.io/DynamicMac/",
-      "publicationId": null,
-      "featured": true,
-      "id": "74a7e69c-243f-5a18-a0d0-cd86b29f3583",
-      "publishedAt": "2026-07-23T12:27:54.000Z",
       "links": [
         {
           "label": "Download",
           "url": "https://github.com/sh-arman/DynamicMac/releases/latest"
         }
-      ]
+      ],
+      "publicationId": null,
+      "featured": true,
+      "slug": "dynamicmac",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
+      "id": "74a7e69c-243f-5a18-a0d0-cd86b29f3583",
+      "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "ugc-vehicle-management-system-uvms",
       "name": "UGC Vehicle Management System (UVMS)",
       "summary": "A web system the University Grants Commission of Bangladesh uses to manage its vehicles, drivers, trip requests, fuel and maintenance.",
       "category": "Web application",
@@ -1008,18 +1052,24 @@
           }
         ]
       },
+      "problem": null,
+      "implementation": null,
       "thumbnail": null,
       "images": [],
       "githubUrl": "",
       "demoUrl": "https://vms.ugc.gov.bd/login",
+      "links": [],
       "publicationId": null,
       "featured": true,
-      "links": [],
+      "slug": "ugc-vehicle-management-system-uvms",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "503f7e14-e1de-51d9-9c83-5d2d1f8eacd4",
       "publishedAt": "2026-12-27T10:45:00.000Z"
     },
     {
-      "slug": "sunetro-diagnostic-centre",
       "name": "Sunetro Diagnostic Centre",
       "summary": "A management system for a diagnostic centre in Bangladesh, covering patients, doctors, appointments, billing and stock.",
       "category": "Web application",
@@ -1161,18 +1211,24 @@
           }
         ]
       },
+      "problem": null,
+      "implementation": null,
       "thumbnail": null,
       "images": [],
       "githubUrl": "",
       "demoUrl": "https://his.nodetechit.com/login",
+      "links": [],
       "publicationId": null,
       "featured": false,
-      "links": [],
+      "slug": "sunetro-diagnostic-centre",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "2b0674f2-3c70-5bae-ae06-cfa0a1b8206e",
       "publishedAt": "2026-12-27T10:45:00.000Z"
     },
     {
-      "slug": "appointment-system",
       "name": "Appointment System",
       "summary": "The website of Dr. M A Halim Khan, an endocrinologist in Dhaka, where patients can request an appointment online.",
       "category": "Web application",
@@ -1272,18 +1328,24 @@
           }
         ]
       },
+      "problem": null,
+      "implementation": null,
       "thumbnail": null,
       "images": [],
       "githubUrl": "",
       "demoUrl": "https://drmahalimkhan.com/",
+      "links": [],
       "publicationId": null,
       "featured": false,
-      "links": [],
+      "slug": "appointment-system",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "c2f6be63-1815-543c-aa84-477eba5e53db",
       "publishedAt": "2026-12-27T10:45:00.000Z"
     },
     {
-      "slug": "maxpro-mups",
       "name": "Maxpro MUPS",
       "summary": "A web page where customers check that a strip of Maxpro MUPS, a medicine made by Renata, is genuine.",
       "category": "Web application",
@@ -1383,18 +1445,24 @@
           }
         ]
       },
+      "problem": null,
+      "implementation": null,
       "thumbnail": null,
       "images": [],
       "githubUrl": "",
       "demoUrl": "https://panacea.live/mups",
+      "links": [],
       "publicationId": null,
       "featured": true,
-      "links": [],
+      "slug": "maxpro-mups",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "0ee1559c-1de3-56b8-ba31-541b8273bb77",
       "publishedAt": "2026-12-27T10:45:00.000Z"
     },
     {
-      "slug": "renata-rolac",
       "name": "Renata Rolac",
       "summary": "An anti-counterfeiting service that lets customers check that Rolac 10 mg tablets, made by Renata, are genuine.",
       "category": "Web application",
@@ -1489,18 +1557,24 @@
           }
         ]
       },
+      "problem": null,
+      "implementation": null,
       "thumbnail": null,
       "images": [],
       "githubUrl": "",
       "demoUrl": "https://panacea.live/",
+      "links": [],
       "publicationId": null,
       "featured": false,
-      "links": [],
+      "slug": "renata-rolac",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "077732dc-818e-575b-8478-d6d46a623507",
       "publishedAt": "2026-12-27T10:45:00.000Z"
     },
     {
-      "slug": "shaheen-food-suppliers",
       "name": "Shaheen Food Suppliers",
       "summary": "An anti-counterfeiting application that lets customers check that food products imported by Shaheen Food Suppliers are genuine.",
       "category": "Web application",
@@ -1586,18 +1660,24 @@
           }
         ]
       },
+      "problem": null,
+      "implementation": null,
       "thumbnail": null,
       "images": [],
       "githubUrl": "",
       "demoUrl": "https://shaheenfood.live/",
+      "links": [],
       "publicationId": null,
       "featured": false,
-      "links": [],
+      "slug": "shaheen-food-suppliers",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "66089294-6bd1-5518-9342-ce80dceb5dc7",
       "publishedAt": "2026-12-27T10:45:00.000Z"
     },
     {
-      "slug": "accu-chek",
       "name": "Accu-Chek",
       "summary": "An anti-counterfeiting application that lets customers check that an Accu-Chek blood glucose meter is genuine.",
       "category": "Web application",
@@ -1697,20 +1777,26 @@
           }
         ]
       },
+      "problem": null,
+      "implementation": null,
       "thumbnail": null,
       "images": [],
       "githubUrl": "",
       "demoUrl": "",
+      "links": [],
       "publicationId": null,
       "featured": false,
-      "links": [],
+      "slug": "accu-chek",
+      "seoTitle": "",
+      "seoDescription": "",
+      "canonicalUrl": "",
+      "noIndex": false,
       "id": "89cae735-513f-5564-ab56-7d15ff0be249",
       "publishedAt": "2026-12-27T10:45:00.000Z"
     }
   ],
   "experience": [
     {
-      "slug": "graduate-research-assistant-university-of-central-florida",
       "title": "Graduate Research Assistant",
       "organization": "University of Central Florida",
       "organizationUrl": "https://www.ucf.edu/",
@@ -1724,11 +1810,11 @@
       "responsibilities": [],
       "technologies": [],
       "logo": null,
+      "slug": "graduate-research-assistant-university-of-central-florida",
       "id": "b2a9e320-ee57-54f4-8f3f-18f0c8f45e5c",
       "publishedAt": "2026-12-27T10:30:00.000Z"
     },
     {
-      "slug": "graduate-teaching-assistant-cnt-3004-computer-network-concepts-university-of-cen",
       "title": "Graduate Teaching Assistant, CNT 3004: Computer Network Concepts",
       "organization": "University of Central Florida",
       "organizationUrl": "https://www.ucf.edu/",
@@ -1744,11 +1830,11 @@
       ],
       "technologies": [],
       "logo": null,
+      "slug": "graduate-teaching-assistant-cnt-3004-computer-network-concepts-university-of-cen",
       "id": "32cf5134-0325-5b4d-8143-0e6ba276447d",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "graduate-teaching-assistant-cis-6614-advanced-software-systems-security-universi",
       "title": "Graduate Teaching Assistant, CIS 6614: Advanced Software Systems Security",
       "organization": "University of Central Florida",
       "organizationUrl": "https://www.ucf.edu/",
@@ -1764,11 +1850,11 @@
       ],
       "technologies": [],
       "logo": null,
+      "slug": "graduate-teaching-assistant-cis-6614-advanced-software-systems-security-universi",
       "id": "83a9e325-2c9a-58dd-93c5-7655d1d310a3",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "software-engineer-panacea-live",
       "title": "Software Engineer",
       "organization": "Panacea Live",
       "organizationUrl": "https://panacea.live/",
@@ -1787,11 +1873,11 @@
       ],
       "technologies": [],
       "logo": null,
+      "slug": "software-engineer-panacea-live",
       "id": "c90d062f-3b38-535c-b1aa-44a3f62a8185",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "junior-software-engineer-nextgen-innovation-ltd",
       "title": "Junior Software Engineer",
       "organization": "Nextgen Innovation Ltd.",
       "organizationUrl": "https://nextgenitltd.com/",
@@ -1808,13 +1894,13 @@
       ],
       "technologies": [],
       "logo": null,
+      "slug": "junior-software-engineer-nextgen-innovation-ltd",
       "id": "f31a96ce-5d16-585f-b5d5-746aa5d5f51c",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     }
   ],
   "education": [
     {
-      "slug": "ph-d-computer-science",
       "degree": "Ph.D., Computer Science",
       "institution": "University of Central Florida",
       "institutionUrl": "https://www.ucf.edu/",
@@ -1828,11 +1914,11 @@
         "Research focus: Explainable & Self-Supervised Learning for Biomedical Imaging."
       ],
       "logo": null,
+      "slug": "ph-d-computer-science",
       "id": "5c34f409-83a2-581d-b751-7bd78bb99f13",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "b-sc-computer-science-and-engineering",
       "degree": "Bachelor of Science (B.Sc.), Computer Science and Engineering",
       "institution": "University of Asia Pacific",
       "institutionUrl": "https://www.uap-bd.edu/",
@@ -1846,13 +1932,13 @@
         "Advised by Tahira Alam, Assistant Professor, Dept. of CSE."
       ],
       "logo": null,
+      "slug": "b-sc-computer-science-and-engineering",
       "id": "b18f1e84-f6dd-5501-9e6f-0aea05558f99",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     }
   ],
   "achievements": [
     {
-      "slug": "runner-up-inter-university-software-exhibition",
       "title": "Runner-Up, Inter-University Software Exhibition",
       "category": "Competition",
       "issuer": "UAP Software & Hardware Carnival",
@@ -1873,11 +1959,11 @@
       },
       "image": null,
       "url": "",
+      "slug": "runner-up-inter-university-software-exhibition",
       "id": "d226637a-4502-5352-9b13-fc75163ab20f",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "gre-321-340",
       "title": "GRE: 321 / 340",
       "category": "Academic achievement",
       "issuer": "",
@@ -1898,11 +1984,11 @@
       },
       "image": null,
       "url": "",
+      "slug": "gre-321-340",
       "id": "7a1c7f08-0e6f-50f9-a1e4-7b991514ca5b",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "toefl-ibt-102-120",
       "title": "TOEFL iBT: 102 / 120",
       "category": "Academic achievement",
       "issuer": "",
@@ -1923,11 +2009,11 @@
       },
       "image": null,
       "url": "",
+      "slug": "toefl-ibt-102-120",
       "id": "0ca14358-8468-5956-9489-c3a38f46896a",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "visualizing-filters-of-a-cnn-using-tensorflow",
       "title": "Visualizing Filters of a CNN using TensorFlow",
       "category": "Certification",
       "issuer": "DeepLearning.AI / Coursera",
@@ -1935,11 +2021,11 @@
       "description": null,
       "image": null,
       "url": "",
+      "slug": "visualizing-filters-of-a-cnn-using-tensorflow",
       "id": "1d2c5feb-c1b5-5618-8648-ee2549d2fcd4",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "python-for-data-science-ai-development",
       "title": "Python for Data Science, AI & Development",
       "category": "Certification",
       "issuer": "IBM / Coursera",
@@ -1947,11 +2033,11 @@
       "description": null,
       "image": null,
       "url": "",
+      "slug": "python-for-data-science-ai-development",
       "id": "ec3c1a4d-c074-5e29-9202-4ec698f723ed",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "machine-learning-with-python",
       "title": "Machine Learning with Python",
       "category": "Certification",
       "issuer": "IBM / Coursera",
@@ -1959,11 +2045,11 @@
       "description": null,
       "image": null,
       "url": "",
+      "slug": "machine-learning-with-python",
       "id": "06065046-bdc8-5cce-bf94-1f03866072a8",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "advanced-web-development",
       "title": "Advanced Web Development",
       "category": "Certification",
       "issuer": "Professional Training",
@@ -1971,6 +2057,7 @@
       "description": null,
       "image": null,
       "url": "",
+      "slug": "advanced-web-development",
       "id": "c83a0a8c-71e1-5e51-86dc-d5258736f9fa",
       "publishedAt": "2026-07-23T12:27:54.000Z"
     }
