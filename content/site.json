@@ -1,0 +1,883 @@
+{
+  "apiOrigin": null,
+  "hasResume": false,
+  "profile": {
+    "fullName": "Shajedul Hasan Arman",
+    "photo": null,
+    "title": "Explainable AI Researcher",
+    "academicStatus": "Ph.D. Student",
+    "department": "Computer Science",
+    "university": "University of Central Florida",
+    "universityUrl": "https://www.ucf.edu/",
+    "tagline": "I build explainable, self-supervised learning systems for biomedical imaging: models that clinicians can interrogate, not just trust.",
+    "location": "Orlando, FL, USA",
+    "showLocation": true,
+    "email": "shajedul.arman@ucf.edu",
+    "linkedinUrl": "https://www.linkedin.com/in/armanhasan98/",
+    "githubUrl": "https://github.com/sh-arman",
+    "scholarUrl": "https://scholar.google.com/citations?user=X2wj0XcAAAAJ&hl=en",
+    "orcidUrl": "",
+    "researchgateUrl": "https://www.researchgate.net/profile/Shajedul-Arman/research",
+    "extraLinks": [],
+    "externalCvUrl": "https://drive.google.com/uc?export=download&id=14V0gh_tkEdmtsdFzJoEtkWxlfXZX3RDI",
+    "shortBio": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Shajedul Hasan Arman (also known as "
+            },
+            {
+              "type": "text",
+              "text": "Arman Hasan",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ") is a "
+            },
+            {
+              "type": "text",
+              "text": "Ph.D. student in Computer Science at the University of Central Florida (UCF)",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", where his research focuses on explainable and self-supervised learning for biomedical imaging — building clinical AI models whose predictions can be interrogated and verified, not just trusted. His work spans XAI methods (SHAP, Grad-CAM), contrastive representation learning (SimCLR), and multimodal learning for healthcare, with "
+            },
+            {
+              "type": "text",
+              "text": "13 publications",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " across IEEE conferences, journals, and peer-reviewed venues."
+            }
+          ]
+        }
+      ]
+    },
+    "longBio": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Before his Ph.D., Arman spent "
+            },
+            {
+              "type": "text",
+              "text": "four years as a software engineer in industry",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", architecting enterprise web applications for pharmaceutical supply-chain clients serving 50,000+ users and designing nationally deployed anti-counterfeiting systems for medicine — experience that grounds his research in production-grade engineering. He received his B.Sc. in Computer Science and Engineering from the University of Asia Pacific in 2021, advised by Tahira Alam. At UCF, he also serves as a graduate teaching assistant for courses in computer networks and advanced software systems security."
+            }
+          ]
+        }
+      ]
+    },
+    "researchInterests": [
+      {
+        "label": "Explainable AI (XAI)",
+        "note": "SHAP, Grad-CAM"
+      },
+      {
+        "label": "Self-Supervised & Contrastive Learning",
+        "note": "SimCLR pipelines"
+      },
+      {
+        "label": "Medical Image Analysis",
+        "note": "Clinical AI"
+      },
+      {
+        "label": "Computer Vision",
+        "note": "CNNs, ViTs"
+      },
+      {
+        "label": "Trustworthy & Robust ML",
+        "note": "Reliability under shift"
+      },
+      {
+        "label": "Privacy-Preserving ML",
+        "note": "Sensitive clinical data"
+      },
+      {
+        "label": "Multimodal Learning",
+        "note": "Text and image for healthcare"
+      },
+      {
+        "label": "Systems Security & AI Safety",
+        "note": "Secure ML systems"
+      }
+    ],
+    "professionalInterests": [],
+    "skills": [
+      {
+        "label": "Languages",
+        "items": [
+          "Python",
+          "JavaScript",
+          "PHP",
+          "Laravel"
+        ]
+      },
+      {
+        "label": "ML / DL",
+        "items": [
+          "PyTorch",
+          "TensorFlow / Keras",
+          "Scikit-learn",
+          "SimCLR",
+          "OpenCV",
+          "NumPy",
+          "Pandas",
+          "Matplotlib / Seaborn"
+        ]
+      },
+      {
+        "label": "Platforms",
+        "items": [
+          "Linux (Ubuntu)",
+          "macOS",
+          "Windows",
+          "Docker",
+          "GitHub Actions"
+        ]
+      }
+    ],
+    "contactIntro": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Open to research collaboration, internships, and industry roles.",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " If your lab works on explainable AI, medical imaging, or trustworthy ML — or your team needs an engineer who has shipped production systems and publishes research — I'd love to talk."
+            }
+          ]
+        }
+      ]
+    },
+    "referees": [
+      {
+        "name": "Dr. Jaeyoung Park",
+        "role": "Assistant Professor, School of Global Health Management and Informatics, University of Central Florida",
+        "email": "jaeyoung.park@ucf.edu",
+        "url": "https://ccie.ucf.edu/person/jaeyoung-park/"
+      },
+      {
+        "name": "Dr. Giang Vu",
+        "role": "Assistant Professor, School of Global Health Management and Informatics, University of Central Florida",
+        "email": "giang.vu@ucf.edu",
+        "url": "https://ccie.ucf.edu/person/giang-vu/"
+      }
+    ],
+    "alternateNames": [
+      "Arman Hasan",
+      "Shajedul Arman",
+      "Shajedul Hasan",
+      "S.H. Arman",
+      "Md Shajedul Hasan Arman"
+    ]
+  },
+  "settings": {
+    "siteTitle": "Shajedul Hasan Arman — PhD Student, Computer Science, UCF",
+    "seoDescription": "Shajedul Hasan Arman (Arman Hasan) is a PhD student in Computer Science at the University of Central Florida working on explainable and self-supervised learning for biomedical imaging.",
+    "shareImage": null,
+    "recentNewsCount": 7,
+    "showContactForm": true,
+    "showSkills": true,
+    "showReferences": true
+  },
+  "news": [
+    {
+      "id": "5989418a-f1a9-58d3-b26b-2b326136c818",
+      "slug": "started-as-graduate-teaching-assistant-for-cnt-3004-computer-network-concepts-at",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Started as Graduate Teaching Assistant for CNT 3004 — Computer Network Concepts at UCF (Spring 2026).",
+      "date": "2026-01",
+      "description": null,
+      "url": "",
+      "image": null,
+      "featured": false
+    },
+    {
+      "id": "402d2681-6c21-5ba3-84fb-980c7d6433db",
+      "slug": "paper-accepted-in-materials-advances-royal-society-of-chemistry-ml-dl-driven-ana",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Paper accepted in Materials Advances (Royal Society of Chemistry): ML/DL-driven analysis of RbGeI₃ perovskite solar cells.",
+      "date": "2026",
+      "description": null,
+      "url": "https://doi.org/10.1039/D5MA01427A",
+      "image": null,
+      "featured": false
+    },
+    {
+      "id": "3e0ad9ce-f6b1-5cb9-a0c2-bb3a7d6bb451",
+      "slug": "state-of-the-art-review-on-multimodal-deep-learning-for-medical-diagnosis-submit",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "State-of-the-art review on multimodal deep learning for medical diagnosis submitted for journal review.",
+      "date": "2026",
+      "description": null,
+      "url": "",
+      "image": null,
+      "featured": false
+    },
+    {
+      "id": "a366f6d9-c5ae-59e0-931d-d3ec96c48511",
+      "slug": "presented-xai-driven-ensemble-for-customer-churn-prediction-at-iccit-2025",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Presented XAI-driven ensemble for customer churn prediction at ICCIT 2025.",
+      "date": "2025-12",
+      "description": null,
+      "url": "",
+      "image": null,
+      "featured": false
+    },
+    {
+      "id": "109a6d77-c890-55fe-bf13-79f52218946b",
+      "slug": "joined-the-university-of-central-florida-as-a-ph-d-student-in-computer-science-a",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Joined the University of Central Florida as a Ph.D. student in Computer Science; appointed GTA for CIS 6614 — Advanced Software Systems Security.",
+      "date": "2025-08",
+      "description": null,
+      "url": "",
+      "image": null,
+      "featured": false
+    },
+    {
+      "id": "08a3180f-5ed0-50ce-aa5c-a96f870d3541",
+      "slug": "two-papers-presented-at-ecbios-2025-knowledge-distillation-for-facial-attribute",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Two papers presented at ECBIOS 2025: knowledge distillation for facial attribute prediction, and DroneDeep RL for traffic congestion control.",
+      "date": "2025",
+      "description": null,
+      "url": "",
+      "image": null,
+      "featured": false
+    },
+    {
+      "id": "a421317d-cd93-5ec8-a43d-3993db14c627",
+      "slug": "four-papers-on-explainable-ssl-for-medical-imaging-breast-cancer-brain-tumor-mri",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Four papers on explainable SSL for medical imaging (breast cancer, brain tumor MRI, gallbladder ultrasound, heart disease) submitted for journal review.",
+      "date": "2025",
+      "description": null,
+      "url": "",
+      "image": null,
+      "featured": false
+    },
+    {
+      "id": "2bd54540-34b4-552f-b1d2-0bf6dbec9b10",
+      "slug": "scored-102-on-toefl-ibt-reading-30-writing-27",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Scored 102 on TOEFL iBT (Reading 30 / Writing 27).",
+      "date": "2024-07",
+      "description": null,
+      "url": "",
+      "image": null,
+      "featured": false
+    },
+    {
+      "id": "992941e4-1442-5319-93fd-467afe88a0bb",
+      "slug": "paper-automatic-violence-detection-technique-using-mobinet-accepted-at-ieee-ecbi",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Paper \"Automatic Violence Detection Technique Using MobiNet\" accepted at IEEE ECBIOS 2024; completed poster presentation.",
+      "date": "2024-06",
+      "description": null,
+      "url": "",
+      "image": null,
+      "featured": false
+    },
+    {
+      "id": "9c60c692-931f-5de3-94de-d8bd53aa6c86",
+      "slug": "scored-321-on-the-gre-verbal-166-97th-percentile",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Scored 321 on the GRE — Verbal 166 (97th percentile).",
+      "date": "2024-03",
+      "description": null,
+      "url": "",
+      "image": null,
+      "featured": false
+    },
+    {
+      "id": "8a27c47e-fc6d-5e5d-bb9f-e5c9ce9dac1d",
+      "slug": "b-sc-in-cse-completed-at-university-of-asia-pacific-joined-nextgen-innovation-lt",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "B.Sc. in CSE completed at University of Asia Pacific; joined Nextgen Innovation Ltd. as software engineer.",
+      "date": "2021",
+      "description": null,
+      "url": "",
+      "image": null,
+      "featured": false
+    }
+  ],
+  "publications": [
+    {
+      "id": "90bef656-d254-5bdb-a358-780f6018514a",
+      "slug": "a-state-of-the-art-review-on-multimodal-deep-learning-for-medical-diagnosis-inte",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "A State-of-the-Art Review on Multimodal Deep Learning for Medical Diagnosis: Integrating Text and Image",
+      "authors": [],
+      "venue": "Research Square",
+      "date": "2026",
+      "category": "Under review",
+      "state": "Under review",
+      "topic": "",
+      "abstract": "",
+      "doi": "10.21203/rs.3.rs-9658144/v1",
+      "paperUrl": "",
+      "pdf": null,
+      "image": null,
+      "links": [],
+      "bibtex": "",
+      "featured": false
+    },
+    {
+      "id": "16e14c15-d761-5c4e-9899-fe9937102313",
+      "slug": "investigating-the-impact-of-non-ideal-conditions-on-the-performance-of-an-rbgei3",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Investigating the Impact of Non-Ideal Conditions on the Performance of an RbGeI₃ Perovskite Solar Cell Through SCAPS-1D, Machine Learning and Deep Learning Approaches",
+      "authors": [],
+      "venue": "Materials Advances, Royal Society of Chemistry",
+      "date": "2026",
+      "category": "Journal article",
+      "state": "Published",
+      "topic": "",
+      "abstract": "",
+      "doi": "10.1039/D5MA01427A",
+      "paperUrl": "",
+      "pdf": null,
+      "image": null,
+      "links": [],
+      "bibtex": "",
+      "featured": false
+    },
+    {
+      "id": "2fdf370c-e684-52b9-be65-dd3c8c1ade63",
+      "slug": "revolutionizing-healthcare-documentation-with-nlp-from-clinical-interaction-to-s",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Revolutionizing Healthcare Documentation with NLP: From Clinical Interaction to Structured Record",
+      "authors": [],
+      "venue": "2nd IEEE International Conference on Quantum Photonics, Artificial Intelligence & Networking (QPAIN)",
+      "date": "2026",
+      "category": "Conference paper",
+      "state": "Published",
+      "topic": "",
+      "abstract": "",
+      "doi": "10.1109/QPAIN69676.2026.11546253",
+      "paperUrl": "",
+      "pdf": null,
+      "image": null,
+      "links": [],
+      "bibtex": "",
+      "featured": false
+    },
+    {
+      "id": "3099cbaa-3f4a-516b-b3e5-ef3b5ab3edb1",
+      "slug": "exploring-deep-3d-u-net-architectures-for-automated-brain-tumor-segmentation-a-s",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Exploring Deep 3D U-Net Architectures for Automated Brain Tumor Segmentation: A Study on the BraTS Benchmark Dataset",
+      "authors": [],
+      "venue": "International Conference on Intelligent Data Analysis and Applications (IDAA), Atlantis Press",
+      "date": "2025",
+      "category": "Conference paper",
+      "state": "Published",
+      "topic": "",
+      "abstract": "",
+      "doi": "10.2991/978-94-6239-664-7_9",
+      "paperUrl": "",
+      "pdf": null,
+      "image": null,
+      "links": [],
+      "bibtex": "",
+      "featured": false
+    },
+    {
+      "id": "3d4e3623-b3fb-583c-b461-ea731acc581f",
+      "slug": "facial-attribute-prediction-using-knowledge-distillation",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Facial Attribute Prediction Using Knowledge Distillation",
+      "authors": [],
+      "venue": "7th Eurasia Conference on Biomedical Engineering, Healthcare and Sustainability (ECBIOS) — Engineering Proceedings (MDPI)",
+      "date": "2025",
+      "category": "Conference paper",
+      "state": "Published",
+      "topic": "",
+      "abstract": "",
+      "doi": "10.3390/engproc2026129031",
+      "paperUrl": "",
+      "pdf": null,
+      "image": null,
+      "links": [],
+      "bibtex": "",
+      "featured": false
+    },
+    {
+      "id": "6033ecf1-c0b8-5af8-a679-b5bba29cedbe",
+      "slug": "dronedeep-rl-ddr-a-traffic-congestion-control-strategy-using-prioritization-llm",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "DroneDeep RL (DDR): A Traffic Congestion Control Strategy Using Prioritization LLM Agent and Circular Deep Q-Network",
+      "authors": [],
+      "venue": "7th Eurasia Conference on Biomedical Engineering, Healthcare and Sustainability (ECBIOS) — Engineering Proceedings (MDPI)",
+      "date": "2025",
+      "category": "Conference paper",
+      "state": "Published",
+      "topic": "",
+      "abstract": "",
+      "doi": "10.3390/engproc2026129030",
+      "paperUrl": "",
+      "pdf": null,
+      "image": null,
+      "links": [],
+      "bibtex": "",
+      "featured": false
+    },
+    {
+      "id": "751e2bf4-9a6f-56a8-a53f-39b00f81263c",
+      "slug": "explainable-ai-xai-driven-neural-machine-learning-ensemble-for-business-customer",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Explainable AI (XAI) Driven Neural–Machine Learning Ensemble for Business Customer Churn Prediction",
+      "authors": [],
+      "venue": "28th International Conference on Computer and Information Technology (ICCIT), IEEE",
+      "date": "2025",
+      "category": "Conference paper",
+      "state": "Published",
+      "topic": "",
+      "abstract": "",
+      "doi": "10.1109/ICCIT68739.2025.11491640",
+      "paperUrl": "",
+      "pdf": null,
+      "image": null,
+      "links": [],
+      "bibtex": "",
+      "featured": false
+    },
+    {
+      "id": "423ca5ba-b9c9-551c-aad2-5470e997f51e",
+      "slug": "interpretable-deep-learning-for-symptom-based-lung-cancer-prediction-using-a-1d",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Interpretable Deep Learning for Symptom-Based Lung Cancer Prediction Using a 1D CNN Framework",
+      "authors": [],
+      "venue": "Zenodo Preprint",
+      "date": "2025",
+      "category": "Preprint",
+      "state": "",
+      "topic": "",
+      "abstract": "",
+      "doi": "10.5281/zenodo.17428159",
+      "paperUrl": "",
+      "pdf": null,
+      "image": null,
+      "links": [],
+      "bibtex": "",
+      "featured": false
+    },
+    {
+      "id": "b605745a-f510-5610-b920-5d8c7201702b",
+      "slug": "an-explainable-self-supervised-learning-framework-for-interpretable-and-accurate",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "An Explainable Self-Supervised Learning Framework for Interpretable and Accurate Heart Disease Prediction Using EDA–SimCLR–SHAP Pipeline",
+      "authors": [],
+      "venue": "Research Square",
+      "date": "2025",
+      "category": "Under review",
+      "state": "Under review",
+      "topic": "",
+      "abstract": "",
+      "doi": "10.21203/rs.3.rs-7890495/v1",
+      "paperUrl": "",
+      "pdf": null,
+      "image": null,
+      "links": [],
+      "bibtex": "",
+      "featured": false
+    },
+    {
+      "id": "354e354a-b205-55f6-b64a-3559eadb6edd",
+      "slug": "towards-explainable-breast-cancer-classification-using-simclr-based-self-supervi",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Towards Explainable Breast Cancer Classification Using SimCLR-Based Self-Supervised Representation Learning",
+      "authors": [],
+      "venue": "Research Square",
+      "date": "2025",
+      "category": "Under review",
+      "state": "Under review",
+      "topic": "",
+      "abstract": "",
+      "doi": "10.21203/rs.3.rs-7812447/v1",
+      "paperUrl": "",
+      "pdf": null,
+      "image": null,
+      "links": [],
+      "bibtex": "",
+      "featured": false
+    },
+    {
+      "id": "51804275-d52c-50c2-823d-13362fa542d7",
+      "slug": "an-explainable-ssl-based-model-for-robust-multi-class-brain-tumor-classification",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "An Explainable SSL-Based Model for Robust Multi-Class Brain Tumor Classification from MRI Images",
+      "authors": [],
+      "venue": "Research Square",
+      "date": "2025",
+      "category": "Under review",
+      "state": "Under review",
+      "topic": "",
+      "abstract": "",
+      "doi": "10.21203/rs.3.rs-7725530/v1",
+      "paperUrl": "",
+      "pdf": null,
+      "image": null,
+      "links": [],
+      "bibtex": "",
+      "featured": false
+    },
+    {
+      "id": "a3111718-8d74-560a-86dd-e141136241e2",
+      "slug": "gallnet-an-explainable-deep-learning-model-for-multi-class-gallbladder-disease-c",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "GallNet: An Explainable Deep Learning Model for Multi-Class Gallbladder Disease Classification Using Ultrasound Imaging",
+      "authors": [],
+      "venue": "Research Square",
+      "date": "2025",
+      "category": "Under review",
+      "state": "Under review",
+      "topic": "",
+      "abstract": "",
+      "doi": "10.21203/rs.3.rs-7625399/v1",
+      "paperUrl": "",
+      "pdf": null,
+      "image": null,
+      "links": [],
+      "bibtex": "",
+      "featured": false
+    },
+    {
+      "id": "58bad506-00e5-59fc-be17-6de7d71beb55",
+      "slug": "automatic-violence-detection-technique-using-mobinet",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Automatic Violence Detection Technique Using MobiNet",
+      "authors": [],
+      "venue": "IEEE 6th Eurasia Conference on Biomedical Engineering, Healthcare and Sustainability (ECBIOS)",
+      "date": "2024",
+      "category": "Conference paper",
+      "state": "Published",
+      "topic": "",
+      "abstract": "",
+      "doi": "10.1109/ECBIOS61468.2024.10885412",
+      "paperUrl": "",
+      "pdf": null,
+      "image": null,
+      "links": [],
+      "bibtex": "",
+      "featured": false
+    }
+  ],
+  "projects": [
+    {
+      "id": "74a7e69c-243f-5a18-a0d0-cd86b29f3583",
+      "slug": "dynamicmac",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "name": "DynamicMac",
+      "summary": "An independent software product. Details coming soon.",
+      "category": "Independent product",
+      "state": "",
+      "startDate": "",
+      "endDate": "",
+      "technologies": [],
+      "description": null,
+      "thumbnail": null,
+      "images": [],
+      "githubUrl": "",
+      "demoUrl": "",
+      "publicationId": null,
+      "featured": true
+    }
+  ],
+  "experience": [
+    {
+      "id": "32cf5134-0325-5b4d-8143-0e6ba276447d",
+      "slug": "graduate-teaching-assistant-cnt-3004-computer-network-concepts-university-of-cen",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Graduate Teaching Assistant, CNT 3004: Computer Network Concepts",
+      "organization": "University of Central Florida",
+      "organizationUrl": "https://www.ucf.edu/",
+      "employmentType": "Assistantship",
+      "location": "Orlando, FL",
+      "startDate": "2026-01",
+      "endDate": "",
+      "current": false,
+      "dateLabel": "Spring 2026",
+      "description": null,
+      "responsibilities": [
+        "Facilitated recitation sections, graded assignments, and held weekly office hours covering TCP/IP, routing protocols, and network security."
+      ],
+      "technologies": [],
+      "logo": null
+    },
+    {
+      "id": "83a9e325-2c9a-58dd-93c5-7655d1d310a3",
+      "slug": "graduate-teaching-assistant-cis-6614-advanced-software-systems-security-universi",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Graduate Teaching Assistant, CIS 6614: Advanced Software Systems Security",
+      "organization": "University of Central Florida",
+      "organizationUrl": "https://www.ucf.edu/",
+      "employmentType": "Assistantship",
+      "location": "Orlando, FL",
+      "startDate": "2025-08",
+      "endDate": "",
+      "current": false,
+      "dateLabel": "Fall 2025",
+      "description": null,
+      "responsibilities": [
+        "Led lab sessions on secure coding practices, vulnerability analysis, and penetration testing fundamentals for 30+ graduate students."
+      ],
+      "technologies": [],
+      "logo": null
+    },
+    {
+      "id": "c90d062f-3b38-535c-b1aa-44a3f62a8185",
+      "slug": "software-engineer-panacea-live",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Software Engineer",
+      "organization": "Panacea Live",
+      "organizationUrl": "",
+      "employmentType": "",
+      "location": "Dhaka, Bangladesh",
+      "startDate": "2022",
+      "endDate": "2025",
+      "current": false,
+      "dateLabel": "",
+      "description": null,
+      "responsibilities": [
+        "Architected enterprise web applications for pharmaceutical supply-chain clients serving 50,000+ end-users.",
+        "Designed anti-counterfeiting verification systems (QR-code and serial-number based) deployed nationally for medicine and medical devices.",
+        "Drove CI/CD adoption (GitHub Actions + Docker), cutting release cycle from 2 weeks to 3 days.",
+        "Led code reviews and refactoring, reducing codebase complexity by ~30% across three legacy projects."
+      ],
+      "technologies": [],
+      "logo": null
+    },
+    {
+      "id": "f31a96ce-5d16-585f-b5d5-746aa5d5f51c",
+      "slug": "junior-software-engineer-nextgen-innovation-ltd",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Junior Software Engineer",
+      "organization": "Nextgen Innovation Ltd.",
+      "organizationUrl": "",
+      "employmentType": "",
+      "location": "Dhaka, Bangladesh",
+      "startDate": "2021",
+      "endDate": "2022",
+      "current": false,
+      "dateLabel": "",
+      "description": null,
+      "responsibilities": [
+        "Built RESTful APIs serving 10,000+ monthly active mobile-app users (Lumen, MySQL, JavaScript).",
+        "Optimized core business-logic queries, cutting average API response time by 40%."
+      ],
+      "technologies": [],
+      "logo": null
+    }
+  ],
+  "education": [
+    {
+      "id": "5c34f409-83a2-581d-b751-7bd78bb99f13",
+      "slug": "ph-d-computer-science",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "degree": "Ph.D., Computer Science",
+      "institution": "University of Central Florida",
+      "institutionUrl": "https://www.ucf.edu/",
+      "department": "",
+      "location": "Orlando, FL",
+      "startDate": "2025",
+      "endDate": "",
+      "current": true,
+      "description": null,
+      "details": [
+        "Research focus: Explainable & Self-Supervised Learning for Biomedical Imaging."
+      ],
+      "logo": null
+    },
+    {
+      "id": "b18f1e84-f6dd-5501-9e6f-0aea05558f99",
+      "slug": "b-sc-computer-science-and-engineering",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "degree": "B.Sc., Computer Science and Engineering",
+      "institution": "University of Asia Pacific",
+      "institutionUrl": "https://www.uap-bd.edu/",
+      "department": "",
+      "location": "Dhaka, Bangladesh",
+      "startDate": "",
+      "endDate": "2021",
+      "current": false,
+      "description": null,
+      "details": [
+        "Advised by Tahira Alam, Assistant Professor, Dept. of CSE."
+      ],
+      "logo": null
+    }
+  ],
+  "achievements": [
+    {
+      "id": "d226637a-4502-5352-9b13-fc75163ab20f",
+      "slug": "runner-up-inter-university-software-exhibition",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Runner-Up, Inter-University Software Exhibition",
+      "category": "Competition",
+      "issuer": "UAP Software & Hardware Carnival",
+      "date": "",
+      "description": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Competitive software showcase across universities."
+              }
+            ]
+          }
+        ]
+      },
+      "image": null,
+      "url": ""
+    },
+    {
+      "id": "7a1c7f08-0e6f-50f9-a1e4-7b991514ca5b",
+      "slug": "gre-321-340",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "GRE: 321 / 340",
+      "category": "Academic achievement",
+      "issuer": "",
+      "date": "2024-03",
+      "description": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Verbal 166 (97th percentile), Quantitative 155 (58th percentile), Analytical Writing 3.5."
+              }
+            ]
+          }
+        ]
+      },
+      "image": null,
+      "url": ""
+    },
+    {
+      "id": "0ca14358-8468-5956-9489-c3a38f46896a",
+      "slug": "toefl-ibt-102-120",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "TOEFL iBT: 102 / 120",
+      "category": "Academic achievement",
+      "issuer": "",
+      "date": "2024-07",
+      "description": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Reading 30, Listening 26, Speaking 19, Writing 27."
+              }
+            ]
+          }
+        ]
+      },
+      "image": null,
+      "url": ""
+    },
+    {
+      "id": "1d2c5feb-c1b5-5618-8648-ee2549d2fcd4",
+      "slug": "visualizing-filters-of-a-cnn-using-tensorflow",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Visualizing Filters of a CNN using TensorFlow",
+      "category": "Certification",
+      "issuer": "DeepLearning.AI / Coursera",
+      "date": "",
+      "description": null,
+      "image": null,
+      "url": ""
+    },
+    {
+      "id": "ec3c1a4d-c074-5e29-9202-4ec698f723ed",
+      "slug": "python-for-data-science-ai-development",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Python for Data Science, AI & Development",
+      "category": "Certification",
+      "issuer": "IBM / Coursera",
+      "date": "",
+      "description": null,
+      "image": null,
+      "url": ""
+    },
+    {
+      "id": "06065046-bdc8-5cce-bf94-1f03866072a8",
+      "slug": "machine-learning-with-python",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Machine Learning with Python",
+      "category": "Certification",
+      "issuer": "IBM / Coursera",
+      "date": "",
+      "description": null,
+      "image": null,
+      "url": ""
+    },
+    {
+      "id": "c83a0a8c-71e1-5e51-86dc-d5258736f9fa",
+      "slug": "advanced-web-development",
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "title": "Advanced Web Development",
+      "category": "Certification",
+      "issuer": "Professional Training",
+      "date": "",
+      "description": null,
+      "image": null,
+      "url": ""
+    }
+  ],
+  "posts": [],
+  "media": {}
+}

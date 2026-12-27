@@ -1,0 +1,19 @@
+---
+// The dashboard runs on the backend's own address, so its login cookie never crosses sites.
+import { content } from '../../content.ts';
+
+const target = content.apiOrigin && `${content.apiOrigin}/admin/`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Admin</title>
+    {target && <meta http-equiv="refresh" content={`0; url=${target}`} />}
+  </head>
+  <body>
+    {target ? <p><a href={target}>Open the dashboard</a></p> : <p>The dashboard is not connected yet. Follow docs/SETUP.md in the repository.</p>}
+  </body>
+</html>

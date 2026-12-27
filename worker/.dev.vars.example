@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local work. Never commit the copy.
+ADMIN_EMAIL=you@example.com
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GITHUB_TOKEN=

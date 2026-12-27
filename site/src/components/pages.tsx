@@ -1,0 +1,208 @@
+import type { ComponentChildren } from 'preact';
+import type { Post, Project } from '../../../shared/content.ts';
+import { achievementCategories } from '../../../shared/schema.ts';
+import { readingMinutes } from '../../../shared/richText.ts';
+import type { SiteContext } from './context.ts';
+import {
+  AchievementEntry, EducationEntry, ExperienceEntry, NewsEntry, PostEntry, ProjectEntry, ProjectMeta, PublicationEntry,
+} from './entries.tsx';
+import { formatDate } from './format.ts';
+import { Layout } from './Layout.tsx';
+import { Image } from './Media.tsx';
+import { RichText } from './RichText.tsx';
+
+const plural: Record<string, string> = {
+  Award: 'Awards', Scholarship: 'Scholarships', 'Academic achievement': 'Academic achievements', 'Research recognition': 'Research recognition',
+  Certification: 'Certifications', Competition: 'Competitions', 'Professional milestone': 'Professional milestones',
+};
+const postsOnHome = 5;
+
+function Section({ id, title, children }: { id: string; title: string; children: ComponentChildren }) {
+  return <section id={id} aria-labelledby={`${id}-title`}><h2 id={`${id}-title`}>{title}</h2>{children}</section>;
+}
+
+function PublicationFilters({ site }: { site: SiteContext }) {
+  const { publications } = site.content;
+  const years = [...new Set(publications.map((item) => item.date.slice(0, 4)))].sort().reverse();
+  const categories = [...new Set(publications.map((item) => item.category))];
+  if (publications.length < 5) return null;
+  return (
+    <form class="filters" data-filters aria-label="Filter publications">
+      <label>Year<select name="year"><option value="">All</option>{years.map((year) => <option key={year}>{year}</option>)}</select></label>
+      <label>Type<select name="category"><option value="">All</option>{categories.map((category) => <option key={category}>{category}</option>)}</select></label>
+      <output data-count aria-live="polite">{publications.length} publications</output>
+    </form>
+  );
+}
+
+function ContactForm({ apiOrigin }: { apiOrigin: string }) {
+  return (
+    <form class="contact-form" method="post" action={`${apiOrigin}/api/contact`} data-contact>
+      <div class="pair">
+        <label>Name<input name="name" required maxLength={120} autoComplete="name" /></label>
+        <label>Email<input name="email" type="email" required maxLength={254} autoComplete="email" /></label>
+      </div>
+      <label>Subject<input name="subject" required maxLength={200} /></label>
+      <label>Message<textarea name="message" required minLength={10} maxLength={5000} rows={6} /></label>
+      <label class="trap" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+      <button type="submit">Send message</button>
+      <p class="form-status" role="status" data-status />
+    </form>
+  );
+}
+
+export function HomePage({ site }: { site: SiteContext }) {
+  const { content, base } = site;
+  const { profile, settings, news } = content;
+  const recent = settings.recentNewsCount || news.length;
+  const older = news.slice(recent).filter((item) => !item.featured);
+  const shown = news.filter((item) => !older.includes(item));
+  const showSkills = settings.showSkills && profile.skills.length > 0;
+  return (
+    <Layout site={site} current="home">
+      <section id="about" aria-labelledby="about-title">
+        <h1 id="about-title"><span class="visually-hidden">{profile.fullName}: </span>About</h1>
+        <RichText doc={profile.shortBio} class="lead" />
+        <RichText doc={profile.longBio} />
+      </section>
+
+      {(profile.researchInterests.length > 0 || profile.professionalInterests.length > 0 || showSkills) && (
+        <Section id="research" title="Research interests">
+          <ul class="interests">
+            {profile.researchInterests.map((item) => <li key={item.label}>{item.label}{item.note && <span>{item.note}</span>}</li>)}
+          </ul>
+          {profile.professionalInterests.length > 0 && <><h3 class="sub">Professional interests</h3><p>{profile.professionalInterests.join(', ')}</p></>}
+          {showSkills && (
+            <>
+              <h3 class="sub">Technical skills</h3>
+              <dl class="skills">{profile.skills.map((group) => <div key={group.label}><dt>{group.label}</dt><dd>{group.items.join(', ')}</dd></div>)}</dl>
+            </>
+          )}
+        </Section>
+      )}
+
+      {news.length > 0 && (
+        <Section id="news" title="News">
+          <ul class="entries">{shown.map((item) => <NewsEntry key={item.id} item={item} />)}</ul>
+          {older.length > 0 && <details class="older"><summary>Older news</summary><ul class="entries">{older.map((item) => <NewsEntry key={item.id} item={item} />)}</ul></details>}
+        </Section>
+      )}
+
+      {content.publications.length > 0 && (
+        <Section id="publications" title="Publications">
+          <PublicationFilters site={site} />
+          <ol class="entries">{content.publications.map((item) => <PublicationEntry key={item.id} item={item} />)}</ol>
+        </Section>
+      )}
+
+      {content.projects.length > 0 && (
+        <Section id="projects" title="Projects">
+          <ul class="projects">{[...content.projects].sort((a, b) => Number(b.featured) - Number(a.featured)).map((item) => <ProjectEntry key={item.id} item={item} />)}</ul>
+        </Section>
+      )}
+
+      {content.experience.length > 0 && (
+        <Section id="experience" title="Experience"><ol class="entries">{content.experience.map((item) => <ExperienceEntry key={item.id} item={item} />)}</ol></Section>
+      )}
+      {content.education.length > 0 && (
+        <Section id="education" title="Education"><ol class="entries">{content.education.map((item) => <EducationEntry key={item.id} item={item} />)}</ol></Section>
+      )}
+
+      {content.achievements.length > 0 && (
+        <Section id="achievements" title="Achievements">
+          {achievementCategories.map((category) => {
+            const items = content.achievements.filter((item) => item.category === category);
+            return items.length > 0 && (
+              <div key={category} class="achievement-group">
+                <h3>{items.length > 1 ? plural[category] : category}</h3>
+                <ul>{items.map((item) => <AchievementEntry key={item.id} item={item} />)}</ul>
+              </div>
+            );
+          })}
+        </Section>
+      )}
+
+      {content.posts.length > 0 && (
+        <Section id="blog" title="Blog">
+          <ul class="entries">{content.posts.slice(0, postsOnHome).map((item) => <PostEntry key={item.id} item={item} />)}</ul>
+          {content.posts.length > postsOnHome && <p class="more"><a href={`${base}blog/`}>All articles</a></p>}
+        </Section>
+      )}
+
+      {settings.showReferences && profile.referees.length > 0 && (
+        <Section id="references" title="References">
+          <ul class="referees">
+            {profile.referees.map((person) => (
+              <li key={person.name}>
+                <p class="headline">{person.url ? <a href={person.url}>{person.name}</a> : person.name}</p>
+                <p>{person.role}</p>
+                {person.email && <p><a href={`mailto:${person.email}`}>{person.email}</a></p>}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      <Section id="contact" title="Contact">
+        <RichText doc={profile.contactIntro} />
+        {profile.email && <p class="more"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>}
+        {settings.showContactForm && content.apiOrigin && <ContactForm apiOrigin={content.apiOrigin} />}
+      </Section>
+    </Layout>
+  );
+}
+
+export function BlogPage({ site }: { site: SiteContext }) {
+  return (
+    <Layout site={site} current="blog">
+      <section>
+        <h1>Blog</h1>
+        <ul class="entries">{site.content.posts.map((item) => <PostEntry key={item.id} item={item} />)}</ul>
+      </section>
+    </Layout>
+  );
+}
+
+export function PostPage({ site, post }: { site: SiteContext; post: Post }) {
+  return (
+    <Layout site={site} current="blog">
+      <article class="article">
+        <p class="back"><a href={`${site.base}blog/`}>Blog</a></p>
+        <h1>{post.title}</h1>
+        <p class="meta">
+          {post.date && <time dateTime={post.date}>{formatDate(post.date)}</time>}
+          {post.category && ` · ${post.category}`} · {readingMinutes(post.body)} min read
+        </p>
+        <Image id={post.cover} sizes="(min-width: 800px) 720px, 92vw" class="hero" eager />
+        <RichText doc={post.body} />
+        {post.tags.length > 0 && <p class="meta tags">Tags: {post.tags.join(', ')}</p>}
+      </article>
+    </Layout>
+  );
+}
+
+export function ProjectPage({ site, project }: { site: SiteContext; project: Project }) {
+  return (
+    <Layout site={site}>
+      <article class="article">
+        <p class="back"><a href={`${site.base}#projects`}>Projects</a></p>
+        <h1>{project.name}</h1>
+        <p class="standfirst">{project.summary}</p>
+        <ProjectMeta item={project} />
+        <Image id={project.thumbnail} sizes="(min-width: 800px) 720px, 92vw" class="hero" eager />
+        <RichText doc={project.description} />
+        {project.images.length > 0 && (
+          <div class="gallery">{project.images.map((id) => <Image key={id} id={id} sizes="(min-width: 800px) 350px, 45vw" />)}</div>
+        )}
+      </article>
+    </Layout>
+  );
+}
+
+export function NotFoundPage({ site }: { site: SiteContext }) {
+  return (
+    <Layout site={site}>
+      <section><h1>Page not found</h1><p>This page does not exist or has moved. <a href={site.base}>Go to the home page</a>.</p></section>
+    </Layout>
+  );
+}

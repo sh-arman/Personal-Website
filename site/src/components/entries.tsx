@@ -1,0 +1,143 @@
+import type { ComponentChildren } from 'preact';
+import type { Achievement, Education, Experience, News, Post, Project, Publication } from '../../../shared/content.ts';
+import { readingMinutes } from '../../../shared/richText.ts';
+import { useSite } from './context.ts';
+import { formatDate, formatRange } from './format.ts';
+import { Image, PdfLink } from './Media.tsx';
+import { RichText } from './RichText.tsx';
+
+/** One row with the date in the margin. News, papers, jobs and degrees all share it. */
+function Entry({ when, children, ...data }: { when: string; children: ComponentChildren; [name: `data-${string}`]: string }) {
+  return <li class="entry" {...data}><p class="when">{when}</p><div class="what">{children}</div></li>;
+}
+
+const Linked = ({ url, children }: { url: string; children: ComponentChildren }) => (url ? <a href={url}>{children}</a> : <>{children}</>);
+const Meta = ({ parts }: { parts: (string | false | undefined)[] }) => {
+  const shown = parts.filter(Boolean);
+  return shown.length ? <p class="meta">{shown.join(' · ')}</p> : null;
+};
+
+export function NewsEntry({ item }: { item: News }) {
+  return (
+    <Entry when={formatDate(item.date)}>
+      <p class={item.featured ? 'headline' : undefined}><Linked url={item.url}>{item.title}</Linked></p>
+      <RichText doc={item.description} />
+      <Image id={item.image} sizes="(min-width: 800px) 420px, 80vw" class="inset" />
+    </Entry>
+  );
+}
+
+function Authors({ names }: { names: string[] }) {
+  const { fullName, alternateNames } = useSite().content.profile;
+  const own = new Set([fullName, ...alternateNames].map((name) => name.toLowerCase()));
+  return <>{names.map((name, i) => [i > 0 && ', ', own.has(name.toLowerCase()) ? <strong>{name}</strong> : name])}</>;
+}
+
+export function PublicationEntry({ item }: { item: Publication }) {
+  const doiUrl = item.doi && `https://doi.org/${item.doi}`;
+  const status = item.state && item.state !== 'Published' && item.state !== item.category ? item.state : '';
+  return (
+    <Entry when={item.date.slice(0, 4)} data-year={item.date.slice(0, 4)} data-category={item.category}>
+      <div id={`publication-${item.slug}`} class="publication">
+        <Image id={item.image} sizes="120px" class="cover" />
+        <div>
+          <h3><Linked url={item.paperUrl || doiUrl}>{item.title}</Linked></h3>
+          {item.authors.length > 0 && <p class="authors"><Authors names={item.authors} /></p>}
+          <p class="venue">{item.venue && <><em>{item.venue}</em>, </>}{item.date.slice(0, 4)}</p>
+          <Meta parts={[item.category, status, item.topic, item.featured && 'Selected paper']} />
+          <div class="actions">
+            {item.paperUrl && <a href={item.paperUrl}>Paper</a>}
+            <PdfLink id={item.pdf} label="PDF" />
+            {doiUrl && <a href={doiUrl}>DOI</a>}
+            {item.links.map((link) => <a key={link.url} href={link.url}>{link.label}</a>)}
+            {item.abstract && <details><summary>Abstract</summary><p>{item.abstract}</p></details>}
+            {item.bibtex && <details><summary>BibTeX</summary><pre tabIndex={0}>{item.bibtex}</pre></details>}
+          </div>
+        </div>
+      </div>
+    </Entry>
+  );
+}
+
+export const hasProjectPage = (project: Project) => Boolean(project.description || project.images.length);
+
+export function ProjectMeta({ item }: { item: Project }) {
+  const { content, base } = useSite();
+  const paper = content.publications.find((publication) => publication.id === item.publicationId);
+  return (
+    <>
+      <Meta parts={[item.category, item.state, formatRange(item.startDate, item.endDate, false)]} />
+      {item.technologies.length > 0 && <p class="tech">{item.technologies.join(', ')}</p>}
+      <div class="actions">
+        {item.demoUrl && <a href={item.demoUrl}>Website</a>}
+        {item.githubUrl && <a href={item.githubUrl}>Code</a>}
+        {paper && <a href={`${base}#publication-${paper.slug}`}>Related paper</a>}
+      </div>
+    </>
+  );
+}
+
+export function ProjectEntry({ item }: { item: Project }) {
+  const { base, content } = useSite();
+  const page = hasProjectPage(item) ? `${base}projects/${item.slug}/` : '';
+  return (
+    <li id={`project-${item.slug}`} class={`project ${item.featured ? 'featured' : ''} ${content.media[item.thumbnail ?? ''] ? 'illustrated' : ''}`}>
+      {content.media[item.thumbnail ?? ''] && <div class="thumbnail"><Image id={item.thumbnail} sizes="(min-width: 800px) 240px, 92vw" /></div>}
+      <div>
+        <h3><Linked url={page || item.demoUrl || item.githubUrl}>{item.name}</Linked></h3>
+        <p>{item.summary}</p>
+        <ProjectMeta item={item} />
+      </div>
+    </li>
+  );
+}
+
+export function ExperienceEntry({ item }: { item: Experience }) {
+  return (
+    <Entry when={item.dateLabel || formatRange(item.startDate, item.endDate, item.current)}>
+      <Image id={item.logo} sizes="40px" class="logo" />
+      <h3>{item.title}</h3>
+      <p class="venue"><Linked url={item.organizationUrl}>{item.organization}</Linked></p>
+      <Meta parts={[item.employmentType, item.location]} />
+      <RichText doc={item.description} />
+      {item.responsibilities.length > 0 && <ul class="points">{item.responsibilities.map((point) => <li key={point}>{point}</li>)}</ul>}
+      {item.technologies.length > 0 && <p class="tech">{item.technologies.join(', ')}</p>}
+    </Entry>
+  );
+}
+
+export function EducationEntry({ item }: { item: Education }) {
+  return (
+    <Entry when={formatRange(item.startDate, item.endDate, item.current)}>
+      <Image id={item.logo} sizes="40px" class="logo" />
+      <h3>{item.degree}</h3>
+      <p class="venue">
+        {item.department && `${item.department}, `}<Linked url={item.institutionUrl}>{item.institution}</Linked>
+      </p>
+      <Meta parts={[item.location]} />
+      <RichText doc={item.description} />
+      {item.details.length > 0 && <ul class="points">{item.details.map((point) => <li key={point}>{point}</li>)}</ul>}
+    </Entry>
+  );
+}
+
+export function AchievementEntry({ item }: { item: Achievement }) {
+  return (
+    <li class="achievement">
+      <p><Linked url={item.url}>{item.title}</Linked></p>
+      <Meta parts={[item.issuer, formatDate(item.date)]} />
+      <RichText doc={item.description} />
+      <Image id={item.image} sizes="(min-width: 800px) 420px, 80vw" class="inset" />
+    </li>
+  );
+}
+
+export function PostEntry({ item }: { item: Post }) {
+  return (
+    <Entry when={formatDate(item.date)}>
+      <h3><a href={`${useSite().base}blog/${item.slug}/`}>{item.title}</a></h3>
+      {item.excerpt && <p>{item.excerpt}</p>}
+      <Meta parts={[item.category, `${readingMinutes(item.body)} min read`]} />
+    </Entry>
+  );
+}

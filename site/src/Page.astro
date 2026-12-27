@@ -1,0 +1,57 @@
+---
+import './styles/site.css';
+import sansFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+import serifFont from '@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-500-normal.woff2?url';
+import { content, site } from './content.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  type?: 'profile' | 'website' | 'article';
+  image?: string | null;
+  structuredData?: Record<string, unknown>;
+  published?: string;
+  index?: boolean;
+}
+
+const { title, description, type = 'website', image, structuredData, published, index = true } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const shareMedia = content.media[image ?? ''] ?? content.media[content.settings.shareImage ?? ''];
+const shareImage = shareMedia ? `${site.mediaBase}/${shareMedia.id}/share.jpg` : new URL(`${site.base}images/share.png`, Astro.site).href;
+const json = structuredData && JSON.stringify({ '@context': 'https://schema.org', ...structuredData }).replaceAll('<', '\\u003c');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={content.profile.fullName} />
+    {index ? <link rel="canonical" href={url} /> : <meta name="robots" content="noindex" />}
+    <meta name="google-site-verification" content="00-ZzbPxAORREPAIKZGs-RMveULLQR-WP9wNPVjurDs" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={url} />
+    <meta property="og:site_name" content={content.profile.fullName} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:alt" content={shareMedia?.alt || content.profile.fullName} />
+    {published && <meta property="article:published_time" content={published} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href={`${site.base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
+    {content.apiOrigin && <link rel="preconnect" href={content.apiOrigin} />}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+    </script>
+    {json && <script is:inline type="application/ld+json" set:html={json} />}
+  </head>
+  <body>
+    <slot />
+    <script>import './scripts/site.ts';</script>
+  </body>
+</html>

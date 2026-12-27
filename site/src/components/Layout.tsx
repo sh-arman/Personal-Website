@@ -1,0 +1,42 @@
+import type { ComponentChildren } from 'preact';
+import { SiteProvider, type SiteContext } from './context.ts';
+import { Icon } from './Icon.tsx';
+import { cvUrl, Sidebar } from './Sidebar.tsx';
+
+interface LayoutProps { site: SiteContext; current?: 'home' | 'blog'; children: ComponentChildren }
+
+export function Layout({ site, current, children }: LayoutProps) {
+  const { content, base } = site;
+  const cv = cvUrl(content);
+  const sections: [string, string, boolean][] = [
+    ['news', 'News', content.news.length > 0],
+    ['publications', 'Publications', content.publications.length > 0],
+    ['projects', 'Projects', content.projects.length > 0],
+    ['experience', 'Experience', content.experience.length > 0],
+    ['blog', 'Blog', content.posts.length > 0],
+    ['contact', 'Contact', true],
+  ];
+  return (
+    <SiteProvider value={site}>
+      <a class="skip" href="#content">Skip to content</a>
+      <div class="shell">
+        <Sidebar />
+        <nav class="nav" aria-label="Main">
+          <button class="menu" type="button" data-menu aria-expanded="false" aria-controls="menu"><Icon name="menu" />Menu</button>
+          <ul id="menu">
+            <li><a href={current === 'home' ? '#about' : base} data-section="about">Home</a></li>
+            {sections.filter(([, , shown]) => shown).map(([id, label]) => (
+              <li key={id}>
+                <a href={current === 'home' ? `#${id}` : `${base}#${id}`} data-section={id} aria-current={id === 'blog' && current === 'blog' ? 'page' : undefined}>{label}</a>
+              </li>
+            ))}
+            {cv && <li><a href={cv} rel="noopener">CV</a></li>}
+          </ul>
+          <div class="progress" data-progress aria-hidden="true" />
+        </nav>
+        <main id="content" tabIndex={-1}>{children}</main>
+        <footer class="footer">© {new Date().getFullYear()} {content.profile.fullName}</footer>
+      </div>
+    </SiteProvider>
+  );
+}
