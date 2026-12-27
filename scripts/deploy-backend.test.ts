@@ -15,11 +15,12 @@ import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 interface Binding { type: string; name: string; text?: string; [key: string]: unknown }
 const root = join(import.meta.dirname, '..');
 const name = 'admin';
+const accountName = new URL((JSON.parse(readFileSync(join(root, 'content/site.json'), 'utf8')) as { apiOrigin: string }).apiOrigin).hostname.split('.')[1]!;
 let bindings: Binding[] | null;
 let database: DatabaseSync;
 let calls: string[];
 let loginWorks: boolean;
-let renamed: boolean;
+let subdomain: string;
 
 const formOf = async (request: IncomingMessage, body: Buffer) =>
   new Response(new Uint8Array(body), { headers: { 'Content-Type': request.headers['content-type']! } }).formData();
@@ -50,11 +51,10 @@ const server = createServer(async (request, response) => {
     } catch (error) { return send(String(error), 400); }
   }
   if (path === '/storage/kv/namespaces') return send([{ id: 'files-1', title: 'personal-website-files' }]);
-  if (path === '/workers/subdomain') return send({ subdomain: 'someone' });
+  if (path === '/workers/subdomain') return send({ subdomain });
   if (path === `${script}/assets-upload-session`) return send({ jwt: 'done', buckets: [] });
   if (path === `${script}/subdomain`) return send({ enabled: true, previews_enabled: false });
   if (path === `/workers/workers/${name}`) return send({ id: name, subdomain: { enabled: true, previews_enabled: false } });
-  if (path === '/workers/scripts/personal-website-cms/settings') return renamed ? send(null, 404) : send({ bindings: [{ type: 'd1', name: 'DB', id: 'database-1' }] });
   if (path === `${script}/settings`) return bindings ? send({ bindings }) : send(null, 404);
   if (path === `${script}/secrets`) return send(bindings?.filter(({ type }) => type === 'secret_text').map(({ type, name: secret }) => ({ type, name: secret })));
   if (path === script && request.method === 'PUT' || path === `${script}/versions` && request.method === 'POST') {
@@ -89,7 +89,7 @@ afterAll(() => { server.close(); });
 beforeEach(() => {
   calls = [];
   loginWorks = true;
-  renamed = true;
+  subdomain = accountName;
   database = new DatabaseSync(':memory:');
   const folder = join(root, 'worker/migrations');
   for (const file of ['0001_initial.sql', '0002_publication_authors.sql', '0003_links_and_second_email.sql']) database.exec(readFileSync(join(folder, file), 'utf8'));
@@ -140,14 +140,21 @@ it.each([
   expect(calls.filter((call) => !call.startsWith('GET'))).toEqual([]);
 }, 60_000);
 
-it('stops before changing anything while the backend still has its old name', async () => {
+it('stops before changing anything in an account with another address', async () => {
   bindings = null;
-  renamed = false;
+  subdomain = 'old-account';
   const { ok, output } = await deploy();
-  expect(output).toContain('Rename the Worker "personal-website-cms" to "admin"');
+  expect(output).toContain('would put it at https://admin.old-account.workers.dev');
   expect(ok).toBe(false);
   expect(calls.filter((call) => !call.startsWith('GET'))).toEqual([]);
 }, 60_000);
+
+it('sets up the backend in an account that has none', async () => {
+  bindings = null;
+  const { ok, output } = await deploy();
+  expect(output).toContain('Still to set in Cloudflare: `ADMIN_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_TOKEN`');
+  expect(ok).toBe(true);
+}, 90_000);
 
 it('fails when sign-in does not work afterwards', async () => {
   add('secret_text', { ADMIN_EMAIL: '', GOOGLE_CLIENT_ID: '', GOOGLE_CLIENT_SECRET: '', GITHUB_TOKEN: '' });

@@ -29,20 +29,21 @@ const filesName = `${database.database_name}-files`;
 // 1. What is there now
 const secretNames = ['ADMIN_EMAIL', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GITHUB_TOKEN'];
 const apiUrl = process.env.CLOUDFLARE_API_BASE_URL ?? 'https://api.cloudflare.com/client/v4';
-async function readBindings(name = config.name) {
-  const response = await fetch(`${apiUrl}/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/workers/scripts/${name}/settings`, {
-    headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` },
-  });
-  if (response.status === 404) return [];
-  if (!response.ok) throw new Error(`Cloudflare did not return the settings of the backend (${response.status}).`);
-  return (await response.json()).result.bindings;
+async function cloudflare(page) {
+  const response = await fetch(`${apiUrl}/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}${page}`, { headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` } });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Cloudflare did not answer ${page} (${response.status}). Check the token and its permissions.`);
+  return (await response.json()).result;
+}
+const readBindings = async () => (await cloudflare(`/workers/scripts/${config.name}/settings`))?.bindings ?? [];
+// The website names the backend's address. An account with another address is the wrong one.
+const { apiOrigin } = JSON.parse(readFileSync(path('content/site.json'), 'utf8'));
+if (apiOrigin?.endsWith('.workers.dev')) {
+  const { subdomain } = await cloudflare('/workers/subdomain') ?? {};
+  const address = `https://${config.name}.${subdomain ?? '(none)'}.workers.dev`;
+  if (address !== apiOrigin) throw new Error(`The website expects the backend at ${apiOrigin}, but this Cloudflare account would put it at ${address}. Check the secrets CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN, and the subdomain under Workers & Pages. Nothing was changed.`);
 }
 const before = await readBindings();
-// Deploying under the new name first would create a second, empty backend and block the rename.
-const oldName = 'personal-website-cms';
-if (!before.length && (await readBindings(oldName)).length) {
-  throw new Error(`Rename the Worker "${oldName}" to "${config.name}" in Cloudflare first (its Settings page), then run this again. Nothing was changed.`);
-}
 // Wrangler prints values that were saved as Text. GitHub hides them from the public log from here on.
 const asText = before.filter(({ type, name }) => type === 'plain_text' && secretNames.includes(name));
 for (const { text } of asText) if (text) console.log(`::add-mask::${text}`);
