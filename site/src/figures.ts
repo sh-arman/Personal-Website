@@ -28,8 +28,8 @@ export const figures: Record<string, Figure> = {
   '89cae735-513f-5564-ab56-7d15ff0be249': { file: 'projects/accu-chek.webp', width: 960, height: 600, alt: 'Accu-Chek LiveCheck page, where a customer enters the code from a blood glucose meter' },
 };
 
-/** Logos from the universities' own websites, by institution. A logo chosen in the dashboard replaces them. */
-export const logos: Record<string, string> = {
-  'University of Central Florida': 'ucf.webp',
-  'University of Asia Pacific': 'uap.webp',
+/** The official UCF seal (from Wikimedia) and UAP's own logo, by institution. A logo chosen in the dashboard replaces them. */
+export const logos: Record<string, { file: string; alt: string }> = {
+  'University of Central Florida': { file: 'ucf-seal.webp', alt: 'University of Central Florida seal' },
+  'University of Asia Pacific': { file: 'uap.webp', alt: 'University of Asia Pacific logo' },
 };

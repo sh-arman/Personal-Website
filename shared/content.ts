@@ -40,6 +40,7 @@ export interface Settings {
   seoDescription: string;
   shareImage: string | null;
   recentNewsCount: number;
+  newsPageSize: number;
   showContactForm: boolean;
   showSkills: boolean;
   showReferences: boolean;
