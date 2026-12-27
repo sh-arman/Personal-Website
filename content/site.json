@@ -9,7 +9,7 @@
     "department": "Computer Science",
     "university": "University of Central Florida",
     "universityUrl": "https://www.ucf.edu/",
-    "tagline": "I build explainable, self-supervised learning systems for biomedical imaging: models that clinicians can interrogate, not just trust.",
+    "tagline": "",
     "location": "Orlando, FL, USA",
     "showLocation": true,
     "email": "shajedul.arman@ucf.edu",
@@ -28,7 +28,7 @@
           "content": [
             {
               "type": "text",
-              "text": "Shajedul Hasan Arman (also known as "
+              "text": "I am Shajedul Hasan Arman (also known as "
             },
             {
               "type": "text",
@@ -41,7 +41,7 @@
             },
             {
               "type": "text",
-              "text": ") is a "
+              "text": "), a "
             },
             {
               "type": "text",
@@ -54,7 +54,7 @@
             },
             {
               "type": "text",
-              "text": ", where he researches machine learning for healthcare: explainable AI and self-supervised learning for biomedical imaging, with models whose predictions clinicians can check, not just trust. His work spans XAI methods (SHAP, Grad-CAM), contrastive representation learning (SimCLR), and multimodal learning for healthcare, with "
+              "text": ", where I research machine learning for healthcare: explainable AI and self-supervised learning for biomedical imaging, with models whose predictions clinicians can check, not just trust. My work spans XAI methods (SHAP, Grad-CAM), contrastive representation learning (SimCLR), and multimodal learning for healthcare, with "
             },
             {
               "type": "text",
@@ -81,7 +81,7 @@
           "content": [
             {
               "type": "text",
-              "text": "Before his Ph.D., Arman spent "
+              "text": "Before my Ph.D., I spent "
             },
             {
               "type": "text",
@@ -94,7 +94,7 @@
             },
             {
               "type": "text",
-              "text": " at Panacea Live and Nextgen Innovation Ltd. in Dhaka, architecting enterprise web applications for pharmaceutical supply-chain clients serving 50,000+ users and designing nationally deployed anti-counterfeiting systems for medicine — experience that grounds his research in production-grade engineering. He received his B.Sc. in Computer Science and Engineering from the University of Asia Pacific (UAP) in 2021, advised by Tahira Alam. At UCF he is a graduate research assistant, and in 2025 and 2026 he was a teaching assistant for courses in computer networks and advanced software systems security."
+              "text": " at Panacea Live and Nextgen Innovation Ltd. in Dhaka, architecting enterprise web applications for pharmaceutical supply-chain clients serving 50,000+ users and designing nationally deployed anti-counterfeiting systems for medicine — experience that grounds my research in production-grade engineering. I received my B.Sc. in Computer Science and Engineering from the University of Asia Pacific (UAP) in 2021, advised by Tahira Alam. At UCF I am a graduate research assistant, and in 2025 and 2026 I was a teaching assistant for courses in computer networks and advanced software systems security."
             }
           ]
         }

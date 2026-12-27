@@ -26,7 +26,7 @@ test('the profile stays put while the content scrolls', async ({ page }) => {
   await page.mouse.wheel(0, 2500);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1500);
   expect(await sidebar.boundingBox()).toEqual(before);
-  await expect(sidebar.getByRole('link', { name: 'View CV' })).toBeVisible();
+  await expect(sidebar.getByRole('link', { name: 'CV', exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -195,7 +195,7 @@ test('publications show their authors, a citation and a figure from the paper', 
 test('the CV opens in a page of its own, with a download', async ({ page }) => {
   await page.route('https://drive.google.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'CV' }));
   await page.goto(home);
-  await page.locator('.sidebar').getByRole('link', { name: 'View CV' }).click();
+  await page.locator('.sidebar').getByRole('link', { name: 'CV', exact: true }).click();
   await expect(page).toHaveURL(/\/home\/cv\/$/);
   await expect(page.locator('iframe')).toHaveAttribute('src', /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/preview$/);
   await expect(page.getByRole('link', { name: 'Download PDF' })).toHaveAttribute('href', /export=download/);
@@ -346,7 +346,8 @@ test('each page tells search engines what it is, and links to the pages around i
   expect(front.types).toEqual(['ProfilePage', 'Person', 'WebSite']);
   expect(front.graph[1]).toMatchObject({ name: 'Shajedul Hasan Arman', affiliation: { name: 'University of Central Florida' } });
   expect(front.graph[1].alternateName).toContain('Arman Hasan');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('About Shajedul Hasan Arman');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shajedul Hasan Arman');
+  await expect(page.locator('#about')).toHaveText(/^I am Shajedul Hasan Arman .*Before my Ph\.D\., I spent/);
 
   await page.goto(`${home}publications/`);
   await page.getByRole('link', { name: /^GallNet/ }).click();

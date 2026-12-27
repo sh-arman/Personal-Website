@@ -27,6 +27,7 @@ function Portrait() {
 export function Sidebar({ brief }: { brief: boolean }) {
   const { content, base } = useSite();
   const { profile } = content;
+  const Name = brief ? 'p' : 'h1';
   const links: [IconName, string, string][] = [
     ['linkedin', 'LinkedIn', profile.linkedinUrl],
     ['github', 'GitHub', profile.githubUrl],
@@ -39,7 +40,7 @@ export function Sidebar({ brief }: { brief: boolean }) {
       <div class="identity">
         <Portrait />
         <div>
-          <p class="name"><a href={base}>{profile.fullName}</a></p>
+          <Name class="name"><a href={base}>{profile.fullName}</a></Name>
           {profile.title && <p class="role">{profile.title}</p>}
           <div class="affiliation">
             <Logo of={profile.university} eager />
@@ -62,7 +63,7 @@ export function Sidebar({ brief }: { brief: boolean }) {
         ))}
       </ul>
       <div class="tools">
-        {cvLinks(content) && <a class="button" href={`${base}cv/`}><Icon name="file" />View CV</a>}
+        {cvLinks(content) && <a class="button" href={`${base}cv/`}><Icon name="file" />CV</a>}
         <button class="theme" type="button" data-theme-toggle aria-label="Use dark theme">
           <Icon name="moon" /><Icon name="sun" />
         </button>

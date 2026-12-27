@@ -1,7 +1,7 @@
 import { Fragment, type ComponentChildren } from 'preact';
 import type { Achievement, Experience, Post, Profile, Project, Publication } from '../../../shared/content.ts';
 import { stills } from '../../../shared/content.ts';
-import { newsPages, newsPath } from '../../../shared/seo.ts';
+import { listOf, newsPages, newsPath } from '../../../shared/seo.ts';
 import { achievementCategories, projectCategories, publicationCategories } from '../../../shared/schema.ts';
 import { readingMinutes } from '../../../shared/richText.ts';
 import type { SiteContext } from './context.ts';
@@ -72,12 +72,12 @@ function ContactForm({ apiOrigin }: { apiOrigin: string }) {
 export function HomePage({ site }: { site: SiteContext }) {
   const { content, base } = site;
   const { profile, settings, news } = content;
+  const more = [settings.showSkills && profile.skills.length > 0 && 'Skills', content.achievements.length > 0 && 'Achievements', settings.showReferences && profile.referees.length > 0 && 'References'].filter((part) => part !== false);
   return (
     <Layout site={site} current="home">
-      <section id="about" aria-labelledby="about-title">
-        <h1 id="about-title">About {profile.fullName}</h1>
+      <section id="about" aria-label="Introduction">
         <RichText doc={profile.shortBio} class="lead" />
-        <ViewAll href={`${base}about/`}>{`More about ${profile.fullName}`}</ViewAll>
+        <RichText doc={profile.longBio} />
       </section>
 
       {profile.researchInterests.length > 0 && (
@@ -119,7 +119,10 @@ export function HomePage({ site }: { site: SiteContext }) {
         </Section>
       )}
       {content.education.length > 0 && (
-        <Section id="education" title="Education"><ol class="entries">{content.education.map((item) => <EducationEntry key={item.id} item={item} />)}</ol></Section>
+        <Section id="education" title="Education">
+          <ol class="entries">{content.education.map((item) => <EducationEntry key={item.id} item={item} />)}</ol>
+          {more.length > 0 && <ViewAll href={`${base}about/`}>{`View ${listOf(more)}`}</ViewAll>}
+        </Section>
       )}
 
       {content.posts.length > 0 && (
