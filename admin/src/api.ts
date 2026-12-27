@@ -1,5 +1,5 @@
 import { stills, type MediaItem, type SiteContent } from '../../shared/content.ts';
-import type { CollectionName, FieldErrors } from '../../shared/schema.ts';
+import { collections, type CollectionName, type FieldErrors } from '../../shared/schema.ts';
 
 export type Values = Record<string, unknown>;
 export type Status = 'draft' | 'published' | 'changed';
@@ -8,13 +8,16 @@ export interface ListRow { id: string; title: string; status: Status; date: stri
 export interface Media extends MediaItem { isPublic: boolean; createdAt: string }
 export interface Resume { id: string; label: string; filename: string; size: number; isActive: boolean; createdAt: string; activatedAt: string | null }
 export interface Usage { collection: CollectionName; id: string; title: string; trashed: boolean }
-export interface Storage { used: number; limit: number; name: string; pending: number; media: (Media & { usage: Usage[] })[]; resumes: Resume[] }
+export interface UsedMedia extends Media { usage: Usage[] }
+export interface Storage { used: number; limit: number; name: string; pending: number; media: UsedMedia[]; resumes: Resume[] }
+export type BulkAction = 'publish' | 'unpublish' | 'remove' | 'restore' | 'purge';
 export interface Message { id: string; name: string; email: string; subject: string; message: string; isRead: boolean; createdAt: string }
 export interface PublishResult { status: 'committed' | 'unchanged' | 'failed'; commitSha: string | null; error: string | null }
 export interface PublishState { state: 'never' | 'failed' | 'live' | 'unknown' | 'building' | 'build_failed'; error?: string; at?: string; url?: string }
+export interface OverviewRow { collection: CollectionName; id: string; title: string; status: Status; updatedAt: string; publishedAt: string | null }
 export interface Overview {
   counts: { collection: CollectionName; published: number; drafts: number; changed: number }[];
-  recent: { collection: CollectionName; id: string; title: string; updatedAt: string }[];
+  recent: OverviewRow[]; waiting: OverviewRow[]; published: OverviewRow[];
   history: { id: string; action: string; status: string; commitSha: string | null; error: string | null; createdAt: string }[];
   unreadMessages: number;
   storage: { used: number; limit: number; name: string };
@@ -73,10 +76,10 @@ export const api = {
   save: (name: CollectionName, id: string, version: number, values: Values) => request<Item>('PUT', item(name, id), { version, values }),
   act: (name: CollectionName, id: string, action: 'publish' | 'unpublish' | 'restore') => request<PublishResult>('POST', `${item(name, id)}/${action}`),
   remove: (name: CollectionName, id: string, forever = false) => request<PublishResult>('DELETE', `${item(name, id)}${forever ? '?forever=1' : ''}`),
+  bulk: (name: CollectionName, action: BulkAction, ids: string[]) => request<PublishResult & { failed: { id: string; message: string }[] }>('POST', `/items/${name}/bulk`, { action, ids }),
   reorder: (name: CollectionName, ids: string[]) => request<PublishResult>('POST', `/items/${name}/order`, { ids }),
 
   media: () => request<Media[]>('GET', '/media'),
-  mediaUsage: (id: string) => request<Usage[]>('GET', `/media/${id}/usage`),
   describeMedia: (id: string, alt: string, caption: string) => request<PublishResult>('PATCH', `/media/${id}`, { alt, caption }),
   deleteMedia: (id: string) => request<null>('DELETE', `/media/${id}`),
   uploadMedia: (form: FormData, onProgress: (part: number) => void) => sendForm<MediaItem>('/media', form, onProgress),
@@ -97,6 +100,7 @@ export const api = {
   deleteMessage: (id: string) => request<null>('DELETE', `/messages/${id}`),
 };
 
+export const itemUrl = (name: CollectionName, id: string) => (collections[name].singleton ? `#/${name}` : `#/${name}/${id}`);
 export const mediaUrl = (id: string, name: string) => `/api/admin/media/${id}/${name}`;
 export const thumbnail = (media: MediaItem) => mediaUrl(media.id, stills(media)[0]?.name ?? '');
 export const formatSize = (bytes: number) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : bytes < 1e9 ? `${(bytes / 1e6).toFixed(1)} MB` : `${(bytes / 1e9).toFixed(2)} GB`);

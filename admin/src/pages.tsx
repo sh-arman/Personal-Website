@@ -1,71 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
-import { motion, stills } from '../../shared/content.ts';
-import { collections, type CollectionName } from '../../shared/schema.ts';
-import { api, formatSize, formatTime, mediaUrl, timeAgo, type Media, type Resume } from './api.ts';
+import { api, formatSize, formatTime, timeAgo, type Resume } from './api.ts';
 import { Icon } from './icons.tsx';
-import { acceptedTypes, MediaTile, useUploads } from './MediaPicker.tsx';
 import { go } from './router.ts';
-import { confirmAction, Dialog, Drop, Empty, Loading, notify, notifyError, notifyPublished, Page, useLoad } from './ui.tsx';
-
-const itemUrl = (name: CollectionName, id: string) => (collections[name].singleton ? `#/${name}` : `#/${name}/${id}`);
-
-function MediaDetails({ media, onClose, onChange }: { media: Media; onClose: () => void; onChange: () => void }) {
-  const [alt, setAlt] = useState(media.alt);
-  const [caption, setCaption] = useState(media.caption);
-  const [busy, setBusy] = useState(false);
-  const usage = useLoad(() => api.mediaUsage(media.id), [media.id]);
-  const run = async (work: () => Promise<void>) => {
-    setBusy(true);
-    try { await work(); onChange(); onClose(); } catch (error) { notifyError(error); }
-    setBusy(false);
-  };
-  const remove = async () => {
-    if (!await confirmAction({ title: 'Delete this file?', text: `"${media.filename}" cannot be brought back after this.`, action: 'Delete', danger: true })) return;
-    await run(async () => { await api.deleteMedia(media.id); notify('File deleted.'); });
-  };
-  const used = usage.data ?? [];
-  const largest = stills(media).at(-1);
-  const moving = motion(media);
-  return (
-    <Dialog wide title={media.filename} onClose={onClose} footer={
-      <><button type="button" class="danger" disabled={busy || !usage.data || used.length > 0} onClick={remove}>Delete</button>
-        {media.kind === 'image' && <button type="button" class="primary" disabled={busy} onClick={() => run(async () => notifyPublished(await api.describeMedia(media.id, alt, caption), 'Saved.'))}>Save</button>}</>
-    }>
-      {moving?.name.startsWith('video') ? <video class="full" controls muted playsInline poster={mediaUrl(media.id, largest!.name)} src={mediaUrl(media.id, moving.name)} />
-        : media.kind === 'image' ? <img class="full" src={mediaUrl(media.id, (moving ?? largest!).name)} alt={media.alt} /> : <iframe title={media.filename} src={mediaUrl(media.id, 'file.pdf')} />}
-      {media.kind === 'image' && <>
-        <label class="field">Description for people who cannot see it<input value={alt} maxLength={500} onInput={(event) => setAlt(event.currentTarget.value)} /></label>
-        <label class="field">Caption<input value={caption} maxLength={500} onInput={(event) => setCaption(event.currentTarget.value)} /></label>
-      </>}
-      <p class="help">{[formatSize(media.size), media.width && `${media.width} × ${media.height}`, media.isPublic ? 'Public' : 'Private', formatTime(media.createdAt)].filter(Boolean).join(' · ')}</p>
-      {usage.data && (used.length
-        ? <p class="help">Used in: {used.map((row, i) => <>{i > 0 && ', '}{row.trashed ? `${row.title} (in the trash)` : <a href={itemUrl(row.collection, row.id)}>{row.title}</a>}</>)}. Remove it there before deleting it.</p>
-        : <p class="help">Not used anywhere.</p>)}
-    </Dialog>
-  );
-}
-
-export function MediaPage() {
-  const { data, error, reload } = useLoad(api.media, []);
-  const [open, setOpen] = useState<Media | null>(null);
-  const [search, setSearch] = useState('');
-  const [kind, setKind] = useState('');
-  const { busy, upload } = useUploads((added) => { notify(added.length === 1 ? 'File uploaded.' : `${added.length} files uploaded.`); void reload(); });
-  const files = data?.filter((media) => (!kind || media.kind === kind) && `${media.filename} ${media.alt} ${media.caption}`.toLowerCase().includes(search.toLowerCase()));
-  return (
-    <Page title="Media library" actions={<a class="button" href="#/storage"><Icon name="storage" />Clean up storage</a>}>
-      <Drop accept={`${acceptedTypes.image},${acceptedTypes.pdf}`} multiple busy={busy} onFiles={(selected) => void upload(selected)}>
-        <span>Drop images, videos or PDFs here, or <u>choose files</u></span>
-      </Drop>
-      <div class="filters-bar">
-        <label class="search"><Icon name="search" /><input type="search" aria-label="Search" placeholder="Search files" value={search} onInput={(event) => setSearch(event.currentTarget.value)} /></label>
-        <select aria-label="File type" value={kind} onChange={(event) => setKind(event.currentTarget.value)}><option value="">All files</option><option value="image">Images and videos</option><option value="pdf">PDFs</option></select>
-      </div>
-      {!files ? <Loading error={error} retry={reload} /> : files.length ? <ul class="tiles">{files.map((media) => <li key={media.id}><button type="button" class="tile" onClick={() => setOpen(media)}><MediaTile media={media} /></button></li>)}</ul> : <Empty icon="media"><p>{data?.length ? 'Nothing matches.' : 'Nothing here yet.'}</p></Empty>}
-      {open && <MediaDetails media={open} onClose={() => setOpen(null)} onChange={() => void reload()} />}
-    </Page>
-  );
-}
+import { confirmAction, Dialog, Drop, Empty, Loading, notify, notifyError, notifyPublished, Page, Panel, SearchBox, Tabs, useLoad } from './ui.tsx';
 
 function ReplaceResume({ file, current, onClose, onDone }: { file: File; current?: Resume; onClose: () => void; onDone: () => void }) {
   const [keep, setKeep] = useState(false);
@@ -121,24 +58,42 @@ export function ResumesPage() {
     if (!await confirmAction({ title: 'Delete this version?', text: `"${filename}" cannot be brought back after this.`, action: 'Delete', danger: true })) return;
     await run(async () => { await api.deleteResume(id); notify('Version deleted.'); });
   };
+  const current = data?.find(({ isActive }) => isActive);
+  const older = data?.filter(({ isActive }) => !isActive) ?? [];
+  const about = (resume: Resume) => `${formatSize(resume.size)} · uploaded ${timeAgo(resume.createdAt).toLowerCase()}`;
   return (
-    <Page title="Resume manager">
-      <Drop accept="application/pdf" busy={null} onFiles={choose}><span>{data?.length ? 'Drop a new PDF here to replace your resume' : 'Drop your resume here as a PDF'}, or <u>choose one</u></span></Drop>
-      <p class="help">The CV link on your website always opens the current resume: <a href="/resume.pdf" target="_blank">{`${location.origin}/resume.pdf`}</a></p>
-      {!data ? <Loading error={error} retry={reload} /> : !data.length ? <Empty icon="resumes"><p>No resume yet. The website uses the external CV link from your profile until you upload one.</p></Empty> : (
-        <ul class="items">{data.map((resume) => (
-          <li key={resume.id}>
-            <Icon name="pdf" />
-            <div class="item-main"><span class="item-title">{resume.filename}</span><span class="item-meta">{`${formatSize(resume.size)} · uploaded ${timeAgo(resume.createdAt).toLowerCase()}`}</span></div>
-            <span class={`status ${resume.isActive ? 'published' : 'draft'}`}>{resume.isActive ? 'On the website' : 'Older version'}</span>
-            <div class="actions">
-              <button type="button" onClick={() => setPreviewing(resume)}>Preview</button>
-              {!resume.isActive && <><button type="button" disabled={busy} onClick={() => activate(resume.id)}>Use this one</button><button type="button" class="danger" disabled={busy} onClick={() => remove(resume.id, resume.filename)}>Delete</button></>}
-            </div>
-          </li>
-        ))}</ul>
+    <Page title="Resume manager" note="The CV link on your website always opens the current resume.">
+      {!data ? <Loading error={error} retry={reload} /> : (
+        <div class="narrow">
+          <Panel title="Current resume">
+            {current ? (
+              <div class="current-file">
+                <span class="paper"><Icon name="pdf" /></span>
+                <div><span class="item-title">{current.filename}</span><span class="muted">{about(current)}</span></div>
+                <span class="status published">On the website</span>
+                <div class="actions"><button type="button" onClick={() => setPreviewing(current)}>Preview</button><a class="button" href="/resume.pdf" target="_blank">Open the CV link<Icon name="external" /></a></div>
+              </div>
+            ) : <p class="help">No resume yet. The website uses the external CV link from your profile until you upload one.</p>}
+            <Drop accept="application/pdf" busy={null} onFiles={choose}><span>{current ? 'Drop a new PDF here to replace your resume' : 'Drop your resume here as a PDF'}, or <u>choose one</u></span></Drop>
+          </Panel>
+          {older.length > 0 && (
+            <Panel title="Older versions">
+              <ul class="rows-list versions">{older.map((resume) => (
+                <li key={resume.id}>
+                  <Icon name="pdf" />
+                  <div><span class="item-title">{resume.filename}</span><span class="muted">{about(resume)}</span></div>
+                  <div class="actions">
+                    <button type="button" onClick={() => setPreviewing(resume)}>Preview</button>
+                    <button type="button" disabled={busy} onClick={() => activate(resume.id)}>Use this one</button>
+                    <button type="button" class="danger" disabled={busy} onClick={() => remove(resume.id, resume.filename)}>Delete</button>
+                  </div>
+                </li>
+              ))}</ul>
+            </Panel>
+          )}
+        </div>
       )}
-      {chosen && <ReplaceResume file={chosen} current={data?.find(({ isActive }) => isActive)} onClose={() => setChosen(null)} onDone={() => { setChosen(null); void reload(); }} />}
+      {chosen && <ReplaceResume file={chosen} current={current} onClose={() => setChosen(null)} onDone={() => { setChosen(null); void reload(); }} />}
       {previewing && <Dialog wide title={previewing.filename} onClose={() => setPreviewing(null)}><iframe title={previewing.filename} src={`/api/admin/resumes/${previewing.id}/file`} /></Dialog>}
     </Page>
   );
@@ -146,7 +101,11 @@ export function ResumesPage() {
 
 export function MessagesPage({ id }: { id?: string }) {
   const { data, error, reload, setData } = useLoad(api.messages, []);
+  const [search, setSearch] = useState('');
+  const [view, setView] = useState('');
   const open = data?.find((message) => message.id === id);
+  // The open message stays in the list, although opening it marks it as read.
+  const shown = data?.filter((message) => (view !== 'unread' || !message.isRead || message.id === id) && `${message.name} ${message.email} ${message.subject} ${message.message}`.toLowerCase().includes(search.toLowerCase())) ?? [];
   const mark = async (target: string, isRead: boolean) => {
     try {
       await api.markMessage(target, isRead);
@@ -166,10 +125,15 @@ export function MessagesPage({ id }: { id?: string }) {
     } catch (failure) { notifyError(failure); }
   };
   return (
-    <Page title="Contact messages">
+    <Page title="Contact messages" note="Messages sent from the contact form on your website.">
       {!data ? <Loading error={error} retry={reload} /> : !data.length ? <Empty icon="messages"><p>No messages yet.</p></Empty> : (
+        <>
+        <div class="toolbar-row">
+          <Tabs value={view} onChange={setView} tabs={[['', 'All', data.length], ['unread', 'Unread', data.filter(({ isRead }) => !isRead).length]]} />
+          <SearchBox placeholder="Search messages" value={search} onInput={setSearch} />
+        </div>
         <div class="inbox" data-open={open ? true : undefined}>
-          <ul>{data.map((message) => (
+          <ul>{!shown.length && <li class="help">Nothing matches.</li>}{shown.map((message) => (
             <li key={message.id}><a href={`#/messages/${message.id}`} class={message.isRead ? '' : 'unread'} aria-current={message.id === id ? 'true' : undefined}>
               <span class="sender">{message.name}{!message.isRead && <span class="hidden"> (unread)</span>}<time title={formatTime(message.createdAt)}>{timeAgo(message.createdAt)}</time></span>
               <strong>{message.subject}</strong><span class="excerpt">{message.message}</span>
@@ -189,6 +153,7 @@ export function MessagesPage({ id }: { id?: string }) {
             </article>
           ) : <Empty icon="mail"><p>Choose a message to read it.</p></Empty>}
         </div>
+        </>
       )}
     </Page>
   );

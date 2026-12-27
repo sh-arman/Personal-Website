@@ -15,6 +15,11 @@ interface LayoutProps { half?: boolean; lead?: boolean }
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+const placeholders: Record<string, string> = {
+  doi: '10.1039/D5MA01427A', venue: 'Journal of Imaging, 12(3)', topic: 'Medical imaging', location: 'Orlando, FL, USA', organization: 'University of Central Florida', dateLabel: 'Fall 2025', issuer: 'University or organization',
+  excerpt: 'One or two sentences for the blog list', summary: 'One or two sentences for the project list', bibtex: '@article{key, title = {…}, year = {2026}}', githubUrl: 'https://github.com/…', orcidUrl: 'https://orcid.org/…',
+};
+
 /** A year, with an optional month and day, because many academic dates are only a year. */
 function DateInput({ id, value, onChange }: { id: string; value: string; onChange: (value: string) => void }) {
   const [year = '', month = '', day = ''] = value.split('-');
@@ -183,7 +188,7 @@ function Control({ field, id, value, lead, tools, onChange }: FieldProps & Layou
   // Wraps, so a long title is never cut off.
   if (lead) return <textarea id={id} rows={1} maxLength={field.max} value={text} onInput={(event) => onChange(event.currentTarget.value.replace(/\s*\n\s*/g, ' '))} onKeyDown={(event) => { if (event.key === 'Enter') event.preventDefault(); }} />;
   switch (field.kind) {
-    case 'textarea': return <textarea id={id} rows={field.max && field.max > 1000 ? 7 : 3} value={text} onInput={onInput} />;
+    case 'textarea': return <textarea id={id} rows={field.max && field.max > 1000 ? 7 : 3} placeholder={placeholders[field.name]} value={text} onInput={onInput} />;
     case 'number': return <input id={id} type="number" min={0} max={field.max} value={text} onInput={(event) => onChange(event.currentTarget.valueAsNumber || 0)} />;
     case 'select': return <select id={id} value={text} onChange={onInput}><option value="">Choose…</option>{field.options!.map((option) => <option key={option}>{option}</option>)}</select>;
     case 'date': return <DateInput id={id} value={text} onChange={onChange} />;
@@ -208,7 +213,7 @@ function Control({ field, id, value, lead, tools, onChange }: FieldProps & Layou
         {(row, set) => <><Input label="Name" value={row.name} onInput={(name) => set({ ...row, name })} /><Input label="Role" value={row.role} onInput={(role) => set({ ...row, role })} /><Input label="Email" value={row.email} onInput={(email) => set({ ...row, email })} /><Input label="https://" value={row.url} onInput={(url) => set({ ...row, url })} /></>}
       </Rows>
     );
-    default: return <input id={id} type="text" inputMode={field.kind === 'url' || field.kind === 'email' ? field.kind : undefined} placeholder={field.kind === 'url' ? 'https://' : undefined} maxLength={field.max} value={text} onInput={onInput} />;
+    default: return <input id={id} type="text" inputMode={field.kind === 'url' || field.kind === 'email' ? field.kind : undefined} placeholder={placeholders[field.name] ?? (field.kind === 'url' ? 'https://' : field.kind === 'email' ? 'name@example.com' : undefined)} maxLength={field.max} value={text} onInput={onInput} />;
   }
 }
 

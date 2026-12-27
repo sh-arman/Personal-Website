@@ -143,6 +143,23 @@ admin.post('/items/:collection/order', async (c) => {
   await reorderItems(c.env, name, (await readJson(c.req.raw)).ids);
   return c.json(await syncSite(c.env, originOf(c.req.raw), publicChange('reorder', name)));
 });
+const bulkActions = { publish: publishItem, unpublish: unpublishItem, remove: trashItem, restore: restoreItem, purge: purgeItem };
+/** Changes up to 10 items and updates the website once. Items that cannot be changed are reported and the rest goes on. */
+admin.post('/items/:collection/bulk', async (c) => {
+  const name = collectionOf(c.req.param('collection'));
+  const { action, ids } = await readJson(c.req.raw);
+  const run = Object.hasOwn(bulkActions, String(action)) && bulkActions[action as keyof typeof bulkActions];
+  if (!run || !Array.isArray(ids) || !ids.length || ids.length > 10 || ids.some((id) => typeof id !== 'string')) throw new ApiError(400, 'invalid', 'The request is not valid.');
+  const failed: { id: string; message: string }[] = [];
+  for (const id of new Set(ids as string[])) {
+    try { await run(c.env, name, id); } catch (error) {
+      if (!(error instanceof ApiError)) throw error;
+      failed.push({ id, message: error.message });
+    }
+  }
+  const isPublic = ['publish', 'unpublish', 'remove'].includes(action as string) && failed.length < new Set(ids).size;
+  return c.json({ failed, ...isPublic ? await syncSite(c.env, originOf(c.req.raw), publicChange(action as string, name)) : nothingToPublish });
+});
 admin.get('/items/:collection/:id', async (c) => c.json(await getItem(c.env, collectionOf(c.req.param('collection')), c.req.param('id'))));
 admin.put('/items/:collection/:id', async (c) => {
   const id = c.req.param('id');

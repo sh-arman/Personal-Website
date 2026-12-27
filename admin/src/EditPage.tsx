@@ -52,7 +52,7 @@ export function EditPage({ name, id, siteUrl }: { name: CollectionName; id: stri
   const [saved, setSaved] = useState(() => JSON.stringify(emptyItem(collection)));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
-  const [previewing, setPreviewing] = useState(false);
+  const [previewing, setPreviewing] = useState(() => location.hash.endsWith('?preview=1'));
   const dirty = JSON.stringify(values) !== saved;
   useLeaveGuard(dirty);
 
@@ -86,6 +86,17 @@ export function EditPage({ name, id, siteUrl }: { name: CollectionName; id: stri
     if (!result.valid) notify(forPublish ? 'Fill in the marked fields to publish.' : 'Check the marked fields.', true);
     return result.valid;
   };
+  /** Checks a field once it is left, so a mistake shows before saving. */
+  const checkField = (event: FocusEvent) => {
+    const box = (event.target as Element).closest<HTMLElement>('[data-field]');
+    if (!box || box.contains(event.relatedTarget as Node | null)) return;
+    const field = box.dataset.field!;
+    const message = parseItem(collection, values).errors[field];
+    setErrors(({ [field]: _, ...rest }) => (message ? { ...rest, [field]: message } : rest));
+  };
+  const discard = async () => {
+    if (await confirmAction({ title: 'Discard your changes?', text: 'The form goes back to what was saved last.', action: 'Discard', danger: true })) { setValues(JSON.parse(saved)); setErrors({}); }
+  };
   const saveDraft = () => { if (check(false)) void run(async () => { await save(); notify('Saved. Only you can see this until you publish.'); }); };
   const publish = () => {
     if (!check(true)) return;
@@ -118,9 +129,8 @@ export function EditPage({ name, id, siteUrl }: { name: CollectionName; id: stri
     return () => removeEventListener('keydown', onKey);
   });
 
-  const title = collection.singleton ? collection.label : isNew && !item ? `New ${collection.singular}` : `Edit ${collection.singular}`;
-  const back = collection.singleton ? undefined : { href: `#/${name}`, label: collection.label };
-  if (!isNew && !item) return <Page title={title} back={back}><Loading error={error} retry={reload} /></Page>;
+  const title = collection.singleton ? collection.label : item ? String(item.values[collection.titleField]) : isNew ? `New ${collection.singular}` : collection.label;
+  if (!isNew && !item) return <Page title={title}><Loading error={error} retry={reload} /></Page>;
 
   const tools = { library: media.data ?? [], reloadLibrary: () => void media.reload(), papers: papers.data ?? [], categories: labels.data?.categories ?? [], tags: labels.data?.tags ?? [] };
   const { groups, side } = layOut(collection.fields, collection.singleton);
@@ -130,22 +140,23 @@ export function EditPage({ name, id, siteUrl }: { name: CollectionName; id: stri
   );
   const address = name === 'posts' ? `${siteUrl}blog/${item?.slug}/` : name === 'publications' ? siteUrl + publicationPath({ slug: item?.slug ?? '' }) : `${siteUrl}#${name}`;
   return (
-    <Page title={title} back={back} actions={
+    <Page sticky title={title} actions={
       <>
-        <span class="save-state">{dirty ? 'Unsaved changes' : item && `Saved ${timeAgo(item.updatedAt).toLowerCase()}`}</span>
+        <span class="save-state" data-dirty={dirty || undefined}>{dirty ? 'Unsaved changes' : item && `Saved ${timeAgo(item.updatedAt).toLowerCase()}`}</span>
         {item && <StatusLabel status={item.status} />}
+        {!collection.singleton ? <a class="button plain" href={`#/${name}`}>Cancel</a> : dirty && <button type="button" class="plain" disabled={busy} onClick={discard}>Cancel</button>}
         <button type="button" aria-pressed={previewing} onClick={() => setPreviewing(!previewing)}><Icon name="preview" />Preview</button>
         <button type="button" disabled={busy || !dirty} onClick={saveDraft}>Save draft</button>
         <button type="button" class="primary" disabled={busy || (!dirty && item?.status === 'published')} onClick={publish}>Publish</button>
       </>
     }>
       <div class={`workspace ${previewing ? 'previewing' : ''}`}>
-        <form class={`editor ${side.length ? 'with-side' : 'with-index'}`} onSubmit={(event) => event.preventDefault()}>
+        <form class={`editor ${side.length ? 'with-side' : 'with-index'}`} onSubmit={(event) => event.preventDefault()} onFocusOut={checkField}>
           <div class="writing">
             {groups.map((group) => {
               const paired = pairs(group.fields, collection.titleField);
               return (
-                <section key={group.title ?? ''} data-group={group.title}>
+                <section key={group.title ?? ''} class="panel" data-group={group.title}>
                   {group.title && <h2>{group.title}</h2>}
                   {group.fields.map((field) => input(field, paired.has(field.name)))}
                   {group.title === 'Search and sharing' && <SearchPreview name={name} id={itemId} values={values} library={tools.library} siteUrl={siteUrl} />}
@@ -155,7 +166,10 @@ export function EditPage({ name, id, siteUrl }: { name: CollectionName; id: stri
           </div>
           {side.length ? (
             <div class="side">
-              {side.map((field) => input(field))}
+              <section class="panel">
+                <h2>Options</h2>
+                {side.map((field) => input(field))}
+              </section>
               {item && (
                 <div class="side-actions">
                   {item.status !== 'draft' && <a href={address} target="_blank" rel="noopener"><Icon name="external" />View on the website</a>}

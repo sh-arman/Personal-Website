@@ -1,10 +1,10 @@
 # Search engines and shared links
 
-Titles, descriptions, addresses and sharing images of all public pages come from one list, `pagesOf()` in `shared/seo.ts`. The website, its sitemap and the dashboard's **Search and sharing** page all read it. A new kind of page must be added there. `npm run check:site` fails when a page has no unique title or description, or when the sitemap and the pages disagree.
+Titles, descriptions, addresses and sharing images of all public pages come from one list, `pagesOf()` in `shared/seo.ts`. The website, its sitemap and the dashboard's **SEO settings** page all read it. A new kind of page must be added there. `npm run check:site` fails when a page has no unique title or description, or when the sitemap and the pages disagree.
 
 ## In the dashboard
 
-- **Search and sharing** shows how each page looks in results and as a shared link, and lists what needs fixing.
+- **SEO settings** shows how each page looks in results and as a shared link, and lists what needs fixing.
 - **Website settings** holds the home page's search title and description, the default sharing image and the Google and Bing codes.
 - Each publication, project and article has a **Search and sharing** group: title, description, main address, and hiding the page from search engines. Leave them empty to use the automatic texts.
 - The photo in **Profile** is the picture that search engines are told is yours.
