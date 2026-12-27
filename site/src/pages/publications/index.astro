@@ -1,0 +1,10 @@
+---
+import { PublicationsPage } from '../../components/pages.tsx';
+import { content, headFor, site } from '../../content.ts';
+import Page from '../../Page.astro';
+
+const head = content.publications.length ? headFor('publications/') : { title: 'publications', description: 'publications', index: false };
+---
+<Page {...head}>
+  <PublicationsPage site={site} />
+</Page>

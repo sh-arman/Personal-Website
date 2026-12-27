@@ -8,6 +8,7 @@ import { EditPage } from './EditPage.tsx';
 import { Icon, type IconName } from './icons.tsx';
 import { ListPage } from './ListPage.tsx';
 import { MediaPage, MessagesPage, ResumesPage } from './pages.tsx';
+import { SeoPage } from './SeoPage.tsx';
 import { useRoute } from './router.ts';
 import { ConfirmHost, Dialog, notifyError, notifyPublished, Notices, stateLabels } from './ui.tsx';
 
@@ -15,7 +16,8 @@ const content: CollectionName[] = ['profile', 'news', 'publications', 'projects'
 const menu: { heading?: string; links: [string, string, IconName][] }[] = [
   { links: [['', 'Dashboard', 'overview'], ['messages', 'Contact messages', 'messages']] },
   { heading: 'Content', links: content.map((name) => [name, collections[name].label, name]) },
-  { heading: 'Files and settings', links: [['media', 'Media library', 'media'], ['resumes', 'Resume manager', 'resumes'], ['settings', 'Website settings', 'settings']] },
+  { heading: 'Files and settings', links: [['media', 'Media library', 'media'], ['resumes', 'Resume manager', 'resumes'], ['settings', 'Website settings', 'settings'],
+    ['seo', 'Search and sharing', 'search']] },
 ];
 const loginNotes: Record<string, string> = {
   refused: 'This Google account is not allowed to open the dashboard.',
@@ -87,6 +89,7 @@ function App() {
     if (section === '') return <DashboardPage siteUrl={session.siteUrl} />;
     if (section === 'media') return <MediaPage />;
     if (section === 'resumes') return <ResumesPage />;
+    if (section === 'seo') return <SeoPage siteUrl={session.siteUrl} />;
     if (section === 'messages') return <MessagesPage id={id} />;
     if (!isCollectionName(section)) return <p class="empty">This page does not exist.</p>;
     if (collections[section].singleton) return <EditPage key={section} name={section} id={section} siteUrl={session.siteUrl} />;

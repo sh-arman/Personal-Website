@@ -130,9 +130,9 @@ section > h1, section > h2 { margin-bottom: 1.25rem; }
 .publication + .publication, .project + .project { margin-top: 2.25rem; }
 .publication:has(> .cover) { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: 1.5rem; }
 .project:has(> .cover) { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.5rem; }
-:is(.publication, .project) h3 { font-size: 1.2rem; line-height: 1.35; }
-:is(.publication, .project) h3 a { text-decoration-color: transparent; }
-:is(.publication, .project) h3 a:hover { color: var(--accent-strong); text-decoration-color: currentColor; }
+:is(.publication h3, .project h3, .project h2) { font-family: inherit; font-weight: 600; font-size: 1.2rem; line-height: 1.35; }
+:is(.publication h3, .project h3, .project h2) a { text-decoration-color: transparent; }
+:is(.publication h3, .project h3, .project h2) a:hover { color: var(--accent-strong); text-decoration-color: currentColor; }
 .venue { margin-top: 0.25rem; font-size: 0.95rem; }
 .authors { margin-top: 0.6rem; color: var(--soft); } .authors strong { color: var(--text); }
 :is(.publication, .project, .article) .actions { gap: 0.5rem 0.65rem; margin-top: 0.75rem; }
@@ -178,6 +178,12 @@ select, input, textarea { font: inherit; color: var(--text); background: var(--b
 .contact-form .trap { position: absolute; left: -100vw; }
 .form-status:empty { display: none; }
 .form-status[data-state='error'] { color: var(--danger); }
+
+/* Trails, profiles and facts */
+.back ol { display: flex; flex-wrap: wrap; } .back li + li::before { content: '/'; margin-inline: 0.5rem; color: var(--muted); }
+.profiles { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; } .footer .profiles { margin-bottom: 0.75rem; }
+.facts { margin-top: 2rem; } section > .back { margin-bottom: 0.4rem; } .spaced { margin-top: 2rem; }
+.publication-page h1 { font-size: clamp(1.55rem, 2.8vw, 2rem); } .publication-page h2 { margin: 2rem 0 0.75rem; } .publication-page .hero:empty { display: none; }
 
 /* Articles */
 .article { padding-block: 2.5rem 3rem; }

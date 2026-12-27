@@ -2,23 +2,34 @@
 import './styles/site.css';
 import sansFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
 import serifFont from '@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-500-normal.woff2?url';
-import { content, site } from './content.ts';
+import { stills } from '../../shared/content.ts';
+import { isDrawn, shareImageOf, verificationCode, type PageInfo } from '../../shared/seo.ts';
+import { content, home, site } from './content.ts';
+import { structuredData } from './structuredData.ts';
 
 interface Props {
   title: string;
   description: string;
   type?: 'profile' | 'website' | 'article';
   image?: string | null;
-  structuredData?: Record<string, unknown>;
+  /** Another address that search engines should show in place of this one. */
+  canonical?: string;
   published?: string;
   index?: boolean;
+  /** Set by headFor(), for structured data and the drawn sharing image. */
+  page?: PageInfo;
 }
 
-const { title, description, type = 'website', image, structuredData, published, index = true } = Astro.props;
+const { title, description, page, type = page?.path === '' ? 'profile' : 'website', image, canonical, published, index = true } = Astro.props;
+const { profile, settings, media } = content;
 const url = new URL(Astro.url.pathname, Astro.site).href;
-const shareMedia = content.media[image ?? ''] ?? content.media[content.settings.shareImage ?? ''];
-const shareImage = shareMedia ? `${site.mediaBase}/${shareMedia.id}/share.jpg` : new URL(`${site.base}images/share.png`, Astro.site).href;
-const json = structuredData && JSON.stringify({ '@context': 'https://schema.org', ...structuredData }).replaceAll('<', '\\u003c');
+const drawn = Boolean(page && index && isDrawn(page, media));
+const share = shareImageOf({ path: page?.path ?? '', image: image ?? null }, content, drawn);
+const shareImage = share.uploaded ? `${site.mediaBase}/${share.uploaded.id}/share.jpg` : home + share.path;
+const photo = media[profile.photo ?? ''];
+const portrait = photo ? `${site.mediaBase}/${photo.id}/${stills(photo).at(-1)?.name}` : `${home}images/shajedul-hasan-arman.webp`;
+const json = page && index && JSON.stringify({ '@context': 'https://schema.org', ...structuredData(content, page, home, shareImage, portrait) }).replaceAll('<', '\\u003c');
+const verification = { 'google-site-verification': settings.googleVerification, 'msvalidate.01': settings.bingVerification };
 ---
 <!doctype html>
 <html lang="en">
@@ -27,17 +38,20 @@ const json = structuredData && JSON.stringify({ '@context': 'https://schema.org'
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="author" content={content.profile.fullName} />
-    {index ? <link rel="canonical" href={url} /> : <meta name="robots" content="noindex" />}
-    <meta name="google-site-verification" content="00-ZzbPxAORREPAIKZGs-RMveULLQR-WP9wNPVjurDs" />
+    <meta name="author" content={profile.fullName} />
+    {index ? <link rel="canonical" href={canonical || url} /> : <meta name="robots" content="noindex" />}
+    {index && <meta name="robots" content="max-image-preview:large" />}
+    {page?.path === '' && Object.entries(verification).map(([name, code]) => code && <meta name={name} content={verificationCode(code)} />)}
+    <slot name="head" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
     <meta property="og:url" content={url} />
-    <meta property="og:site_name" content={content.profile.fullName} />
+    <meta property="og:site_name" content={profile.fullName} />
     <meta property="og:image" content={shareImage} />
-    <meta property="og:image:alt" content={shareMedia?.alt || content.profile.fullName} />
+    <meta property="og:image:alt" content={share.uploaded?.alt || (drawn && page ? page.label : `Portrait of ${profile.fullName}, with name and affiliation`)} />
     {published && <meta property="article:published_time" content={published} />}
+    {!share.uploaded && <><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /></>}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href={`${site.base}favicon.svg`} type="image/svg+xml" />

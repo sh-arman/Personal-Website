@@ -1,11 +1,8 @@
 ---
 import { HomePage } from '../components/pages.tsx';
-import { content, site } from '../content.ts';
+import { headFor, site } from '../content.ts';
 import Page from '../Page.astro';
-import { homeData } from '../structuredData.ts';
-
-const url = new URL(site.base, Astro.site).href;
 ---
-<Page title={content.settings.siteTitle} description={content.settings.seoDescription} type="profile" structuredData={homeData(content, url)}>
+<Page {...headFor('')}>
   <HomePage site={site} />
 </Page>

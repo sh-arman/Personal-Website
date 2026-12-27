@@ -17,7 +17,7 @@
     "githubUrl": "https://github.com/sh-arman",
     "scholarUrl": "https://scholar.google.com/citations?user=X2wj0XcAAAAJ&hl=en",
     "orcidUrl": "",
-    "researchgateUrl": "https://www.researchgate.net/profile/Shajedul-Arman/research",
+    "researchgateUrl": "https://www.researchgate.net/profile/Shajedul-Arman",
     "extraLinks": [],
     "externalCvUrl": "https://drive.google.com/uc?export=download&id=14V0gh_tkEdmtsdFzJoEtkWxlfXZX3RDI",
     "shortBio": {
@@ -54,7 +54,7 @@
             },
             {
               "type": "text",
-              "text": ", where his research focuses on explainable and self-supervised learning for biomedical imaging — building clinical AI models whose predictions can be interrogated and verified, not just trusted. His work spans XAI methods (SHAP, Grad-CAM), contrastive representation learning (SimCLR), and multimodal learning for healthcare, with "
+              "text": ", where he researches machine learning for healthcare: explainable AI and self-supervised learning for biomedical imaging, with models whose predictions clinicians can check, not just trust. His work spans XAI methods (SHAP, Grad-CAM), contrastive representation learning (SimCLR), and multimodal learning for healthcare, with "
             },
             {
               "type": "text",
@@ -94,7 +94,7 @@
             },
             {
               "type": "text",
-              "text": ", architecting enterprise web applications for pharmaceutical supply-chain clients serving 50,000+ users and designing nationally deployed anti-counterfeiting systems for medicine — experience that grounds his research in production-grade engineering. He received his B.Sc. in Computer Science and Engineering from the University of Asia Pacific in 2021, advised by Tahira Alam. At UCF, he also serves as a graduate teaching assistant for courses in computer networks and advanced software systems security."
+              "text": " at Panacea Live and Nextgen Innovation Ltd. in Dhaka, architecting enterprise web applications for pharmaceutical supply-chain clients serving 50,000+ users and designing nationally deployed anti-counterfeiting systems for medicine — experience that grounds his research in production-grade engineering. He received his B.Sc. in Computer Science and Engineering from the University of Asia Pacific (UAP) in 2021, advised by Tahira Alam. At UCF he is a graduate research assistant, and in 2025 and 2026 he was a teaching assistant for courses in computer networks and advanced software systems security."
             }
           ]
         }
@@ -217,12 +217,14 @@
   },
   "settings": {
     "siteTitle": "Shajedul Hasan Arman — PhD Student, Computer Science, UCF",
-    "seoDescription": "Shajedul Hasan Arman (Arman Hasan) is a PhD student in Computer Science at the University of Central Florida working on explainable and self-supervised learning for biomedical imaging.",
+    "seoDescription": "Shajedul Hasan Arman (Arman Hasan) is a Computer Science Ph.D. student at UCF researching explainable AI and machine learning for healthcare, and a former software engineer.",
     "shareImage": null,
     "recentNewsCount": 7,
     "showContactForm": true,
     "showSkills": true,
-    "showReferences": true
+    "showReferences": true,
+    "googleVerification": "00-ZzbPxAORREPAIKZGs-RMveULLQR-WP9wNPVjurDs",
+    "bingVerification": ""
   },
   "news": [
     {
@@ -349,7 +351,7 @@
   ],
   "publications": [
     {
-      "slug": "a-state-of-the-art-review-on-multimodal-deep-learning-for-medical-diagnosis-inte",
+      "slug": "multimodal-deep-learning-medical-diagnosis-review",
       "title": "A State-of-the-Art Review on Multimodal Deep Learning for Medical Diagnosis: Integrating Text and Image",
       "authors": [
         "Shajedul Hasan Arman",
@@ -375,7 +377,7 @@
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "investigating-the-impact-of-non-ideal-conditions-on-the-performance-of-an-rbgei3",
+      "slug": "rbgei3-perovskite-solar-cell-machine-learning",
       "title": "Investigating the Impact of Non-Ideal Conditions on the Performance of an RbGeI₃ Perovskite Solar Cell Through a Combination of SCAPS-1D, Machine Learning and Deep Learning Approaches",
       "authors": [
         "Tanvir Mahtab Khan",
@@ -405,7 +407,7 @@
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "revolutionizing-healthcare-documentation-with-nlp-from-clinical-interaction-to-s",
+      "slug": "healthcare-documentation-nlp",
       "title": "Revolutionizing Healthcare Documentation with NLP: From Clinical Interaction to Structured Record",
       "authors": [
         "Munshaibur Rahman Mahin",
@@ -432,7 +434,7 @@
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "exploring-deep-3d-u-net-architectures-for-automated-brain-tumor-segmentation-a-s",
+      "slug": "3d-u-net-brain-tumor-segmentation-brats",
       "title": "Exploring Deep 3D U-Net Architectures for Automated Brain Tumor Segmentation: A Study on the BraTS Benchmark Dataset",
       "authors": [
         "Moinul Hossain",
@@ -447,7 +449,7 @@
       "category": "Conference paper",
       "state": "Published",
       "topic": "",
-      "abstract": "",
+      "abstract": "Accurately segmenting brain tumors from MRI scans plays a critical role in reliable diagnosis, treatment planning, and monitoring of patients. However, several key limitations persist in state-of-the-art U-Net-based approaches, such as loss of fine-grained features, poor generalization across heterogeneous clinical data, and high computational overhead, ultimately limiting their application in a clinical context. In this paper, we address these issues by presenting a volumetric 3D UNet approach designed to preserve multi-scale spatial details, enhance robustness across multimodal MRI inputs, and maintain computational efficiency on the BraTS 2020 dataset. Our approach combines an efficient preprocessing pipeline with multimodal MRI inputs (T1, T1Gd, T2, FLAIR) and utilizes an encoder-decoder structure that incorporates skip connections, group normalization, and a composite Dice-cross-entropy loss to effectively model both the global tumor context and fine structural boundaries. Experimental results reveal the strong performance of the proposed model on BraTS 2020 with a mean Dice score of 0.945, precision of 0.9936, sensitivity of 0.9915, and specificity of 0.9978, outperforming several competitive baseline models including CNN, V-Net, ANN, and ResNet-50.",
       "doi": "10.2991/978-94-6239-664-7_9",
       "paperUrl": "",
       "pdf": null,
@@ -475,7 +477,7 @@
       "category": "Conference paper",
       "state": "Published",
       "topic": "",
-      "abstract": "",
+      "abstract": "The rising need for intelligent applications on resource-limited devices presents a significant challenge. The deployment of big, high-accuracy deep learning models is impractical due to their processing costs. This thesis examines this issue in the realm of face attribute analysis. We present an approach for multi-attribute prediction (age, gender, ethnicity) using knowledge distillation to develop a model that is both highly accurate and computationally economical. The methodology comprises a two-phase technique utilizing the UTKFace dataset. A substantial, high-capacity “teacher” model, with a ResNet50 architecture, is trained to attain state-of-the-art precision in predicting age, gender, and ethnicity. Consequently, the extensive, intricate understanding from this educator is conveyed to a considerably smaller and more efficient “student” model utilizing a MobileNetV2 architecture. The transfer is accomplished by instructing the learner using both the accurate labels and the softened probability distributions produced by the teacher. The findings indicate that the distilled student model attains prediction accuracy nearly equivalent to that of its larger instructor model across all variables, while markedly decreasing model size and inference duration. The findings also confirm that knowledge distillation is a viable and efficient method for creating high-performance facial analysis systems appropriate for real-world implementation on mobile, edge, and other resource-constrained platforms.",
       "doi": "10.3390/engproc2026129031",
       "paperUrl": "",
       "pdf": null,
@@ -487,7 +489,7 @@
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "dronedeep-rl-ddr-a-traffic-congestion-control-strategy-using-prioritization-llm",
+      "slug": "dronedeep-rl-traffic-congestion-control",
       "title": "DroneDeep RL (DDR): A Traffic Congestion Control Strategy Using Prioritization LLM Agent and Circular Deep Q-Network",
       "authors": [
         "Md. Mujahid Hasan",
@@ -502,7 +504,7 @@
       "category": "Conference paper",
       "state": "Published",
       "topic": "",
-      "abstract": "",
+      "abstract": "Traffic congestion is a problem in urban traffic that needs to be monitored and managed intelligently. In this study, a hybrid traffic management system is designed based on a combination of drone vision, large language model (LLM) inferences, and deep reinforcement learning (DRL). Using drones videos of real-time traffic, the lightweight You Only Look Once v11 model detects vehicles, and after, traffic flow levels are identified by the proposed LLM agent. A Circular-Deep Q-Networks-based DRL controller is proposed to reduce the average waiting time of vehicles. Simulation experiments validate improved congestion detection, reduced delay, and more effective communication for smart city traffic control.",
       "doi": "10.3390/engproc2026129030",
       "paperUrl": "",
       "pdf": null,
@@ -514,7 +516,7 @@
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "explainable-ai-xai-driven-neural-machine-learning-ensemble-for-business-customer",
+      "slug": "explainable-ai-customer-churn-prediction",
       "title": "Explainable AI (XAI) Driven Neural–Machine Learning Ensemble for Business Customer Churn Prediction",
       "authors": [
         "Munshaibur Rahman Mahin",
@@ -541,7 +543,7 @@
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "interpretable-deep-learning-for-symptom-based-lung-cancer-prediction-using-a-1d",
+      "slug": "interpretable-lung-cancer-prediction-1d-cnn",
       "title": "Interpretable Deep Learning for Symptom-Based Lung Cancer Prediction Using a 1D CNN Framework",
       "authors": [
         "Omar Faruque Siyam",
@@ -569,7 +571,7 @@
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "an-explainable-self-supervised-learning-framework-for-interpretable-and-accurate",
+      "slug": "explainable-self-supervised-heart-disease-prediction",
       "title": "An Explainable Self-Supervised Learning Framework for Interpretable and Accurate Heart Disease Prediction Using EDA–SimCLR–SHAP Pipeline",
       "authors": [
         "Shajedul Hasan Arman",
@@ -594,7 +596,7 @@
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "towards-explainable-breast-cancer-classification-using-simclr-based-self-supervi",
+      "slug": "explainable-breast-cancer-classification-simclr",
       "title": "Towards Explainable Breast Cancer Classification Using SimCLR-Based Self-Supervised Representation Learning",
       "authors": [
         "Md. Faishal Ahmed Rudro",
@@ -621,7 +623,7 @@
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "an-explainable-ssl-based-model-for-robust-multi-class-brain-tumor-classification",
+      "slug": "explainable-ssl-brain-tumor-classification-mri",
       "title": "An Explainable SSL-Based Model for Robust Multi-Class Brain Tumor Classification from MRI Images",
       "authors": [
         "Md. Faishal Ahmed Rudro",
@@ -649,7 +651,7 @@
       "publishedAt": "2026-07-23T12:27:54.000Z"
     },
     {
-      "slug": "gallnet-an-explainable-deep-learning-model-for-multi-class-gallbladder-disease-c",
+      "slug": "gallnet-gallbladder-disease-classification-ultrasound",
       "title": "GallNet: An Explainable Deep Learning Model for Multi-Class Gallbladder Disease Classification Using Ultrasound Imaging",
       "authors": [
         "Md. Faishal Ahmed Rudro",
@@ -879,6 +881,24 @@
   ],
   "experience": [
     {
+      "slug": "graduate-research-assistant-university-of-central-florida",
+      "title": "Graduate Research Assistant",
+      "organization": "University of Central Florida",
+      "organizationUrl": "https://www.ucf.edu/",
+      "employmentType": "Assistantship",
+      "location": "Orlando, FL",
+      "startDate": "2026-08",
+      "endDate": "",
+      "current": true,
+      "dateLabel": "",
+      "description": null,
+      "responsibilities": [],
+      "technologies": [],
+      "logo": null,
+      "id": "b2a9e320-ee57-54f4-8f3f-18f0c8f45e5c",
+      "publishedAt": "2026-12-27T10:30:00.000Z"
+    },
+    {
       "slug": "graduate-teaching-assistant-cnt-3004-computer-network-concepts-university-of-cen",
       "title": "Graduate Teaching Assistant, CNT 3004: Computer Network Concepts",
       "organization": "University of Central Florida",
@@ -925,8 +945,8 @@
       "organizationUrl": "https://panacea.live/",
       "employmentType": "",
       "location": "Dhaka, Bangladesh",
-      "startDate": "2022",
-      "endDate": "2025",
+      "startDate": "2022-01",
+      "endDate": "2025-08",
       "current": false,
       "dateLabel": "",
       "description": null,
@@ -948,8 +968,8 @@
       "organizationUrl": "https://nextgenitltd.com/",
       "employmentType": "",
       "location": "Dhaka, Bangladesh",
-      "startDate": "2021",
-      "endDate": "2022",
+      "startDate": "2021-08",
+      "endDate": "2022-01",
       "current": false,
       "dateLabel": "",
       "description": null,

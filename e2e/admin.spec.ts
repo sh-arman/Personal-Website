@@ -6,7 +6,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import type { SiteContent } from '../shared/content.ts';
 
-const portrait = join(import.meta.dirname, '../site/public/images/portrait.webp');
+const portrait = join(import.meta.dirname, '../site/public/images/shajedul-hasan-arman.webp');
 const pdf = (text: string) => ({ name: `${text}.pdf`, mimeType: 'application/pdf', buffer: Buffer.from(`%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\n% ${text}\n%%EOF`) });
 const published = async () => (await (await fetch('http://localhost:8799/content')).json()) as SiteContent;
 const notice = (page: Page) => page.locator('.notices');
@@ -265,6 +265,29 @@ test('the profile can be edited and published', async ({ page }) => {
   await expect(page.frameLocator('.preview iframe').locator('.role')).toHaveText('Machine Learning Researcher');
 });
 
+test('search texts are previewed, published and checked', async ({ page }) => {
+  await page.goto('/admin/#/publications');
+  await page.getByRole('link', { name: /^GallNet/ }).click();
+  await expect(page.locator('.result strong')).toContainText('GallNet: An Explainable');
+  await page.getByLabel('Search title').fill('GallNet for gallbladder ultrasound');
+  await expect(page.locator('.result strong')).toHaveText('GallNet for gallbladder ultrasound');
+  await page.getByLabel('Hide from search engines').check();
+  await page.getByRole('button', { name: 'Publish', exact: true }).click();
+  await expect(notice(page)).toContainText('Published.');
+  expect((await published()).publications.find((item) => item.title.startsWith('GallNet'))).toMatchObject({ seoTitle: 'GallNet for gallbladder ultrasound', noIndex: true });
+
+  await page.getByRole('link', { name: 'Search and sharing' }).click();
+  const findings = page.locator('.findings li');
+  await expect(findings.filter({ hasText: 'GallNet' })).toContainText('Hidden from search engines');
+  await page.locator('.items').getByRole('button', { name: 'About', exact: true }).click();
+  await expect(page.locator('.result')).toContainText('sh-arman.github.io/home › about');
+  await page.getByRole('link', { name: 'Edit home page and verification' }).click();
+  await page.getByLabel('Bing Webmaster Tools code').fill('<meta name="msvalidate.01" content="AB12" />');
+  await page.getByRole('button', { name: 'Publish', exact: true }).click();
+  await expect(notice(page)).toContainText('Published.');
+  expect((await published()).settings.bingVerification).toContain('AB12');
+});
+
 test('a message sent from the built website reaches the dashboard', async ({ page, context }) => {
   // Without the test build, this would open the real website and send its owner a message.
   expect(builtSite, 'the article test must run first').not.toBe('');
@@ -296,7 +319,7 @@ test('a message sent from the built website reaches the dashboard', async ({ pag
 
 for (const colorScheme of ['light', 'dark'] as const) test(`the dashboard has no accessibility problems and fits a phone, ${colorScheme}`, async ({ page }) => {
   await page.emulateMedia({ colorScheme });
-  for (const [path, ready] of [['', 'Quick actions'], ['publications', 'Add publication'], ['posts/new', 'Article'], ['profile', 'Biography'], ['media', 'choose files'], ['resumes', 'On the website']] as const) {
+  for (const [path, ready] of [['', 'Quick actions'], ['publications', 'Add publication'], ['posts/new', 'Article'], ['profile', 'Biography'], ['media', 'choose files'], ['resumes', 'On the website'], ['seo', 'Public pages'], ['settings', 'Search result']] as const) {
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/admin/#/${path}`);

@@ -180,6 +180,47 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
+test('each page tells search engines what it is, and links to the pages around it', async ({ page }) => {
+  const read = async (path: string) => {
+    await page.goto(home + path);
+    return page.evaluate(() => {
+      const json = JSON.parse(document.querySelector('script[type="application/ld+json"]')!.textContent!);
+      return {
+        title: document.title, canonical: document.querySelector<HTMLLinkElement>('link[rel=canonical]')!.href,
+        types: json['@graph'].map((item: { '@type': string }) => item['@type']) as string[], graph: json['@graph'],
+      };
+    });
+  };
+  const front = await read('');
+  expect(front.canonical).toBe('https://sh-arman.github.io/home/');
+  expect(front.types).toEqual(['ProfilePage', 'Person', 'WebSite']);
+  expect(front.graph[1]).toMatchObject({ name: 'Shajedul Hasan Arman', affiliation: { name: 'University of Central Florida' } });
+  expect(front.graph[1].alternateName).toContain('Arman Hasan');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('About Shajedul Hasan Arman');
+
+  await page.locator('#publications').getByRole('link', { name: /^GallNet/ }).click();
+  await expect(page).toHaveURL(/\/publications\/gallnet-[\w-]+\/$/);
+  await expect(page.locator('meta[name=citation_author]')).toHaveCount(8);
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Publications' }).click();
+  await expect(page.locator('.publication')).toHaveCount(13);
+
+  expect((await read('publications/3d-u-net-brain-tumor-segmentation-brats/')).types).toEqual(['ScholarlyArticle', 'BreadcrumbList']);
+  expect((await read('projects/dynamicmac/')).types).toEqual(['SoftwareSourceCode', 'BreadcrumbList']);
+  expect((await read('about/')).types).toEqual(['AboutPage', 'Person', 'BreadcrumbList']);
+});
+
+for (const path of ['about/', 'publications/', 'publications/3d-u-net-brain-tumor-segmentation-brats/', 'projects/']) {
+  test(`/${path} has no accessibility problems and fits a phone`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const size of [desktop, phone]) {
+      await page.setViewportSize(size);
+      await page.goto(home + path);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+      expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id, nodes }) => [id, nodes[0]?.html])).toEqual([]);
+    }
+  });
+}
+
 test('an unknown address shows the site\'s own page', async ({ page }) => {
   expect((await page.goto('/home/nothing-here/'))!.status()).toBe(404);
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();

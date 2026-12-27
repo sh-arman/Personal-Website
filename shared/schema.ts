@@ -46,6 +46,13 @@ export type CollectionName = (typeof collectionNames)[number];
 const featured: Field = { name: 'featured', label: 'Featured', kind: 'boolean' };
 const slug: Field = { name: 'slug', label: 'Web address', kind: 'slug', help: 'Leave blank to create it from the title.' };
 
+const search: Field[] = [
+  { name: 'seoTitle', label: 'Search title', kind: 'text', max: 120, group: 'Search and sharing', help: 'Leave blank to use the title and your name.' },
+  { name: 'seoDescription', label: 'Search description', kind: 'textarea', max: 320, help: 'One or two sentences. Leave blank to use the summary or abstract.' },
+  { name: 'canonicalUrl', label: 'Main address, if first published elsewhere', kind: 'url', help: 'Almost always blank. Search engines then show that address in place of this page.' },
+  { name: 'noIndex', label: 'Hide from search engines', kind: 'boolean' },
+];
+
 export const publicationCategories = [
   'Journal article', 'Conference paper', 'Workshop paper', 'Preprint', 'Under review', 'Other',
 ];
@@ -92,9 +99,11 @@ export const collections: Record<CollectionName, Collection> = {
   settings: {
     name: 'settings', label: 'Website settings', singular: 'settings', titleField: 'siteTitle', singleton: true,
     fields: [
-      { name: 'siteTitle', label: 'Site title', kind: 'text', required: true, max: 120, group: 'Search and sharing' },
-      { name: 'seoDescription', label: 'Search description', kind: 'textarea', max: 320, requiredToPublish: true },
-      { name: 'shareImage', label: 'Sharing image', kind: 'image', help: 'Shown when the site is shared, for example on LinkedIn. Your profile photo is used if this is empty.' },
+      { name: 'siteTitle', label: 'Site title, also the search title of the home page', kind: 'text', required: true, max: 120, group: 'Search and sharing' },
+      { name: 'seoDescription', label: 'Search description of the home page', kind: 'textarea', max: 320, requiredToPublish: true },
+      { name: 'shareImage', label: 'Sharing image', kind: 'image', help: 'Shown when the site is shared, for example on LinkedIn. Without one, the site draws an image with your name and photo.' },
+      { name: 'googleVerification', label: 'Google Search Console code', kind: 'text', max: 300, help: 'From the “HTML tag” method. Paste the code or the whole tag. It is public, not a secret.' },
+      { name: 'bingVerification', label: 'Bing Webmaster Tools code', kind: 'text', max: 300, help: 'From the “HTML Meta Tag” method. Paste the code or the whole tag.' },
       { name: 'recentNewsCount', label: 'News items shown before "Older news"', kind: 'number', max: 50, group: 'Sections' },
       { name: 'showContactForm', label: 'Show the contact form', kind: 'boolean' },
       { name: 'showSkills', label: 'Show technical skills', kind: 'boolean' },
@@ -130,7 +139,7 @@ export const collections: Record<CollectionName, Collection> = {
       { name: 'image', label: 'Cover image', kind: 'image' },
       { name: 'links', label: 'Code, dataset and other links', kind: 'links' },
       { name: 'bibtex', label: 'BibTeX', kind: 'textarea', max: 6000 },
-      featured, slug,
+      featured, slug, ...search,
     ],
   },
   projects: {
@@ -150,7 +159,7 @@ export const collections: Record<CollectionName, Collection> = {
       { name: 'demoUrl', label: 'Live demo or product page', kind: 'url' },
       { name: 'links', label: 'Download, video and other links', kind: 'links' },
       { name: 'publicationId', label: 'Related publication', kind: 'publication' },
-      featured, slug,
+      featured, slug, ...search,
     ],
   },
   experience: {
@@ -210,9 +219,7 @@ export const collections: Record<CollectionName, Collection> = {
       { name: 'category', label: 'Category', kind: 'category', help: 'Pick one or type a new one.' },
       { name: 'tags', label: 'Tags', kind: 'tags' },
       { name: 'cover', label: 'Cover image', kind: 'image' },
-      featured, slug,
-      { name: 'seoTitle', label: 'Search title', kind: 'text', max: 120, group: 'Search' },
-      { name: 'seoDescription', label: 'Search description', kind: 'textarea', max: 320 },
+      featured, slug, ...search,
     ],
   },
 };
@@ -250,7 +257,7 @@ export function encodeValue(field: Field, value: unknown) {
 
 export const slugify = (text: string) =>
   text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '');
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').replace(/^(.{0,80})(?:-.*)$/, (all, start) => (all.length > 80 ? start : all)).slice(0, 80);
 
 const datePattern = /^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/;
 export function isPartialDate(value: string) {

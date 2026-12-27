@@ -1,15 +1,16 @@
 import type { ComponentChildren } from 'preact';
-import type { Post, Project } from '../../../shared/content.ts';
+import type { Achievement, Post, Project, Publication } from '../../../shared/content.ts';
 import { achievementCategories } from '../../../shared/schema.ts';
 import { readingMinutes } from '../../../shared/richText.ts';
 import type { SiteContext } from './context.ts';
 import {
-  AchievementEntry, EducationEntry, ExperienceEntry, NewsEntry, PostEntry, ProjectEntry, ProjectMeta, PublicationEntry,
+  AchievementEntry, EducationEntry, ExperienceEntry, NewsEntry, PostEntry, ProjectEntry, ProjectMeta, PublicationEntry, PublicationFacts,
 } from './entries.tsx';
 import { formatDate } from './format.ts';
 import { Layout } from './Layout.tsx';
 import { Icon } from './Icon.tsx';
 import { Cover, Image } from './Media.tsx';
+import { Breadcrumbs, Profiles } from './Profiles.tsx';
 import { RichText } from './RichText.tsx';
 import { cvLinks, emailsOf } from './Sidebar.tsx';
 
@@ -21,6 +22,28 @@ const postsOnHome = 5;
 
 function Section({ id, title, children }: { id: string; title: string; children: ComponentChildren }) {
   return <section id={id} aria-labelledby={`${id}-title`}><h2 id={`${id}-title`}>{title}</h2>{children}</section>;
+}
+
+const FigureCredit = () => (
+  <p class="credit">
+    Figures and abstracts are from the papers, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (3D U-Net paper: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>). Figures are resized.
+  </p>
+);
+
+function Achievements({ items: all }: { items: Achievement[] }) {
+  return (
+    <>
+      {achievementCategories.map((category) => {
+        const items = all.filter((item) => item.category === category);
+        return items.length > 0 && (
+          <div key={category} class="achievement-group">
+            <h3>{items.length > 1 ? plural[category] : category}</h3>
+            <ul>{items.map((item) => <AchievementEntry key={item.id} item={item} />)}</ul>
+          </div>
+        );
+      })}
+    </>
+  );
 }
 
 function ContactForm({ apiOrigin }: { apiOrigin: string }) {
@@ -49,9 +72,10 @@ export function HomePage({ site }: { site: SiteContext }) {
   return (
     <Layout site={site} current="home">
       <section id="about" aria-labelledby="about-title">
-        <h1 id="about-title"><span class="visually-hidden">{profile.fullName}: </span>About</h1>
+        <h1 id="about-title">About {profile.fullName}</h1>
         <RichText doc={profile.shortBio} class="lead" />
         <RichText doc={profile.longBio} />
+        <p class="more"><a href={`${base}about/`}>More about {profile.fullName}</a></p>
       </section>
 
       {(profile.researchInterests.length > 0 || profile.professionalInterests.length > 0 || showSkills) && (
@@ -79,15 +103,15 @@ export function HomePage({ site }: { site: SiteContext }) {
       {content.publications.length > 0 && (
         <Section id="publications" title="Publications">
           <ol class="publications">{content.publications.map((item) => <PublicationEntry key={item.id} item={item} />)}</ol>
-          <p class="credit">
-            Figures are from the papers, resized, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (3D U-Net paper: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>).
-          </p>
+          <p class="more"><a href={`${base}publications/`}>Publications by year</a></p>
+          <FigureCredit />
         </Section>
       )}
 
       {content.projects.length > 0 && (
         <Section id="projects" title="Projects">
           <ul class="projects">{[...content.projects].sort((a, b) => Number(b.featured) - Number(a.featured)).map((item) => <ProjectEntry key={item.id} item={item} />)}</ul>
+          <p class="more"><a href={`${base}projects/`}>All projects</a></p>
         </Section>
       )}
 
@@ -100,15 +124,7 @@ export function HomePage({ site }: { site: SiteContext }) {
 
       {content.achievements.length > 0 && (
         <Section id="achievements" title="Achievements">
-          {achievementCategories.map((category) => {
-            const items = content.achievements.filter((item) => item.category === category);
-            return items.length > 0 && (
-              <div key={category} class="achievement-group">
-                <h3>{items.length > 1 ? plural[category] : category}</h3>
-                <ul>{items.map((item) => <AchievementEntry key={item.id} item={item} />)}</ul>
-              </div>
-            );
-          })}
+          <Achievements items={content.achievements} />
         </Section>
       )}
 
@@ -157,7 +173,7 @@ export function PostPage({ site, post }: { site: SiteContext; post: Post }) {
   return (
     <Layout site={site} current="blog">
       <article class="article">
-        <p class="back"><a href={`${site.base}blog/`}>Blog</a></p>
+        <Breadcrumbs trail={[{ label: 'Home', path: '' }, { label: 'Blog', path: 'blog/' }]} />
         <h1>{post.title}</h1>
         <p class="meta">
           {post.date && <time dateTime={post.date}>{formatDate(post.date)}</time>}
@@ -173,9 +189,9 @@ export function PostPage({ site, post }: { site: SiteContext; post: Post }) {
 
 export function ProjectPage({ site, project }: { site: SiteContext; project: Project }) {
   return (
-    <Layout site={site}>
+    <Layout site={site} current="projects">
       <article class="article">
-        <p class="back"><a href={`${site.base}#projects`}>Projects</a></p>
+        <Breadcrumbs trail={[{ label: 'Home', path: '' }, { label: 'Projects', path: 'projects/' }]} />
         <h1>{project.name}</h1>
         <p class="standfirst">{project.summary}</p>
         <ProjectMeta item={project} />
@@ -185,6 +201,91 @@ export function ProjectPage({ site, project }: { site: SiteContext; project: Pro
           <div class="gallery">{project.images.map((id) => <Image key={id} id={id} sizes="(min-width: 800px) 350px, 45vw" />)}</div>
         )}
       </article>
+    </Layout>
+  );
+}
+
+const HomeCrumb = () => <Breadcrumbs trail={[{ label: 'Home', path: '' }]} />;
+
+export function AboutPage({ site }: { site: SiteContext }) {
+  const { content, base } = site;
+  const { profile } = content;
+  const facts: [string, ComponentChildren][] = [
+    ['Name', [profile.fullName, ...profile.alternateNames.length ? [`also written ${profile.alternateNames.join(', ')}`] : []].join('; ')],
+    ['Position', [profile.academicStatus, profile.department].filter(Boolean).join(', ')],
+    ['University', profile.university],
+    ['Interests', profile.researchInterests.map((item) => item.label).join(', ')],
+    ['Work', <><a href={`${base}publications/`}>Publications</a>, <a href={`${base}projects/`}>projects</a>{cvLinks(content) && <>, <a href={`${base}cv/`}>CV</a></>}</>],
+    ['Profiles', <Profiles />],
+    ['Email', emailsOf(profile).map((email, i) => <>{i > 0 && ', '}<a href={`mailto:${email}`}>{email}</a></>)],
+  ];
+  return (
+    <Layout site={site} current="about">
+      <section>
+        <HomeCrumb />
+        <h1>About {profile.fullName}</h1>
+        <RichText doc={profile.shortBio} class="lead" />
+        <RichText doc={profile.longBio} />
+        <dl class="skills facts">{facts.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      </section>
+      {content.experience.length > 0 && <Section id="experience" title="Experience"><ol class="entries">{content.experience.map((item) => <ExperienceEntry key={item.id} item={item} />)}</ol></Section>}
+      {content.education.length > 0 && <Section id="education" title="Education"><ol class="entries">{content.education.map((item) => <EducationEntry key={item.id} item={item} />)}</ol></Section>}
+      {content.achievements.length > 0 && <Section id="achievements" title="Achievements"><Achievements items={content.achievements} /></Section>}
+    </Layout>
+  );
+}
+
+export function PublicationsPage({ site }: { site: SiteContext }) {
+  const { publications, profile } = site.content;
+  const years = [...new Set(publications.map((item) => item.date.slice(0, 4)))].sort().reverse();
+  return (
+    <Layout site={site} current="publications">
+      <section>
+        <HomeCrumb />
+        <h1>Publications</h1>
+        <p>Papers and preprints by {profile.fullName}, newest year first.{profile.scholarUrl && <> Citation counts are on <a href={profile.scholarUrl}>Google Scholar</a>.</>}</p>
+      </section>
+      {years.map((year) => (
+        <Section key={year} id={`year-${year}`} title={year}>
+          <ol class="publications">{publications.filter((item) => item.date.startsWith(year)).map((item) => <PublicationEntry key={item.id} item={item} />)}</ol>
+        </Section>
+      ))}
+      <FigureCredit />
+    </Layout>
+  );
+}
+
+export function PublicationPage({ site, item }: { site: SiteContext; item: Publication }) {
+  const { base, content } = site;
+  const projects = content.projects.filter((project) => project.publicationId === item.id);
+  const news = content.news.filter(({ url }) => url && [item.paperUrl, item.doi && `https://doi.org/${item.doi}`].includes(url));
+  return (
+    <Layout site={site} current="publications">
+      <article class="article publication-page">
+        <Breadcrumbs trail={[{ label: 'Home', path: '' }, { label: 'Publications', path: 'publications/' }]} />
+        <h1>{item.title}</h1>
+        <PublicationFacts item={item} />
+        <div class="hero"><Cover of={item.id} image={item.image} sizes="(min-width: 800px) 720px, 92vw" eager /></div>
+        {item.abstract && <><h2>Abstract</h2><p>{item.abstract}</p></>}
+        {item.bibtex && <><h2>Citation</h2><pre tabIndex={0}>{item.bibtex}</pre></>}
+        {projects.length > 0 && <><h2>Related projects</h2><ul class="projects">{projects.map((project) => <ProjectEntry key={project.id} item={project} />)}</ul></>}
+        {news.length > 0 && <><h2>News</h2><ul class="entries">{news.map((entry) => <NewsEntry key={entry.id} item={entry} />)}</ul></>}
+        <p class="more"><a href={`${base}publications/`}>All publications by {content.profile.fullName}</a></p>
+      </article>
+    </Layout>
+  );
+}
+
+export function ProjectsPage({ site }: { site: SiteContext }) {
+  const { projects, profile } = site.content;
+  return (
+    <Layout site={site} current="projects">
+      <section>
+        <HomeCrumb />
+        <h1>Projects</h1>
+        <p>Software and research projects by {profile.fullName}. {profile.githubUrl && <>More code is on <a href={profile.githubUrl}>GitHub</a>.</>}</p>
+        <ul class="projects spaced">{projects.map((item) => <ProjectEntry heading="h2" key={item.id} item={item} />)}</ul>
+      </section>
     </Layout>
   );
 }
