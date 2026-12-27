@@ -100,6 +100,21 @@ test('publications show the venue, the year and their links, without a filter', 
   await expect(papers.filter({ hasText: 'GallNet' }).locator('.venue')).toHaveText('Research Square, 2025 (Under review)');
 });
 
+test('publications show their authors, a citation and a figure from the paper', async ({ page }) => {
+  await page.goto(home);
+  const papers = page.locator('#publications .publication');
+  await expect(papers.locator('.authors')).toHaveCount(13);
+  await expect(papers.locator('.authors strong')).toHaveCount(13);
+  await papers.first().getByText('Cite').click();
+  await expect(papers.first().locator('pre')).toContainText('author = {');
+  const figures = papers.locator('img');
+  await expect(figures).toHaveCount(9);
+  for (const figure of await figures.all()) {
+    await figure.scrollIntoViewIfNeeded();
+    await expect.poll(() => figure.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(300);
+  }
+});
+
 test('starts light, and remembers dark once chosen', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(home);

@@ -1,10 +1,11 @@
 import type { ComponentChildren } from 'preact';
 import type { Achievement, Education, Experience, News, Post, Project, Publication } from '../../../shared/content.ts';
 import { readingMinutes } from '../../../shared/richText.ts';
+import { figures } from '../figures.ts';
 import { useSite } from './context.ts';
 import { formatDate, formatRange } from './format.ts';
 import { Icon } from './Icon.tsx';
-import { Image, PdfLink } from './Media.tsx';
+import { Image, PdfLink, useMedia } from './Media.tsx';
 import { RichText } from './RichText.tsx';
 
 /** One row with the date in the margin. News, jobs and degrees all share it. */
@@ -40,6 +41,13 @@ function publicationNote({ venue, category, state, featured }: Publication) {
   return [...new Set(notes.filter(Boolean))].join(', ');
 }
 
+function Cover({ item }: { item: Publication }) {
+  const { base } = useSite();
+  const figure = figures[item.id];
+  if (useMedia().item(item.image) || !figure) return <Image id={item.image} sizes="(min-width: 800px) 208px, 90vw" class="cover" />;
+  return <img class="cover" src={`${base}images/publications/${figure.file}`} width={figure.width} height={figure.height} alt={figure.alt} loading="lazy" decoding="async" />;
+}
+
 export function PublicationEntry({ item }: { item: Publication }) {
   const doiUrl = item.doi && `https://doi.org/${item.doi}`;
   const note = publicationNote(item);
@@ -59,7 +67,7 @@ export function PublicationEntry({ item }: { item: Publication }) {
           {item.abstract && <details><summary>Abstract</summary><p>{item.abstract}</p></details>}
         </div>
       </div>
-      <Image id={item.image} sizes="(min-width: 800px) 208px, 90vw" class="cover" />
+      <Cover item={item} />
     </li>
   );
 }

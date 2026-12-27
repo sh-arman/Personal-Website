@@ -77,6 +77,9 @@ export function HomePage({ site }: { site: SiteContext }) {
       {content.publications.length > 0 && (
         <Section id="publications" title="Publications">
           <ol class="publications">{content.publications.map((item) => <PublicationEntry key={item.id} item={item} />)}</ol>
+          <p class="credit">
+            Figures are from the papers, resized, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (3D U-Net paper: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>).
+          </p>
         </Section>
       )}
 
