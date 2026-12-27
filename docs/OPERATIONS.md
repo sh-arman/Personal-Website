@@ -1,0 +1,74 @@
+# Running the website
+
+## Update content
+
+Use the dashboard. **Save draft** keeps a change private. **Publish** puts it online, usually within two minutes. The menu shows whether the last publish is live.
+
+- Images: drop them in the media library or in any image field. They are resized to WebP automatically.
+- PDFs: 10 MB for a resume, 19 MB for other files.
+- The blog section and its menu entry appear once the first article is published.
+
+## Update the code
+
+Open a pull request. The checks run by themselves, and merging to `main` deploys the website. If `admin/`, `worker/`, `shared/` or `site/src/components/` changed, also run [Deploy backend](https://github.com/sh-arman/website/actions/workflows/deploy-backend.yml). It applies new database migrations first.
+
+Add migrations as new numbered files in `worker/migrations/`. Never edit one that has already run.
+
+## Go back to an earlier version
+
+- **One item:** choose **Unpublish**, or edit it and publish again. Deleted items can be restored from the trash.
+- **The website:** in [Deploy website](https://github.com/sh-arman/website/actions/workflows/deploy-site.yml), open the last good run and choose **Re-run all jobs**. For a code change, revert its pull request.
+- **The backend:** in Cloudflare, open **personal-website-cms**, then **Deployments**, and roll back to an earlier version. This does not undo migrations.
+- **The database:** D1 keeps 7 days of history on the free plan. `npx wrangler d1 time-travel restore personal-website --timestamp=<time>`
+
+## Back up and restore
+
+**Back up:** The **Overview** page has a **Download a backup** link. The file holds every draft, item and message, so keep it private. It does not hold images and PDFs, so keep your originals. Everything public is also in `content/site.json`, with its full history.
+
+**Restore** into an empty database with the migrations applied:
+
+```
+npx wrangler d1 execute personal-website --remote --file backup-2026-01-01.sql
+```
+
+D1 refuses single statements over 100 KB, so an extremely long article may need Time Travel instead. Without a backup, `npm run --silent seed:sql > seed.sql` rebuilds everything public from `content/site.json`.
+
+## Settings
+
+| Where | Name | Purpose |
+|---|---|---|
+| Cloudflare, secret | `ADMIN_EMAIL` | The only account that may sign in |
+| Cloudflare, secret | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in |
+| Cloudflare, secret | `GITHUB_TOKEN` | Publishing. Fine-grained, this repository only, Contents: read and write |
+| GitHub, secret | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Deploying the backend |
+| GitHub, variable | `USE_R2` | Set to `true` to store new files in R2 |
+| `worker/wrangler.jsonc` | `SITE_URL`, `GITHUB_REPO`, `GITHUB_BRANCH` | Not secret. Change these if the repository or address changes |
+
+## Switch file storage to R2
+
+R2's free allowance is larger (10 GB), but **Cloudflare asks for a payment method to enable it, and use above the allowance is charged.** The backend stops uploads at 9 GB to stay inside it.
+
+1. In Cloudflare, open **R2** and complete its sign-up.
+2. Add **Workers R2 Storage: Edit** to the Cloudflare token from the setup guide.
+3. In GitHub, add the repository variable `USE_R2` with the value `true`, then run **Deploy backend**.
+
+New files go to R2. Existing files stay in KV and keep working. Leave the variable on from then on.
+
+## Free limits
+
+| Service | Free allowance | What happens at the limit |
+|---|---|---|
+| Workers | 100,000 requests a day | Images, the CV link and the contact form pause until the next day. The website stays up |
+| D1 | 500 MB, 100,000 rows written a day | Saving pauses until the next day |
+| KV | 1 GB, 1,000 writes and 100,000 reads a day | Uploads or images pause until the next day |
+| GitHub Pages and Actions | Free for public repositories | |
+
+On the free plans, reaching a limit pauses the service. It does not create a bill.
+
+## Privacy
+
+GitHub Pages on a free account needs a public repository, so the code and all published content are visible, **including the history of anything you once published.** Unpublishing removes it from the website but not from the history. Drafts, messages and secrets never enter the repository.
+
+## Email notifications
+
+Contact messages appear only in the dashboard. Sending email needs your own domain or an outside service, so it is not included. A free route, once you own a domain on Cloudflare, is Email Routing with the Worker's `send_email` binding.

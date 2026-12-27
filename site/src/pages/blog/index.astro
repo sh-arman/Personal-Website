@@ -1,0 +1,10 @@
+---
+import { BlogPage } from '../../components/pages.tsx';
+import { content, site } from '../../content.ts';
+import Page from '../../Page.astro';
+
+const { fullName } = content.profile;
+---
+<Page title={`Blog — ${fullName}`} description={`Articles by ${fullName}.`} index={content.posts.length > 0}>
+  <BlogPage site={site} />
+</Page>

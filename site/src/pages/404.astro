@@ -1,0 +1,8 @@
+---
+import { NotFoundPage } from '../components/pages.tsx';
+import { content, site } from '../content.ts';
+import Page from '../Page.astro';
+---
+<Page title={`Page not found — ${content.profile.fullName}`} description="This page does not exist." index={false}>
+  <NotFoundPage site={site} />
+</Page>

@@ -1,0 +1,15 @@
+---
+import { hasProjectPage } from '../../components/entries.tsx';
+import { ProjectPage } from '../../components/pages.tsx';
+import { content, site } from '../../content.ts';
+import Page from '../../Page.astro';
+import { projectData } from '../../structuredData.ts';
+
+export const getStaticPaths = () =>
+  content.projects.filter(hasProjectPage).map((project) => ({ params: { slug: project.slug }, props: { project } }));
+const { project } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+---
+<Page title={`${project.name} — ${content.profile.fullName}`} description={project.summary} image={project.thumbnail} structuredData={projectData(project, content, url)}>
+  <ProjectPage site={site} project={project} />
+</Page>
