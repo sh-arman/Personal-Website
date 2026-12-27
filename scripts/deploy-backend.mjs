@@ -30,7 +30,10 @@ const filesName = `${database.database_name}-files`;
 const secretNames = ['ADMIN_EMAIL', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GITHUB_TOKEN'];
 const apiUrl = process.env.CLOUDFLARE_API_BASE_URL ?? 'https://api.cloudflare.com/client/v4';
 async function cloudflare(page) {
-  const response = await fetch(`${apiUrl}/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}${page}`, { headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` } });
+  const response = await fetch(`${apiUrl}/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}${page}`, {
+    // This script waits for Wrangler between requests. A connection kept open would be closed by then.
+    headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`, Connection: 'close' },
+  });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Cloudflare did not answer ${page} (${response.status}). Check the token and its permissions.`);
   return (await response.json()).result;
