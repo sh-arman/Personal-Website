@@ -1,9 +1,10 @@
 import type { ComponentChildren } from 'preact';
 import { SiteProvider, type SiteContext } from './context.ts';
 import { Icon } from './Icon.tsx';
+import { Profiles } from './Profiles.tsx';
 import { cvLinks, Sidebar } from './Sidebar.tsx';
 
-interface LayoutProps { site: SiteContext; current?: 'home' | 'news' | 'blog' | 'cv'; children: ComponentChildren }
+interface LayoutProps { site: SiteContext; current?: 'home' | 'about' | 'news' | 'publications' | 'projects' | 'blog' | 'cv'; children: ComponentChildren }
 
 export function Layout({ site, current, children }: LayoutProps) {
   const { content, base } = site;
@@ -34,7 +35,7 @@ export function Layout({ site, current, children }: LayoutProps) {
           <div class="progress" data-progress aria-hidden="true" />
         </nav>
         <main id="content" tabIndex={-1}>{children}</main>
-        <footer class="footer">© {new Date().getFullYear()} {content.profile.fullName}</footer>
+        <footer class="footer"><Profiles />© {new Date().getFullYear()} {content.profile.fullName}</footer>
       </div>
     </SiteProvider>
   );

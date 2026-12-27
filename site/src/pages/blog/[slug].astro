@@ -1,18 +1,11 @@
 ---
 import { PostPage } from '../../components/pages.tsx';
-import { content, site } from '../../content.ts';
+import { content, headFor, site } from '../../content.ts';
 import Page from '../../Page.astro';
-import { postData } from '../../structuredData.ts';
 
 export const getStaticPaths = () => content.posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
 const { post } = Astro.props;
-const url = new URL(Astro.url.pathname, Astro.site).href;
 ---
-<Page
-  title={post.seoTitle || `${post.title} — ${content.profile.fullName}`}
-  description={post.seoDescription || post.excerpt || post.title}
-  type="article" image={post.cover} published={post.date}
-  structuredData={postData(post, content, url, new URL(site.base, Astro.site).href)}
->
+<Page {...headFor(`blog/${post.slug}/`)} type="article" published={post.date}>
   <PostPage site={site} post={post} />
 </Page>

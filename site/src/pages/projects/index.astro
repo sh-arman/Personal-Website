@@ -1,0 +1,10 @@
+---
+import { ProjectsPage } from '../../components/pages.tsx';
+import { content, headFor, site } from '../../content.ts';
+import Page from '../../Page.astro';
+
+const head = content.projects.length ? headFor('projects/') : { title: 'projects', description: 'projects', index: false };
+---
+<Page {...head}>
+  <ProjectsPage site={site} />
+</Page>

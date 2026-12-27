@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'preact/hooks';
 import { collections, emptyItem, parseItem, type CollectionName, type Field, type FieldErrors, type FieldKind } from '../../shared/schema.ts';
+import { publicationPath } from '../../shared/seo.ts';
 import { api, RequestError, timeAgo, type Item, type Values } from './api.ts';
 import { FieldInput } from './fields.tsx';
 import { Icon } from './icons.tsx';
 import { Preview } from './Preview.tsx';
+import { SearchPreview } from './SeoPage.tsx';
 import { go, useLeaveGuard } from './router.ts';
 import { confirmAction, Loading, notify, notifyError, notifyPublished, Page, StatusLabel, useLoad } from './ui.tsx';
 
@@ -126,7 +128,7 @@ export function EditPage({ name, id, siteUrl }: { name: CollectionName; id: stri
     <FieldInput key={field.name} field={field} half={half} lead={field.name === collection.titleField && !collection.singleton} value={values[field.name]} error={errors[field.name]} tools={tools}
       onChange={(value) => { setValues((all) => ({ ...all, [field.name]: value })); setErrors(({ [field.name]: _, ...rest }) => rest); }} />
   );
-  const address = name === 'posts' ? `${siteUrl}blog/${item?.slug}/` : `${siteUrl}#${name}`;
+  const address = name === 'posts' ? `${siteUrl}blog/${item?.slug}/` : name === 'publications' ? siteUrl + publicationPath({ slug: item?.slug ?? '' }) : `${siteUrl}#${name}`;
   return (
     <Page title={title} back={back} actions={
       <>
@@ -146,6 +148,7 @@ export function EditPage({ name, id, siteUrl }: { name: CollectionName; id: stri
                 <section key={group.title ?? ''} data-group={group.title}>
                   {group.title && <h2>{group.title}</h2>}
                   {group.fields.map((field) => input(field, paired.has(field.name)))}
+                  {group.title === 'Search and sharing' && <SearchPreview name={name} id={itemId} values={values} library={tools.library} siteUrl={siteUrl} />}
                 </section>
               );
             })}

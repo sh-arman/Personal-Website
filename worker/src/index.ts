@@ -68,6 +68,7 @@ admin.get('/session', (c) => c.json({ email: c.get('adminEmail'), siteUrl: c.env
 admin.get('/overview', async (c) => c.json(await overview(c.env)));
 admin.get('/status', async (c) => c.json(await publishStatus(c.env)));
 admin.get('/preview', async (c) => c.json(await buildContent(c.env, originOf(c.req.raw), 'preview')));
+admin.get('/content', async (c) => c.json(await buildContent(c.env, originOf(c.req.raw), 'public')));
 admin.post('/sync', async (c) => c.json(await syncSite(c.env, originOf(c.req.raw), 'update site')));
 admin.get('/backup', async (c) => c.body(await backupSql(c.env), 200, {
   'Content-Type': 'application/sql', 'Content-Disposition': `attachment; filename="backup-${new Date().toISOString().slice(0, 10)}.sql"`,

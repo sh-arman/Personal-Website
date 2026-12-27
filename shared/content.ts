@@ -39,6 +39,8 @@ export interface Settings {
   siteTitle: string;
   seoDescription: string;
   shareImage: string | null;
+  googleVerification: string;
+  bingVerification: string;
   recentNewsCount: number;
   newsPageSize: number;
   showContactForm: boolean;
@@ -46,17 +48,18 @@ export interface Settings {
   showReferences: boolean;
 }
 
+interface SearchFields { seoTitle: string; seoDescription: string; canonicalUrl: string; noIndex: boolean }
 interface Item { id: string; slug: string; publishedAt: string }
 
 export interface News extends Item {
   title: string; date: string; description: RichDoc | null; url: string; image: string | null; featured: boolean;
 }
-export interface Publication extends Item {
+export interface Publication extends Item, SearchFields {
   title: string; authors: string[]; venue: string; date: string; category: string; state: string; topic: string;
   abstract: string; doi: string; paperUrl: string; pdf: string | null; image: string | null; bibtex: string;
   links: LinkItem[]; featured: boolean;
 }
-export interface Project extends Item {
+export interface Project extends Item, SearchFields {
   name: string; summary: string; description: RichDoc | null; category: string; thumbnail: string | null;
   images: string[]; technologies: string[]; githubUrl: string; demoUrl: string; links: LinkItem[]; publicationId: string | null;
   startDate: string; endDate: string; state: string; featured: boolean;
@@ -73,9 +76,9 @@ export interface Education extends Item {
 export interface Achievement extends Item {
   title: string; category: string; issuer: string; date: string; description: RichDoc | null; image: string | null; url: string;
 }
-export interface Post extends Item {
+export interface Post extends Item, SearchFields {
   title: string; excerpt: string; body: RichDoc | null; cover: string | null; category: string; tags: string[];
-  date: string; seoTitle: string; seoDescription: string; featured: boolean;
+  date: string; featured: boolean;
 }
 
 export interface MediaVariant { name: string; width: number; height: number }

@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { site } from '../content.ts';
+import { home } from '../content.ts';
 
-export const GET: APIRoute = ({ site: origin }) =>
-  new Response(`User-agent: *\nAllow: /\n\nSitemap: ${new URL(`${site.base}sitemap.xml`, origin).href}\n`);
+/** Crawlers read this only at the root of a host, so it counts once the site has its own domain or is the account's main site. */
+export const GET: APIRoute = () => new Response(`User-agent: *\nAllow: /\n\nSitemap: ${home}sitemap.xml\n`);

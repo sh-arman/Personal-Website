@@ -1,10 +1,10 @@
 import type { VNode } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Post, Project, SiteContent } from '../../shared/content.ts';
+import type { Post, Project, Publication, SiteContent } from '../../shared/content.ts';
 import { collections, type CollectionName } from '../../shared/schema.ts';
 import type { SiteContext } from '../../site/src/components/context.ts';
-import { HomePage, PostPage, ProjectPage } from '../../site/src/components/pages.tsx';
+import { HomePage, PostPage, ProjectPage, PublicationPage } from '../../site/src/components/pages.tsx';
 import siteCss from '../../site/src/styles/site.css?url';
 import { api, type Media, type Values } from './api.ts';
 import { IconButton, Loading, useLoad } from './ui.tsx';
@@ -12,7 +12,7 @@ import { IconButton, Loading, useLoad } from './ui.tsx';
 interface Props { name: CollectionName; id: string; values: Values; library: Media[]; siteUrl: string; onClose: () => void }
 
 /** Puts the values from the form, saved or not, into the site exactly where they would appear. */
-function withValues(content: SiteContent, { name, id, values, library }: Props): SiteContent {
+export function withValues(content: SiteContent, { name, id, values, library }: Pick<Props, 'name' | 'id' | 'values' | 'library'>): SiteContent {
   const media = { ...content.media, ...Object.fromEntries(library.map((item) => [item.id, item])) };
   if (collections[name].singleton) return { ...content, media, [name]: values };
   const entry = { ...values, id, slug: String(values.slug || 'preview'), publishedAt: '' };
@@ -28,6 +28,7 @@ function renderBody(data: SiteContent, props: Props) {
   const site: SiteContext = { content, base: siteUrl, mediaBase: '/api/admin/media' };
   let page: VNode = <HomePage site={site} />;
   if (name === 'posts') page = <PostPage site={site} post={content.posts.find((item) => item.id === id) as Post} />;
+  if (name === 'publications') page = <PublicationPage site={site} item={content.publications.find((item) => item.id === id) as Publication} />;
   if (name === 'projects') {
     const project = content.projects.find((item) => item.id === id) as Project;
     if (project.description || project.images.length) page = <ProjectPage site={site} project={project} />;

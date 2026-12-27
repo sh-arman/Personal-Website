@@ -64,6 +64,7 @@ export const api = {
   status: () => request<PublishState>('GET', '/status'),
   sync: () => request<PublishResult>('POST', '/sync'),
   preview: () => request<SiteContent>('GET', '/preview'),
+  content: () => request<SiteContent>('GET', '/content'),
   labels: () => request<{ categories: string[]; tags: string[] }>('GET', '/categories'),
   logout: () => fetch('/auth/logout', { method: 'POST' }),
 

@@ -20,7 +20,7 @@ function Portrait() {
   const { content, base } = useSite();
   const { fullName, photo } = content.profile;
   if (useMedia().item(photo)) return <Image id={photo} sizes="176px" class="portrait" eager alt={`Portrait of ${fullName}`} />;
-  return <img class="portrait" src={`${base}images/portrait.webp`} srcset={`${base}images/portrait-352.webp 352w, ${base}images/portrait.webp 480w`} sizes="(max-width: 48rem) 88px, 176px" width={480} height={480} alt={`Portrait of ${fullName}`} />;
+  return <img class="portrait" src={`${base}images/shajedul-hasan-arman.webp`} srcset={`${base}images/shajedul-hasan-arman-352.webp 352w, ${base}images/shajedul-hasan-arman.webp 480w`} sizes="(max-width: 48rem) 88px, 176px" width={480} height={480} alt={`Portrait of ${fullName}`} />;
 }
 
 export function Sidebar() {

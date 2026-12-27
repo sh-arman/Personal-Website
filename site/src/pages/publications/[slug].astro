@@ -1,0 +1,22 @@
+---
+import { publicationPath } from '../../../../shared/seo.ts';
+import { PublicationPage } from '../../components/pages.tsx';
+import { content, headFor, site } from '../../content.ts';
+import Page from '../../Page.astro';
+
+export const getStaticPaths = () => content.publications.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+const { item } = Astro.props;
+// Google Scholar reads these names.
+const citation = [
+  ['citation_title', item.title],
+  ...item.authors.map((name) => ['citation_author', name]),
+  ['citation_publication_date', item.date.replaceAll('-', '/')],
+  [item.category === 'Journal article' ? 'citation_journal_title' : 'citation_conference_title', item.category.includes('article') || item.category.includes('paper') ? item.venue : ''],
+  ['citation_doi', item.doi],
+  ['citation_pdf_url', item.pdf && `${site.mediaBase}/${item.pdf}/file.pdf`],
+].filter(([, value]) => value);
+---
+<Page {...headFor(publicationPath(item))} type="article" published={item.date}>
+  <Fragment slot="head">{citation.map(([name, value]) => <meta name={name} content={value} />)}</Fragment>
+  <PublicationPage site={site} item={item} />
+</Page>

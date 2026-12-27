@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import type { Achievement, Education, Experience, LinkItem, News, Post, Project, Publication } from '../../../shared/content.ts';
 import { readingMinutes } from '../../../shared/richText.ts';
+import { hasProjectPage, publicationPath, venueLine } from '../../../shared/seo.ts';
 import { useSite } from './context.ts';
 import { formatDate, formatRange } from './format.ts';
 import { Icon } from './Icon.tsx';
@@ -47,31 +48,39 @@ const MoreLinks = ({ links }: { links: LinkItem[] }) => (
   <>{links.map(({ label, url }) => <a key={url} href={url}>{url.startsWith('https://github.com/') && <Icon name="github" />}{label}</a>)}</>
 );
 
-export function PublicationEntry({ item }: { item: Publication }) {
-  const doiUrl = item.doi && `https://doi.org/${item.doi}`;
+/** Venue, authors and links. The list and the paper's own page share it; `children` adds more buttons. */
+export function PublicationFacts({ item, children }: { item: Publication; children?: ComponentChildren }) {
   const note = publicationNote(item);
+  return (
+    <>
+      <p class="venue"><strong>{venueLine(item)}</strong>{note && ` (${note})`}</p>
+      {item.authors.length > 0 && <p class="authors"><Authors names={item.authors} /></p>}
+      <Meta parts={[item.topic]} />
+      <div class="actions">
+        <PdfLink id={item.pdf} label="PDF" />
+        {item.paperUrl && <a href={item.paperUrl}>Paper</a>}
+        {item.doi && <a href={`https://doi.org/${item.doi}`}>DOI</a>}
+        <MoreLinks links={item.links} />
+        {children}
+      </div>
+    </>
+  );
+}
+
+export function PublicationEntry({ item }: { item: Publication }) {
   return (
     <li id={`publication-${item.slug}`} class="publication">
       <div>
-        <h3><Linked url={item.paperUrl || doiUrl}>{item.title}</Linked></h3>
-        <p class="venue"><strong>{[item.venue, item.date.slice(0, 4)].filter(Boolean).join(', ')}</strong>{note && ` (${note})`}</p>
-        {item.authors.length > 0 && <p class="authors"><Authors names={item.authors} /></p>}
-        <Meta parts={[item.topic]} />
-        <div class="actions">
-          <PdfLink id={item.pdf} label="PDF" />
-          {item.paperUrl && <a href={item.paperUrl}>Paper</a>}
-          {doiUrl && <a href={doiUrl}>DOI</a>}
-          <MoreLinks links={item.links} />
+        <h3><a href={useSite().base + publicationPath(item)}>{item.title}</a></h3>
+        <PublicationFacts item={item}>
           {item.bibtex && <details><summary>Cite</summary><pre tabIndex={0}>{item.bibtex}</pre></details>}
           {item.abstract && <details><summary>Abstract</summary><p>{item.abstract}</p></details>}
-        </div>
+        </PublicationFacts>
       </div>
       <Cover of={item.id} image={item.image} sizes="(min-width: 800px) 208px, 90vw" />
     </li>
   );
 }
-
-export const hasProjectPage = (project: Project) => Boolean(project.description || project.images.length);
 
 export function ProjectMeta({ item }: { item: Project }) {
   const { content, base } = useSite();
@@ -84,19 +93,19 @@ export function ProjectMeta({ item }: { item: Project }) {
         {item.demoUrl && <a href={item.demoUrl}>Website</a>}
         {item.githubUrl && <a href={item.githubUrl}><Icon name="github" />Code</a>}
         <MoreLinks links={item.links} />
-        {paper && <a href={`${base}#publication-${paper.slug}`}>Related paper</a>}
+        {paper && <a href={base + publicationPath(paper)}>Related paper</a>}
       </div>
     </>
   );
 }
 
-export function ProjectEntry({ item }: { item: Project }) {
+export function ProjectEntry({ item, heading: Heading = 'h3' }: { item: Project; heading?: 'h2' | 'h3' }) {
   const { base } = useSite();
   const page = hasProjectPage(item) ? `${base}projects/${item.slug}/` : '';
   return (
     <li id={`project-${item.slug}`} class="project">
       <div>
-        <h3><Linked url={page || item.demoUrl || item.githubUrl}>{item.name}</Linked></h3>
+        <Heading><Linked url={page || item.demoUrl || item.githubUrl}>{item.name}</Linked></Heading>
         <p>{item.summary}</p>
         <ProjectMeta item={item} />
       </div>

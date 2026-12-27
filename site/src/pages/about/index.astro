@@ -1,0 +1,8 @@
+---
+import { AboutPage } from '../../components/pages.tsx';
+import { headFor, site } from '../../content.ts';
+import Page from '../../Page.astro';
+---
+<Page {...headFor('about/')}>
+  <AboutPage site={site} />
+</Page>
