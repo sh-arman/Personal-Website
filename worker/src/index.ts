@@ -5,10 +5,11 @@ import { deleteMessage, listMessages, markMessage, receiveMessage } from './cont
 import type { App } from './env.ts';
 import { ApiError, log, notFound } from './errors.ts';
 import { getItem, listItems, publishItem, purgeItem, reorderItems, restoreItem, saveItem, trashItem, unpublishItem } from './items.ts';
-import { deleteMedia, describeMedia, listMedia, mediaUsage, serveMedia, uploadMedia } from './media.ts';
+import { deleteMedia, describeMedia, listMedia, serveMedia, uploadMedia, usageByMedia } from './media.ts';
 import { backupSql, overview } from './overview.ts';
 import { buildContent, publishStatus, syncSite, type PublishResult } from './publish.ts';
 import { activateResume, deleteResume, listResumes, serveResume, uploadResume } from './resumes.ts';
+import { deleteLeftovers, deleteUnused, findLeftovers, removePending, storageReport } from './storage.ts';
 
 const app = new Hono<App>();
 const nothingToPublish: PublishResult = { status: 'unchanged', commitSha: null, error: null };
@@ -81,7 +82,7 @@ admin.get('/categories', async (c) => {
 
 admin.get('/media', async (c) => c.json(await listMedia(c.env)));
 admin.post('/media', async (c) => c.json(await uploadMedia(c.env, c.req.raw), 201));
-admin.get('/media/:id/usage', async (c) => c.json(await mediaUsage(c.env, c.req.param('id'))));
+admin.get('/media/:id/usage', async (c) => c.json((await usageByMedia(c.env)).get(c.req.param('id')) ?? []));
 admin.get('/media/:id/:name', (c) => serveMedia(c.env, c.req.raw, c.req.param('id'), c.req.param('name'), true));
 admin.patch('/media/:id', async (c) => {
   const isPublic = await describeMedia(c.env, c.req.param('id'), await readJson(c.req.raw));
@@ -93,7 +94,10 @@ admin.delete('/media/:id', async (c) => {
 });
 
 admin.get('/resumes', async (c) => c.json(await listResumes(c.env)));
-admin.post('/resumes', async (c) => c.json({ id: await uploadResume(c.env, c.req.raw) }, 201));
+admin.post('/resumes', async (c) => {
+  const saved = await uploadResume(c.env, c.req.raw);
+  return c.json({ ...saved, ...await syncSite(c.env, originOf(c.req.raw), 'update resume') }, 201);
+});
 admin.get('/resumes/:id/file', (c) => serveResume(c.env, c.req.raw, c.req.param('id')));
 admin.post('/resumes/:id/activate', async (c) => {
   await activateResume(c.env, c.req.param('id'));
@@ -103,6 +107,19 @@ admin.delete('/resumes/:id', async (c) => {
   await deleteResume(c.env, c.req.param('id'));
   return c.body(null, 204);
 });
+
+admin.get('/storage', async (c) => c.json(await storageReport(c.env)));
+admin.post('/storage/delete', async (c) => {
+  const { ids } = await readJson(c.req.raw);
+  if (!Array.isArray(ids) || !ids.length || ids.length > 100 || !ids.every((id) => typeof id === 'string')) throw new ApiError(400, 'invalid', 'Choose up to 100 files.');
+  return c.json(await deleteUnused(c.env, ids));
+});
+admin.post('/storage/retry', async (c) => c.json({ pending: await removePending(c.env) }));
+admin.get('/storage/leftovers', async (c) => {
+  const files = await findLeftovers(c.env);
+  return c.json({ count: files.length, size: files.reduce((total, { size = 0 }) => total + size, 0) });
+});
+admin.post('/storage/leftovers/delete', async (c) => c.json(await deleteLeftovers(c.env)));
 
 admin.get('/messages', async (c) => c.json(await listMessages(c.env)));
 admin.patch('/messages/:id', async (c) => {

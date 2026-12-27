@@ -7,6 +7,8 @@ export interface Item { id: string; slug: string; version: number; status: Statu
 export interface ListRow { id: string; title: string; status: Status; date: string; filter: string; featured: boolean; updatedAt: string }
 export interface Media extends MediaItem { isPublic: boolean; createdAt: string }
 export interface Resume { id: string; label: string; filename: string; size: number; isActive: boolean; createdAt: string; activatedAt: string | null }
+export interface Usage { collection: CollectionName; id: string; title: string; trashed: boolean }
+export interface Storage { used: number; limit: number; name: string; pending: number; media: (Media & { usage: Usage[] })[]; resumes: Resume[] }
 export interface Message { id: string; name: string; email: string; subject: string; message: string; isRead: boolean; createdAt: string }
 export interface PublishResult { status: 'committed' | 'unchanged' | 'failed'; commitSha: string | null; error: string | null }
 export interface PublishState { state: 'never' | 'failed' | 'live' | 'unknown' | 'building' | 'build_failed'; error?: string; at?: string; url?: string }
@@ -74,15 +76,21 @@ export const api = {
   reorder: (name: CollectionName, ids: string[]) => request<PublishResult>('POST', `/items/${name}/order`, { ids }),
 
   media: () => request<Media[]>('GET', '/media'),
-  mediaUsage: (id: string) => request<{ collection: CollectionName; id: string; title: string; trashed: boolean }[]>('GET', `/media/${id}/usage`),
+  mediaUsage: (id: string) => request<Usage[]>('GET', `/media/${id}/usage`),
   describeMedia: (id: string, alt: string, caption: string) => request<PublishResult>('PATCH', `/media/${id}`, { alt, caption }),
   deleteMedia: (id: string) => request<null>('DELETE', `/media/${id}`),
   uploadMedia: (form: FormData, onProgress: (part: number) => void) => sendForm<MediaItem>('/media', form, onProgress),
 
   resumes: () => request<Resume[]>('GET', '/resumes'),
-  uploadResume: (form: FormData, onProgress: (part: number) => void) => sendForm<{ id: string }>('/resumes', form, onProgress),
+  uploadResume: (form: FormData, onProgress: (part: number) => void) => sendForm<PublishResult & { id: string; pending: number }>('/resumes', form, onProgress),
   activateResume: (id: string) => request<PublishResult>('POST', `/resumes/${id}/activate`),
   deleteResume: (id: string) => request<null>('DELETE', `/resumes/${id}`),
+
+  storage: () => request<Storage>('GET', '/storage'),
+  deleteFiles: (ids: string[]) => request<{ deleted: string[]; pending: number }>('POST', '/storage/delete', { ids }),
+  retryDeletes: () => request<{ pending: number }>('POST', '/storage/retry'),
+  leftovers: () => request<{ count: number; size: number }>('GET', '/storage/leftovers'),
+  deleteLeftovers: () => request<{ deleted: number; pending: number }>('POST', '/storage/leftovers/delete'),
 
   messages: () => request<Message[]>('GET', '/messages'),
   markMessage: (id: string, isRead: boolean) => request<null>('PATCH', `/messages/${id}`, { isRead }),

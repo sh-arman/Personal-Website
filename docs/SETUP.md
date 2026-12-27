@@ -39,7 +39,7 @@ The run creates the database and file storage, copies the current website conten
 
 1. Open <https://console.cloud.google.com/projectcreate> and create a project, for example `personal-website`. No billing account is needed.
 2. Open <https://console.cloud.google.com/auth/overview> and choose **Get started**.
-   - App name: `Website admin`. Support email: your own.
+   - App name: `Admin Arman`. Support email: your own.
    - Audience: **External**.
    - Contact information: your own email.
 3. Open <https://console.cloud.google.com/auth/clients> and choose **Create client**.
@@ -62,7 +62,7 @@ The run creates the database and file storage, copies the current website conten
 
 In Cloudflare, open **Workers & Pages**, then **personal-website-cms**, then **Settings**, then **Variables and Secrets**. Add these four and choose **Deploy**.
 
-**Set the type of each one to Secret, not Text.** Cloudflare starts with Text. The next backend deployment removes Text values, and sign-in then stops with "Google login is not set up yet".
+**Set the type of each one to Secret, not Text.** Cloudflare starts with Text, which leaves the value readable in the dashboard and to the deployment.
 
 | Name | Value |
 |---|---|
@@ -92,7 +92,7 @@ Every CV link on the website now opens this file. To replace it later, upload th
 |---|---|
 | Google says `redirect_uri_mismatch` | The address in step 4 must match the one in the run summary exactly. If it does, wait a while. |
 | "This Google account is not allowed" | `ADMIN_EMAIL` is a different address from the one you used. |
-| "Google login is not set up yet" | A value from step 6 is missing, often because it was saved as **Text** and a deployment removed it. Add it again with the type **Secret**. The summary of the backend run lists what is missing. |
+| "Google login is not set up yet" | A value from step 6 is missing. Add it with the type **Secret**. The summary of the backend run lists what is missing. |
 | The backend run fails on `workers.dev` | Open **Workers & Pages** in Cloudflare once and choose a subdomain, then run it again. |
 | The backend run says "Authentication error" | A permission from step 2 is missing on the Cloudflare token. |
 | "GitHub refused the publishing token" | It expired. Repeat step 5 and replace `GITHUB_TOKEN` in step 6. Your content is saved, so choose **Try again**. |

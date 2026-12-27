@@ -2,7 +2,7 @@ export interface Figure { file: string; width: number; height: number; alt: stri
 
 /**
  * Pictures that come with the site, by the id of the paper or project they belong to: one figure from each
- * open-access paper, and the recording from the DynamicMac website. A file chosen in the dashboard replaces them.
+ * open-access paper, the recording from the DynamicMac website, and a screenshot of each application. A file chosen in the dashboard replaces them.
  */
 export const figures: Record<string, Figure> = {
   '90bef656-d254-5bdb-a358-780f6018514a': { file: 'publications/multimodal-review.webp', width: 640, height: 445, alt: 'Diagram of the kinds of multimodal medical datasets that the review covers' },
@@ -19,6 +19,13 @@ export const figures: Record<string, Figure> = {
     alt: 'DynamicMac open at the top of a Mac screen, with the calendar, mail and system cards',
     video: 'https://sh-arman.github.io/DynamicMac/assets/videos/hero.mp4',
   },
+  '503f7e14-e1de-51d9-9c83-5d2d1f8eacd4': { file: 'projects/uvms.webp', width: 960, height: 600, alt: 'Sign-in page of the UGC Vehicle Management System, with the logo of the University Grants Commission of Bangladesh' },
+  '2b0674f2-3c70-5bae-ae06-cfa0a1b8206e': { file: 'projects/sunetro.webp', width: 960, height: 600, alt: 'Sign-in page of the Sunetro Diagnostic Centre management system' },
+  'c2f6be63-1815-543c-aa84-477eba5e53db': { file: 'projects/appointment-system.webp', width: 960, height: 600, alt: 'Appointment page of the website of Dr. M A Halim Khan, with a form for the date, the location and a message' },
+  '0ee1559c-1de3-56b8-ba31-541b8273bb77': { file: 'projects/maxpro-mups.webp', width: 960, height: 600, alt: 'LiveCheck page for Maxpro MUPS, where a customer enters the code from the medicine strip' },
+  '077732dc-818e-575b-8478-d6d46a623507': { file: 'projects/renata-rolac.webp', width: 960, height: 600, alt: 'Renata LiveCheck page, where a customer enters the code from the medicine strip' },
+  '66089294-6bd1-5518-9342-ce80dceb5dc7': { file: 'projects/shaheen-food.webp', width: 960, height: 600, alt: 'LiveCheck page of Shaheen Food Suppliers, where a customer enters the code from a product' },
+  '89cae735-513f-5564-ab56-7d15ff0be249': { file: 'projects/accu-chek.webp', width: 960, height: 600, alt: 'Accu-Chek LiveCheck page, where a customer enters the code from a blood glucose meter' },
 };
 
 /** The official UCF seal (from Wikimedia) and UAP's own logo, by institution. A logo chosen in the dashboard replaces them. */
