@@ -18,7 +18,8 @@ test.beforeEach(async ({ context, page }) => {
   await context.route('https://sh-arman.github.io/**', (route) => route.fulfill({ path: portrait }));
   errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  // The preview has no scripts and forbids them. Newer browsers report the test tool's own script there.
+  page.on('console', (message) => { if (message.type() === 'error' && !message.text().startsWith("Blocked script execution in 'about:srcdoc'")) errors.push(message.text()); });
 });
 test.afterEach(() => expect(errors).toEqual([]));
 
@@ -116,8 +117,10 @@ test('an article with code and images is written, previewed, published and built
   await page.getByRole('button', { name: 'Insert image' }).click();
   await page.getByRole('dialog').locator('input[type=file]').setInputFiles(portrait);
   await expect(body.locator('figure img')).toBeVisible();
-  await body.getByLabel('Image caption').fill('An example map');
+  await body.getByLabel('Image caption').fill('An example');
+  await body.getByLabel('Image caption').pressSequentially(' map');
   await page.getByRole('button', { name: 'Today' }).click();
+  await expect(page.getByPlaceholder('Year')).toHaveValue(/^20\d\d$/);
   await page.getByLabel('Category').fill('Tutorials');
   await page.getByLabel('Tags').fill('XAI, PyTorch');
 
@@ -129,6 +132,7 @@ test('an article with code and images is written, previewed, published and built
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
 
   await page.getByRole('button', { name: 'Publish' }).click();
+  await expect(page.locator('.editor .error')).toHaveCount(0);
   await expect(notice(page)).toContainText('Published.');
   const content = await published();
   expect(content.posts[0]).toMatchObject({ slug: 'reading-grad-cam-maps', category: 'Tutorials', tags: ['XAI', 'PyTorch'] });

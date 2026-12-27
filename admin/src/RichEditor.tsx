@@ -24,12 +24,20 @@ const figureNode = (library: Library) => Node.create({
     const caption = Object.assign(document.createElement('input'), {
       value: node.attrs.caption, placeholder: library.get(node.attrs.mediaId)?.caption || 'Caption (optional)', maxLength: 500, ariaLabel: 'Image caption',
     });
-    caption.addEventListener('change', () => {
+    caption.addEventListener('input', () => {
       const position = getPos();
       if (position !== undefined) editor.view.dispatch(editor.state.tr.setNodeMarkup(position, undefined, { ...node.attrs, caption: caption.value }));
     });
     dom.append(image(library, node.attrs.mediaId), caption);
-    return { dom, stopEvent: (event) => event.target === caption, ignoreMutation: () => true };
+    return {
+      dom, stopEvent: (event) => event.target === caption, ignoreMutation: () => true,
+      // Keeps this element, and the cursor in it, while the caption is typed.
+      update: (next) => {
+        if (next.type !== node.type || next.attrs.mediaId !== node.attrs.mediaId) return false;
+        if (caption.value !== next.attrs.caption) caption.value = next.attrs.caption;
+        return true;
+      },
+    };
   },
 });
 
