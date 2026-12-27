@@ -21,20 +21,6 @@ function Section({ id, title, children }: { id: string; title: string; children:
   return <section id={id} aria-labelledby={`${id}-title`}><h2 id={`${id}-title`}>{title}</h2>{children}</section>;
 }
 
-function PublicationFilters({ site }: { site: SiteContext }) {
-  const { publications } = site.content;
-  const years = [...new Set(publications.map((item) => item.date.slice(0, 4)))].sort().reverse();
-  const categories = [...new Set(publications.map((item) => item.category))];
-  if (publications.length < 5) return null;
-  return (
-    <form class="filters" data-filters aria-label="Filter publications">
-      <label>Year<select name="year"><option value="">All</option>{years.map((year) => <option key={year}>{year}</option>)}</select></label>
-      <label>Type<select name="category"><option value="">All</option>{categories.map((category) => <option key={category}>{category}</option>)}</select></label>
-      <output data-count aria-live="polite">{publications.length} publications</output>
-    </form>
-  );
-}
-
 function ContactForm({ apiOrigin }: { apiOrigin: string }) {
   return (
     <form class="contact-form" method="post" action={`${apiOrigin}/api/contact`} data-contact>
@@ -90,8 +76,10 @@ export function HomePage({ site }: { site: SiteContext }) {
 
       {content.publications.length > 0 && (
         <Section id="publications" title="Publications">
-          <PublicationFilters site={site} />
-          <ol class="entries">{content.publications.map((item) => <PublicationEntry key={item.id} item={item} />)}</ol>
+          <ol class="publications">{content.publications.map((item) => <PublicationEntry key={item.id} item={item} />)}</ol>
+          <p class="credit">
+            Figures are from the papers, resized, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (3D U-Net paper: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>).
+          </p>
         </Section>
       )}
 

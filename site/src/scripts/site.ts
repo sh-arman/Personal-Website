@@ -95,18 +95,6 @@ function setUpReveal() {
   });
 }
 
-function setUpFilters() {
-  const form = document.querySelector<HTMLFormElement>('[data-filters]');
-  if (!form) return;
-  const entries = [...document.querySelectorAll<HTMLElement>('#publications .entry')];
-  form.addEventListener('input', () => {
-    const { year, category } = Object.fromEntries(new FormData(form));
-    entries.forEach((entry) => { entry.hidden = Boolean((year && entry.dataset.year !== year) || (category && entry.dataset.category !== category)); });
-    const count = entries.filter((entry) => !entry.hidden).length;
-    form.querySelector('[data-count]')!.textContent = `${count} ${count === 1 ? 'publication' : 'publications'}`;
-  });
-}
-
 function setUpContact() {
   const form = document.querySelector<HTMLFormElement>('[data-contact]');
   if (!form) return;
@@ -145,5 +133,4 @@ setUpSmoothScroll();
 setUpProgress();
 setUpActiveSection();
 setUpReveal();
-setUpFilters();
 setUpContact();

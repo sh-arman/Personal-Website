@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const home = '/Personal-Website/';
+const home = '/home/';
 const desktop = { width: 1440, height: 900 };
 const phone = { width: 390, height: 844 };
 
@@ -89,15 +89,30 @@ test('navigation marks the current section and works with direct links and Back'
   await expect(link('Contact')).toHaveAttribute('aria-current', 'true');
 });
 
-test('publications can be filtered', async ({ page }) => {
+test('publications show the venue, the year and their links, without a filter', async ({ page }) => {
   await page.goto(home);
-  const entries = page.locator('#publications .entry');
-  const total = await entries.count();
-  await page.getByLabel('Type').selectOption('Journal article');
-  await expect(page.locator('#publications .entry:visible')).toHaveCount(1);
-  await expect(page.getByText('1 publication', { exact: true })).toBeVisible();
-  await page.getByLabel('Type').selectOption('');
-  await expect(page.locator('#publications .entry:visible')).toHaveCount(total);
+  const papers = page.locator('#publications .publication');
+  await expect(papers).toHaveCount(13);
+  await expect(page.locator('#publications select')).toHaveCount(0);
+  const journal = papers.filter({ hasText: 'Perovskite Solar Cell' });
+  await expect(journal.locator('.venue')).toHaveText('Materials Advances, Royal Society of Chemistry, 2026');
+  await expect(journal.getByRole('link', { name: 'DOI' })).toHaveAttribute('href', 'https://doi.org/10.1039/D5MA01427A');
+  await expect(papers.filter({ hasText: 'GallNet' }).locator('.venue')).toHaveText('Research Square, 2025 (Under review)');
+});
+
+test('publications show their authors, a citation and a figure from the paper', async ({ page }) => {
+  await page.goto(home);
+  const papers = page.locator('#publications .publication');
+  await expect(papers.locator('.authors')).toHaveCount(13);
+  await expect(papers.locator('.authors strong')).toHaveCount(13);
+  await papers.first().getByText('Cite').click();
+  await expect(papers.first().locator('pre')).toContainText('author = {');
+  const figures = papers.locator('img');
+  await expect(figures).toHaveCount(9);
+  for (const figure of await figures.all()) {
+    await figure.scrollIntoViewIfNeeded();
+    await expect.poll(() => figure.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(300);
+  }
 });
 
 test('starts light, and remembers dark once chosen', async ({ page }) => {
@@ -144,6 +159,6 @@ for (const theme of ['light', 'dark']) {
 }
 
 test('an unknown address shows the site\'s own page', async ({ page }) => {
-  expect((await page.goto('/Personal-Website/nothing-here/'))!.status()).toBe(404);
+  expect((await page.goto('/home/nothing-here/'))!.status()).toBe(404);
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
 });

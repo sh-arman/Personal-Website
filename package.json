@@ -2,7 +2,7 @@
   "name": "personal-website",
   "private": true,
   "type": "module",
-  "homepage": "https://sh-arman.github.io/Personal-Website/",
+  "homepage": "https://sh-arman.github.io/home/",
   "engines": {
     "node": ">=22.23.4"
   },

@@ -194,11 +194,11 @@ test('the profile can be edited and published', async ({ page }) => {
 
 test('a message sent from the built website reaches the dashboard', async ({ page, context }) => {
   await context.route('https://sh-arman.github.io/**', (route) => {
-    const path = new URL(route.request().url()).pathname.replace('/Personal-Website/', '');
+    const path = new URL(route.request().url()).pathname.replace('/home/', '');
     return route.fulfill({ path: join(builtSite, 'dist', path || 'index.html') });
   });
   await context.grantPermissions(['local-network-access'], { origin: 'https://sh-arman.github.io' });
-  await page.goto('https://sh-arman.github.io/Personal-Website/');
+  await page.goto('https://sh-arman.github.io/home/');
   const form = page.locator('form[data-contact]');
   await form.getByRole('button', { name: 'Send message' }).click();
   await expect(form.getByLabel('Name')).toBeFocused();
