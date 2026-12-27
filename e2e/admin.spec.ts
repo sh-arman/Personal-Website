@@ -37,19 +37,61 @@ test('a visitor sees only the login page', async ({ browser }) => {
   await context.close();
 });
 
-test('the dashboard counts the imported content and shows the website', async ({ page }) => {
+test('the overview shows real figures and links to the entries behind them', async ({ page }) => {
   await page.goto('/admin/');
-  const section = (name: string) => page.locator('.sections li', { hasText: name });
-  await expect(section('Publications')).toContainText('13 published');
-  await expect(section('Projects')).toContainText('8 published');
-  await expect(page.locator('.years li').last()).toContainText('2026');
-  await expect(page.frameLocator('.thumbnail iframe').locator('#publications')).toBeAttached();
-  await page.getByRole('link', { name: /^1 ?Draft/ }).click();
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), Admin Arman$/ })).toBeVisible();
+  const figure = (name: string) => page.locator('.figures a', { hasText: name });
+  const content = JSON.parse(readFileSync(join(import.meta.dirname, '../content/site.json'), 'utf8')) as SiteContent;
+  const entries = [content.news, content.publications, content.projects, content.experience, content.education, content.achievements, content.posts].flat().length;
+  await expect(figure('Published').locator('strong')).toHaveText(String(entries));
+  await expect(figure('Unread messages').locator('strong')).toHaveText('0');
+  await expect(page.locator('section', { hasText: 'Needs attention' }).getByRole('listitem')).toHaveCount(1);
+  await figure('Drafts').click();
   await expect(page.locator('.item-title')).toHaveCount(1);
-  await page.getByRole('link', { name: 'Dashboard' }).click();
+  await page.getByRole('link', { name: 'Overview' }).click();
+  await page.getByRole('navigation', { name: 'Quick actions' }).getByRole('link', { name: 'Upload resume' }).click();
+  await expect(page.getByRole('heading', { name: 'Resume manager' })).toBeVisible();
+  await page.goBack();
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Download a backup' }).click();
   expect(readFileSync(await (await download).path(), 'utf8')).toContain('INSERT OR REPLACE INTO publications');
+});
+
+test('the menu collapses, the theme changes and both are remembered', async ({ page }) => {
+  await page.goto('/admin/');
+  await page.getByRole('button', { name: 'Collapse menu' }).click();
+  const link = page.locator('aside').getByRole('link', { name: 'Projects' });
+  await link.hover();
+  await expect(page.locator('.tip')).toHaveText('Projects');
+  await expect.poll(async () => (await link.locator('.icon').boundingBox())!.x).toBeGreaterThan(5);
+  await expect.poll(async () => (await page.locator('aside').boundingBox())!.width).toBeLessThan(60);
+  await page.getByRole('button', { name: 'Use the dark theme' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Expand menu' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Use the light theme' }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
+});
+
+test('the menu opens as a drawer on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/admin/');
+  const link = page.locator('aside').getByRole('link', { name: 'Publications' });
+  await expect(link).toBeHidden();
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await link.click();
+  await expect(page.getByRole('heading', { name: 'Publications' })).toBeVisible();
+  await expect(link).toBeHidden();
+});
+
+test('the search opens pages and entries from the keyboard', async ({ page }) => {
+  await page.goto('/admin/');
+  await expect(page.locator('.figures')).toBeVisible();
+  await page.keyboard.press('Control+k');
+  await page.getByRole('combobox', { name: 'Search everything' }).fill('gallnet');
+  await expect(page.getByRole('option', { name: /^GallNet/ })).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.page-title h1')).toContainText('GallNet');
 });
 
 test('news goes from draft to published to trash', async ({ page }) => {
@@ -74,6 +116,7 @@ test('news goes from draft to published to trash', async ({ page }) => {
   await expect(notice(page)).toContainText('Moved to the trash.');
   expect((await published()).news.some((item) => item.title.startsWith('A new paper'))).toBe(false);
   await page.getByRole('button', { name: 'Trash' }).click();
+  await page.getByLabel('More for A new paper, edited').click();
   await page.getByRole('button', { name: 'Restore' }).click();
   await expect(page.getByText('The trash is empty.')).toBeVisible();
 });
@@ -81,24 +124,58 @@ test('news goes from draft to published to trash', async ({ page }) => {
 test('leaving with unsaved changes asks first', async ({ page }) => {
   await page.goto('/admin/#/projects/new');
   await page.getByLabel('Name').fill('Half finished');
-  await page.getByRole('link', { name: 'Dashboard' }).click();
-  await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('link', { name: 'Overview' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByLabel('Name')).toHaveValue('Half finished');
-  await page.getByRole('link', { name: 'Dashboard' }).click();
+  await page.getByRole('link', { name: 'Overview' }).click();
   await page.getByRole('button', { name: 'Leave' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Good / })).toBeVisible();
 });
 
-test('lists can be searched, filtered and reordered', async ({ page }) => {
+test('fields are checked while the form is filled in', async ({ page }) => {
+  await page.goto('/admin/#/publications/new');
+  await page.getByLabel('Title').first().fill('Checked');
+  await page.getByLabel('Title').first().fill('');
+  await page.getByLabel('Title').first().blur();
+  await expect(page.locator('[data-field=title] .error')).toBeVisible();
+  await page.getByLabel('Title').first().fill('Checked');
+  await expect(page.locator('[data-field=title] .error')).toHaveCount(0);
+});
+
+test('several entries are taken down and published together', async ({ page }) => {
+  await page.goto('/admin/#/achievements');
+  const before = (await published()).achievements.length;
+  await expect(page.locator('.item-title')).toHaveCount(before);
+  await page.locator('tbody input').nth(0).check();
+  await page.locator('tbody input').nth(1).check();
+  const bar = page.locator('.selection');
+  await expect(bar).toContainText('2 selected');
+  await bar.getByRole('button', { name: 'Unpublish' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Unpublish' }).click();
+  await expect(notice(page)).toContainText('2 entries: unpublished.');
+  expect((await published()).achievements).toHaveLength(before - 2);
+  await page.getByRole('button', { name: /^Draft/ }).click();
+  await page.locator('thead input').check();
+  await bar.getByRole('button', { name: 'Publish' }).click();
+  await expect(notice(page)).toContainText('2 entries: published.');
+  expect((await published()).achievements).toHaveLength(before);
+});
+
+test('lists can be searched, filtered, sorted and reordered', async ({ page }) => {
   await page.goto('/admin/#/publications');
   const titles = page.locator('.item-title');
   await expect(titles).toHaveCount(13);
-  await page.getByLabel('Search').fill('gallnet');
+  await page.getByRole('searchbox').fill('gallnet');
   await expect(titles).toHaveCount(1);
-  await page.getByLabel('Search').fill('');
+  await page.getByRole('searchbox').fill('');
   await page.getByLabel('Category').selectOption('Conference paper');
   await expect(titles).toHaveCount(6);
   await page.getByLabel('Category').selectOption('');
+  const inOrder = await titles.allTextContents();
+  await page.getByRole('button', { name: 'Title' }).click();
+  await expect.poll(() => titles.allTextContents()).toEqual([...inOrder].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true })));
+  await page.getByRole('button', { name: 'Back to website order' }).click();
+  await expect.poll(() => titles.allTextContents()).toEqual(inOrder);
   const second = await titles.nth(1).textContent();
   await page.getByRole('button', { name: 'Change order' }).click();
   await page.getByRole('button', { name: `Move ${second} up` }).click();
@@ -109,7 +186,7 @@ test('lists can be searched, filtered and reordered', async ({ page }) => {
 
 test('an item is published and taken down from the list', async ({ page }) => {
   await page.goto('/admin/#/projects?status=draft');
-  const row = page.locator('.items li', { hasText: 'Purnava Folate Egg' });
+  const row = page.locator('tbody tr', { hasText: 'Purnava Folate Egg' });
   await row.getByLabel('More for Purnava Folate Egg').click();
   await row.getByRole('button', { name: 'Publish' }).click();
   await expect(notice(page)).toContainText('Published.');
@@ -216,11 +293,16 @@ test('images and PDFs can be uploaded, described and deleted', async ({ page }) 
   await page.getByRole('dialog', { name: 'Delete this file?' }).getByRole('button', { name: 'Delete' }).click();
   await expect(page.locator('.tile')).toHaveCount(2);
   await page.locator('.tile').last().click();
-  await expect(page.getByText('Used in: Reading Grad-CAM maps')).toBeVisible();
+  await expect(page.getByRole('dialog')).toContainText('Reading Grad-CAM maps');
   await page.getByLabel('Description').fill('A portrait');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(notice(page)).toContainText('Saved.');
   expect(Object.values((await published()).media)[0]!.alt).toBe('A portrait');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'List' }).click();
+  await expect(page.locator('tbody tr')).toHaveCount(2);
+  await expect(page.locator('tbody tr', { hasText: 'Reading Grad-CAM maps' }).getByRole('checkbox')).toBeDisabled();
+  await page.getByRole('button', { name: 'Grid' }).click();
 });
 
 test('a video and a GIF are uploaded with a still picture', async ({ page }) => {
@@ -256,13 +338,15 @@ test('a new resume replaces the old one', async ({ page }) => {
   await page.locator('input[type=file]').setInputFiles(pdf('second'));
   await expect(page.getByText('"first.pdf" is deleted once the new file is online.')).toBeVisible();
   await page.getByRole('button', { name: 'Replace resume' }).click();
-  await expect(page.locator('.items li')).toHaveText(/second\.pdf.*On the website/);
+  await expect(page.locator('.current-file')).toHaveText(/second\.pdf.*On the website/);
+  await expect(page.locator('.versions')).toHaveCount(0);
   await expect.poll(live).toContain('second');
 
   await page.locator('input[type=file]').setInputFiles(pdf('third'));
   await page.getByLabel('Keep the current resume').check();
   await page.getByRole('button', { name: 'Replace resume' }).click();
-  await expect(page.locator('.items li')).toHaveCount(2);
+  await expect(page.locator('.current-file')).toContainText('third.pdf');
+  await expect(page.locator('.versions li')).toHaveCount(1);
   await page.locator('li', { hasText: 'second.pdf' }).getByRole('button', { name: 'Use this one' }).click();
   await expect.poll(live).toContain('second');
 });
@@ -272,15 +356,15 @@ test('storage shows what uses each file and deletes only unused ones', async ({ 
   await page.locator('input[type=file]').setInputFiles([pdf('unused-a'), pdf('unused-b')]);
   await expect(page.getByRole('button', { name: /unused-b/ })).toBeVisible();
   await page.goto('/admin/#/storage');
-  const row = (name: string) => page.locator('.stored li', { hasText: name });
+  const row = (name: string) => page.locator('tbody tr', { hasText: name });
   await expect(row('second.pdf')).toContainText('the CV link on your website');
   await expect(row('second.pdf').getByRole('checkbox')).toBeDisabled();
   await page.getByRole('button', { name: /^Blog files/ }).click();
-  await expect(page.locator('.stored li')).toContainText(['Reading Grad-CAM maps']);
+  await expect(page.locator('tbody tr')).toContainText(['Reading Grad-CAM maps']);
   await page.getByRole('button', { name: /^Unused/ }).click();
   await expect(row('unused-a')).toContainText('Safe to delete');
   await row('unused-a').getByRole('checkbox').check();
-  await page.getByRole('button', { name: 'Delete selected (1)' }).click();
+  await page.getByRole('button', { name: 'Delete selected' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await expect(notice(page)).toContainText('1 file deleted.');
   await expect(row('unused-a')).toHaveCount(0);
@@ -304,6 +388,16 @@ test('the profile can be edited and published', async ({ page }) => {
   await expect(page.frameLocator('.preview iframe').locator('.role')).toHaveText('Machine Learning Researcher');
 });
 
+test('each kind of entry is previewed on the page that shows it', async ({ page }) => {
+  for (const [name, heading, entry] of [['projects', 'Overview', 'DynamicMac'], ['experience', 'Experience', ''], ['achievements', 'Achievements', '']] as const) {
+    await page.goto(`/admin/#/${name}`);
+    await page.locator('td.main a', { hasText: entry }).first().click();
+    await page.getByRole('button', { name: 'Preview', exact: true }).click();
+    await expect(page.frameLocator('.preview iframe').getByRole('heading', { name: heading, exact: true }).first()).toBeVisible();
+    await page.goto('/admin/');
+  }
+});
+
 test('search texts are previewed, published and checked', async ({ page }) => {
   await page.goto('/admin/#/publications');
   await page.getByRole('link', { name: /^GallNet/ }).click();
@@ -315,10 +409,10 @@ test('search texts are previewed, published and checked', async ({ page }) => {
   await expect(notice(page)).toContainText('Published.');
   expect((await published()).publications.find((item) => item.title.startsWith('GallNet'))).toMatchObject({ seoTitle: 'GallNet for gallbladder ultrasound', noIndex: true });
 
-  await page.getByRole('link', { name: 'Search and sharing' }).click();
+  await page.getByRole('link', { name: 'SEO settings' }).click();
   const findings = page.locator('.findings li');
   await expect(findings.filter({ hasText: 'GallNet' })).toContainText('Hidden from search engines');
-  await page.locator('.items').getByRole('button', { name: 'About', exact: true }).click();
+  await page.locator('table').getByRole('button', { name: 'About', exact: true }).click();
   await expect(page.locator('.result')).toContainText('sh-arman.github.io › home › about');
   await page.getByRole('link', { name: 'Edit home page and verification' }).click();
   await page.getByLabel('Bing Webmaster Tools code').fill('<meta name="msvalidate.01" content="AB12" />');
@@ -326,7 +420,7 @@ test('search texts are previewed, published and checked', async ({ page }) => {
   await expect.poll(async () => (await published()).settings.bingVerification).toContain('AB12');
 });
 
-test('a message sent from the built website reaches the dashboard', async ({ page, context }) => {
+test('a message sent from the built website reaches the admin panel', async ({ page, context }) => {
   // Without the test build, this would open the real website and send its owner a message.
   expect(builtSite, 'the article test must run first').not.toBe('');
   await context.route('https://sh-arman.github.io/**', (route) => {
@@ -355,13 +449,13 @@ test('a message sent from the built website reaches the dashboard', async ({ pag
   await expect(page.getByText('No messages yet.')).toBeVisible();
 });
 
-for (const colorScheme of ['light', 'dark'] as const) test(`the dashboard has no accessibility problems and fits a phone, ${colorScheme}`, async ({ page }) => {
-  await page.emulateMedia({ colorScheme });
-  for (const [path, ready] of [['', 'Quick actions'], ['publications', 'Add publication'], ['posts/new', 'Article'], ['profile', 'Biography'], ['media', 'choose files'], ['resumes', 'On the website'], ['storage', 'stored files'], ['seo', 'Public pages'], ['settings', 'Search result']] as const) {
+for (const colorScheme of ['light', 'dark'] as const) test(`the admin panel has no accessibility problems and fits a phone, ${colorScheme}`, async ({ page }) => {
+  await page.addInitScript((theme) => { try { localStorage.setItem('theme', theme); } catch { /* the first, blank page */ } }, colorScheme);
+  for (const [path, ready] of [['', 'Needs attention'], ['publications', 'Add publication'], ['posts/new', 'Article'], ['profile', 'Biography'], ['media', 'choose files'], ['resumes', 'On the website'], ['storage', 'Stored files'], ['seo', 'Public pages'], ['settings', 'Search result']] as const) {
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/admin/#/${path}`);
-      await expect(page.getByText(ready).first()).toBeVisible();
+      await expect(page.locator('main').getByText(ready).first()).toBeVisible();
       await page.waitForLoadState('networkidle');
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
       expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id, nodes }) => [path, id, nodes[0]?.html])).toEqual([]);

@@ -34,7 +34,7 @@ GitHub Pages addresses follow the repository name, and **old addresses stop work
 
 ## Back up and restore
 
-**Back up:** The **Dashboard** page has a **Download a backup** link. The file holds every draft, item and message, so keep it private. It does not hold images and PDFs, so keep your originals. Everything public is also in `content/site.json`, with its full history.
+**Back up:** The **Overview** page has a **Download a backup** link. The file holds every draft, item and message, so keep it private. It does not hold images and PDFs, so keep your originals. Everything public is also in `content/site.json`, with its full history.
 
 **Restore** into an empty database with the migrations applied:
 

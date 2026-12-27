@@ -5,7 +5,7 @@ import type { Post, Project, Publication, SiteContent } from '../../shared/conte
 import { collections, type CollectionName } from '../../shared/schema.ts';
 import { hasProjectPage } from '../../shared/seo.ts';
 import type { SiteContext } from '../../site/src/components/context.ts';
-import { ExperiencePage, HomePage, PostPage, ProjectPage, ProjectsPage, PublicationPage } from '../../site/src/components/pages.tsx';
+import { AboutPage, ExperiencePage, HomePage, PostPage, ProjectPage, ProjectsPage, PublicationPage } from '../../site/src/components/pages.tsx';
 import siteCss from '../../site/src/styles/site.css?url';
 import { api, type Media, type Values } from './api.ts';
 import { IconButton, Loading, useLoad } from './ui.tsx';
@@ -31,6 +31,7 @@ function renderBody(data: SiteContent, props: Props) {
   if (name === 'posts') page = <PostPage site={site} post={content.posts.find((item) => item.id === id) as Post} />;
   if (name === 'publications') page = <PublicationPage site={site} item={content.publications.find((item) => item.id === id) as Publication} />;
   if (name === 'experience') page = <ExperiencePage site={site} />;
+  if (name === 'achievements') page = <AboutPage site={site} />;
   if (name === 'projects') {
     const project = content.projects.find((item) => item.id === id) as Project;
     page = hasProjectPage(project) ? <ProjectPage site={site} project={project} /> : <ProjectsPage site={site} />;
@@ -40,24 +41,6 @@ function renderBody(data: SiteContent, props: Props) {
 
 const emptyPage = `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="${siteCss}"></head><body></body></html>`;
 const widths = { desktop: 1180, phone: 390 };
-
-/** A small picture of the home page, drawn from the latest content. */
-export function SiteThumbnail({ siteUrl }: { siteUrl: string }) {
-  const { data: body } = useLoad(async () => renderToString(<HomePage site={{ content: await api.preview(), base: siteUrl, mediaBase: '/api/admin/media' }} />), []);
-  const [width, setWidth] = useState(0);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const observer = new ResizeObserver(([entry]) => setWidth(entry!.contentRect.width));
-    observer.observe(box.current!);
-    return () => observer.disconnect();
-  }, []);
-  return (
-    <figure class="thumbnail">
-      <div ref={box} inert>{body && <iframe title="Home page" sandbox="allow-same-origin" srcDoc={emptyPage.replace('<body>', `<body>${body}`)} style={{ transform: `scale(${width / widths.desktop})` }} />}</div>
-      <figcaption>Your home page, with drafts</figcaption>
-    </figure>
-  );
-}
 
 /** Sits beside the form and follows what is typed. */
 export function Preview(props: Props) {

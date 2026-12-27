@@ -38,6 +38,30 @@ it('has a database column for every field', async () => {
   }
 });
 
+it('changes several items with one update of the website', async () => {
+  await publishBasics(api);
+  const [good, incomplete] = [newId(), newId()];
+  await api.put(`/items/news/${good}`, { version: 0, values: values('news', samples.news) });
+  await api.put(`/items/news/${incomplete}`, { version: 0, values: values('news', { title: 'No date' }) });
+  const overview = async () => (await api.get('/overview')).json<any>();
+  const names = (rows: any[]) => rows.filter((row) => row.collection === 'news').map((row) => row.id).sort();
+  expect(names((await overview()).waiting)).toEqual([good, incomplete].sort());
+
+  const bulk = async (action: string, ids = [good, incomplete]) => (await api.post('/items/news/bulk', { action, ids })).json<any>();
+  expect(await bulk('publish')).toMatchObject({ status: 'committed', failed: [{ id: incomplete, message: 'Fill in the marked fields to publish.' }] });
+  expect(github.site().news).toMatchObject([{ id: good }]);
+  expect(await overview()).toMatchObject({ published: expect.arrayContaining([expect.objectContaining({ id: good, status: 'published' })]) });
+  expect(names((await overview()).waiting)).toEqual([incomplete]);
+
+  expect(await bulk('remove')).toMatchObject({ status: 'committed', failed: [] });
+  expect(github.site().news).toHaveLength(0);
+  expect(await bulk('restore', [good])).toMatchObject({ status: 'unchanged', failed: [] });
+  expect(await bulk('purge')).toMatchObject({ failed: [{ id: good }] });
+  for (const body of [{ action: 'toString', ids: [good] }, { action: 'publish', ids: [] }, { action: 'publish', ids: Array(11).fill(good) }]) {
+    expect((await api.post('/items/news/bulk', body)).status).toBe(400);
+  }
+});
+
 describe.each(kinds)('%s', (name) => {
   const id = newId();
   const url = `/items/${name}/${id}`;
