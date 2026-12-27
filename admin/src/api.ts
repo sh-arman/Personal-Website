@@ -1,4 +1,4 @@
-import type { SiteContent, MediaItem } from '../../shared/content.ts';
+import { stills, type MediaItem, type SiteContent } from '../../shared/content.ts';
 import type { CollectionName, FieldErrors } from '../../shared/schema.ts';
 
 export type Values = Record<string, unknown>;
@@ -89,6 +89,17 @@ export const api = {
 };
 
 export const mediaUrl = (id: string, name: string) => `/api/admin/media/${id}/${name}`;
-export const thumbnail = (media: MediaItem) => mediaUrl(media.id, media.variants.find(({ name }) => name !== 'share.jpg')?.name ?? '');
+export const thumbnail = (media: MediaItem) => mediaUrl(media.id, stills(media)[0]?.name ?? '');
 export const formatSize = (bytes: number) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : bytes < 1e9 ? `${(bytes / 1e6).toFixed(1)} MB` : `${(bytes / 1e9).toFixed(2)} GB`);
 export const formatTime = (time: string) => new Date(time).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+const units: [Intl.RelativeTimeFormatUnit, number][] = [['day', 86400], ['hour', 3600], ['minute', 60]];
+const relative = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+/** "3 hours ago" for the last week, then the date. */
+export function timeAgo(time: string) {
+  const seconds = (Date.now() - Date.parse(time)) / 1000;
+  if (seconds < 60) return 'Just now';
+  if (seconds > 7 * 86400) return new Date(time).toLocaleDateString(undefined, { dateStyle: 'medium' });
+  const [unit, size] = units.find(([, length]) => seconds >= length)!;
+  return relative.format(-Math.floor(seconds / size), unit);
+}

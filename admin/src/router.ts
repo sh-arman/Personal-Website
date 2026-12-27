@@ -21,7 +21,7 @@ export function go(path: string) {
 }
 
 export function useRoute() {
-  const read = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const read = () => location.hash.replace(/^#\/?|\?.*/g, '').split('/').filter(Boolean);
   const [route, setRoute] = useState(read);
   useEffect(() => {
     const change = async () => {

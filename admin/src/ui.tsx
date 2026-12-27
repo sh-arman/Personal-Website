@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { RequestError, type PublishResult, type Status } from './api.ts';
+import { Icon, type IconName } from './icons.tsx';
 
 // Notices
 interface Notice { id: number; text: string; bad: boolean }
@@ -31,7 +32,7 @@ export function Notices() {
     addEventListener('notice', add);
     return () => removeEventListener('notice', add);
   }, []);
-  return <div ref={ref} class="notices" popover="manual" role="status">{notices.map((notice) => <p key={notice.id} class={notice.bad ? 'bad' : ''}>{notice.text}</p>)}</div>;
+  return <div ref={ref} class="notices" popover="manual" role="status">{notices.map((notice) => <p key={notice.id} class={notice.bad ? 'bad' : ''}><Icon name={notice.bad ? 'alert' : 'check'} />{notice.text}</p>)}</div>;
 }
 
 // Dialogs
@@ -42,7 +43,7 @@ export function Dialog({ title, onClose, wide, children, footer }: DialogProps) 
   return (
     <dialog ref={ref} class={wide ? 'wide' : ''} aria-label={title} onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => { if (event.target === ref.current) onClose(); }}>
-      <header><h2>{title}</h2><button type="button" class="plain" onClick={onClose}>Close</button></header>
+      <header><h2>{title}</h2><IconButton icon="remove" label="Close" onClick={onClose} /></header>
       <div class="dialog-body">{children}</div>
       {footer && <footer>{footer}</footer>}
     </dialog>
@@ -84,14 +85,48 @@ export function useLoad<T>(load: () => Promise<T>, deps: unknown[]) {
 }
 
 export const Loading = ({ error, retry }: { error: string; retry: () => void }) =>
-  error ? <p class="empty bad">{error} <button type="button" class="link" onClick={retry}>Try again</button></p> : <p class="empty">Loading…</p>;
+  error ? <p class="empty bad">{error} <button type="button" class="link" onClick={retry}>Try again</button></p> : <p class="empty loading">Loading…</p>;
 
 export const statusLabels: Record<Status, string> = { draft: 'Draft', published: 'Published', changed: 'Unpublished changes' };
 export const StatusLabel = ({ status }: { status: Status }) => <span class={`status ${status}`}>{statusLabels[status]}</span>;
 
-export function Page({ title, actions, children }: { title: string; actions?: ComponentChildren; children: ComponentChildren }) {
+interface PageProps { title: string; back?: { href: string; label: string }; actions?: ComponentChildren; children: ComponentChildren }
+export function Page({ title, back, actions, children }: PageProps) {
   useEffect(() => { document.title = `${title} — Website admin`; }, [title]);
-  return <><header class="page-head"><h1>{title}</h1>{actions && <div class="actions">{actions}</div>}</header>{children}</>;
+  return (
+    <>
+      <header class="page-head">
+        <div class="page-title">{back && <a href={back.href}><Icon name="left" />{back.label}</a>}<h1>{title}</h1></div>
+        {actions && <div class="actions">{actions}</div>}
+      </header>
+      {children}
+    </>
+  );
+}
+
+export const Empty = ({ icon, children }: { icon: IconName; children: ComponentChildren }) => <div class="empty blank"><Icon name={icon} />{children}</div>;
+
+// Buttons
+interface IconButtonProps { icon: IconName; label: string; disabled?: boolean; pressed?: boolean; onClick: () => void; onMouseDown?: (event: MouseEvent) => void }
+export const IconButton = ({ icon, label, pressed, ...rest }: IconButtonProps) =>
+  <button type="button" class="icon-button" aria-label={label} title={label} aria-pressed={pressed} {...rest}><Icon name={icon} /></button>;
+
+/** Buttons behind a "more" button. Closes after a choice, a click elsewhere or Escape. */
+export function More({ label, children }: { label: string; children: ComponentChildren }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: Event) => {
+      if (event instanceof KeyboardEvent ? event.key !== 'Escape' : ref.current!.querySelector('summary')!.contains(event.target as Node)) return;
+      if (event instanceof KeyboardEvent) ref.current!.querySelector('summary')!.focus();
+      ref.current!.open = false;
+    };
+    addEventListener('click', close);
+    addEventListener('keydown', close);
+    return () => { removeEventListener('click', close); removeEventListener('keydown', close); };
+  }, [open]);
+  return <details ref={ref} class="more" onToggle={(event) => setOpen(event.currentTarget.open)}><summary aria-label={label} title="More"><Icon name="more" /></summary><div>{children}</div></details>;
 }
 
 /** A file button that also takes dropped files. */
@@ -102,7 +137,7 @@ export function Drop({ accept, multiple, busy, onFiles, children }: { accept: st
       onDrop={(event) => { event.preventDefault(); setOver(false); if (busy === null) onFiles([...(event.dataTransfer?.files ?? [])]); }}>
       <input type="file" accept={accept} multiple={multiple} disabled={busy !== null}
         onChange={(event) => { onFiles([...(event.currentTarget.files ?? [])]); event.currentTarget.value = ''; }} />
-      {busy === null ? children : <span>Uploading… <progress value={busy} max={1} /></span>}
+      {busy === null ? <><Icon name="upload" />{children}</> : <span>Uploading… <progress value={busy} max={1} /></span>}
     </label>
   );
 }

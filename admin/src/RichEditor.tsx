@@ -5,8 +5,9 @@ import { common, createLowlight } from 'lowlight';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { isSafeUrl, type RichDoc } from '../../shared/richText.ts';
 import { thumbnail, type Media } from './api.ts';
+import type { IconName } from './icons.tsx';
 import { MediaPicker } from './MediaPicker.tsx';
-import { Dialog } from './ui.tsx';
+import { Dialog, IconButton } from './ui.tsx';
 
 type Library = Map<string, Media>;
 const image = (library: Library, id: string) => {
@@ -91,9 +92,8 @@ export function RichEditor({ label, labelId, value, article, library, onLibrary,
 
   const current = editor.current;
   const chain = () => current!.chain().focus();
-  const Button = ({ name, active, run }: { name: string; active?: boolean; run: () => void }) => (
-    <button type="button" aria-pressed={Boolean(active)} onMouseDown={(event) => event.preventDefault()} onClick={run}>{name}</button>
-  );
+  const Button = ({ name, icon, active, run }: { name: string; icon: IconName; active?: boolean; run: () => void }) =>
+    <IconButton icon={icon} label={name} pressed={active} onMouseDown={(event) => event.preventDefault()} onClick={run} />;
   const applyLink = () => {
     const url = link!.trim();
     if (!url) chain().extendMarkRange('link').unsetLink().run();
@@ -119,29 +119,29 @@ export function RichEditor({ label, labelId, value, article, library, onLibrary,
               <option value={0}>Text</option><option value={2}>Heading</option><option value={3}>Subheading</option><option value={4}>Small heading</option>
             </select>
           )}
-          <Button name="Bold" active={current.isActive('bold')} run={() => chain().toggleBold().run()} />
-          <Button name="Italic" active={current.isActive('italic')} run={() => chain().toggleItalic().run()} />
-          <Button name="Link" active={current.isActive('link')} run={() => setLink(String(current.getAttributes('link').href ?? ''))} />
-          <Button name="Bulleted list" active={current.isActive('bulletList')} run={() => chain().toggleBulletList().run()} />
-          <Button name="Numbered list" active={current.isActive('orderedList')} run={() => chain().toggleOrderedList().run()} />
+          <Button name="Bold" icon="bold" active={current.isActive('bold')} run={() => chain().toggleBold().run()} />
+          <Button name="Italic" icon="italic" active={current.isActive('italic')} run={() => chain().toggleItalic().run()} />
+          <Button name="Link" icon="link" active={current.isActive('link')} run={() => setLink(String(current.getAttributes('link').href ?? ''))} />
+          <Button name="Bulleted list" icon="bullets" active={current.isActive('bulletList')} run={() => chain().toggleBulletList().run()} />
+          <Button name="Numbered list" icon="numbers" active={current.isActive('orderedList')} run={() => chain().toggleOrderedList().run()} />
           {article && (
             <>
-              <Button name="Quote" active={current.isActive('blockquote')} run={() => chain().toggleBlockquote().run()} />
-              <Button name="Inline code" active={current.isActive('code')} run={() => chain().toggleCode().run()} />
-              <Button name="Code block" active={current.isActive('codeBlock')} run={() => chain().toggleCodeBlock().run()} />
+              <Button name="Quote" icon="quote" active={current.isActive('blockquote')} run={() => chain().toggleBlockquote().run()} />
+              <Button name="Inline code" icon="code" active={current.isActive('code')} run={() => chain().toggleCode().run()} />
+              <Button name="Code block" icon="codeBlock" active={current.isActive('codeBlock')} run={() => chain().toggleCodeBlock().run()} />
               {current.isActive('codeBlock') && (
                 <select aria-label="Code language" value={String(current.getAttributes('codeBlock').language ?? '')}
                   onChange={(event) => chain().updateAttributes('codeBlock', { language: event.currentTarget.value || null }).run()}>
                   <option value="">Plain text</option>{languages.map((language) => <option key={language}>{language}</option>)}
                 </select>
               )}
-              <Button name="Insert image" run={() => setPicking('figure')} />
-              <Button name="Insert gallery" run={() => setPicking('gallery')} />
-              <Button name="Divider" run={() => chain().setHorizontalRule().run()} />
+              <Button name="Insert image" icon="image" run={() => setPicking('figure')} />
+              <Button name="Insert gallery" icon="gallery" run={() => setPicking('gallery')} />
+              <Button name="Divider" icon="divider" run={() => chain().setHorizontalRule().run()} />
             </>
           )}
-          <Button name="Undo" run={() => chain().undo().run()} />
-          <Button name="Redo" run={() => chain().redo().run()} />
+          <Button name="Undo" icon="undo" run={() => chain().undo().run()} />
+          <Button name="Redo" icon="redo" run={() => chain().redo().run()} />
         </div>
       )}
       <div ref={host} class="rich-body" />
