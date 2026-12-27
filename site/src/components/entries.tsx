@@ -3,12 +3,13 @@ import type { Achievement, Education, Experience, News, Post, Project, Publicati
 import { readingMinutes } from '../../../shared/richText.ts';
 import { useSite } from './context.ts';
 import { formatDate, formatRange } from './format.ts';
+import { Icon } from './Icon.tsx';
 import { Image, PdfLink } from './Media.tsx';
 import { RichText } from './RichText.tsx';
 
-/** One row with the date in the margin. News, papers, jobs and degrees all share it. */
-function Entry({ when, children, ...data }: { when: string; children: ComponentChildren; [name: `data-${string}`]: string }) {
-  return <li class="entry" {...data}><p class="when">{when}</p><div class="what">{children}</div></li>;
+/** One row with the date in the margin. News, jobs and degrees all share it. */
+function Entry({ when, children }: { when: string; children: ComponentChildren }) {
+  return <li class="entry"><p class="when">{when}</p><div class="what">{children}</div></li>;
 }
 
 const Linked = ({ url, children }: { url: string; children: ComponentChildren }) => (url ? <a href={url}>{children}</a> : <>{children}</>);
@@ -33,29 +34,33 @@ function Authors({ names }: { names: string[] }) {
   return <>{names.map((name, i) => [i > 0 && ', ', own.has(name.toLowerCase()) ? <strong>{name}</strong> : name])}</>;
 }
 
+/** Says only what the venue does not: that a paper is not published yet, for example. */
+function publicationNote({ venue, category, state, featured }: Publication) {
+  const notes = [['Preprint', 'Under review'].includes(category) && !venue.includes(category) && category, state !== 'Published' && state, featured && 'Selected paper'];
+  return [...new Set(notes.filter(Boolean))].join(', ');
+}
+
 export function PublicationEntry({ item }: { item: Publication }) {
   const doiUrl = item.doi && `https://doi.org/${item.doi}`;
-  const status = item.state && item.state !== 'Published' && item.state !== item.category ? item.state : '';
+  const note = publicationNote(item);
   return (
-    <Entry when={item.date.slice(0, 4)} data-year={item.date.slice(0, 4)} data-category={item.category}>
-      <div id={`publication-${item.slug}`} class="publication">
-        <Image id={item.image} sizes="120px" class="cover" />
-        <div>
-          <h3><Linked url={item.paperUrl || doiUrl}>{item.title}</Linked></h3>
-          {item.authors.length > 0 && <p class="authors"><Authors names={item.authors} /></p>}
-          <p class="venue">{item.venue && <><em>{item.venue}</em>, </>}{item.date.slice(0, 4)}</p>
-          <Meta parts={[item.category, status, item.topic, item.featured && 'Selected paper']} />
-          <div class="actions">
-            {item.paperUrl && <a href={item.paperUrl}>Paper</a>}
-            <PdfLink id={item.pdf} label="PDF" />
-            {doiUrl && <a href={doiUrl}>DOI</a>}
-            {item.links.map((link) => <a key={link.url} href={link.url}>{link.label}</a>)}
-            {item.abstract && <details><summary>Abstract</summary><p>{item.abstract}</p></details>}
-            {item.bibtex && <details><summary>BibTeX</summary><pre tabIndex={0}>{item.bibtex}</pre></details>}
-          </div>
+    <li id={`publication-${item.slug}`} class="publication">
+      <div>
+        <h3><Linked url={item.paperUrl || doiUrl}>{item.title}</Linked></h3>
+        <p class="venue"><strong>{[item.venue, item.date.slice(0, 4)].filter(Boolean).join(', ')}</strong>{note && ` (${note})`}</p>
+        {item.authors.length > 0 && <p class="authors"><Authors names={item.authors} /></p>}
+        <Meta parts={[item.topic]} />
+        <div class="actions">
+          <PdfLink id={item.pdf} label="PDF" />
+          {item.paperUrl && <a href={item.paperUrl}>Paper</a>}
+          {doiUrl && <a href={doiUrl}>DOI</a>}
+          {item.links.map((link) => <a key={link.url} href={link.url}>{link.url.startsWith('https://github.com/') && <Icon name="github" />}{link.label}</a>)}
+          {item.bibtex && <details><summary>Cite</summary><pre tabIndex={0}>{item.bibtex}</pre></details>}
+          {item.abstract && <details><summary>Abstract</summary><p>{item.abstract}</p></details>}
         </div>
       </div>
-    </Entry>
+      <Image id={item.image} sizes="(min-width: 800px) 208px, 90vw" class="cover" />
+    </li>
   );
 }
 

@@ -2,7 +2,7 @@
 
 An academic website with a private dashboard for editing it.
 
-- **Website:** <https://sh-arman.github.io/Personal-Website/>
+- **Website:** <https://sh-arman.github.io/home/>
 - **Dashboard:** `/admin/` on the backend's address, once it is [set up](docs/SETUP.md)
 
 | Guide | For |

@@ -19,8 +19,8 @@
     { "name": "CONTACT_LIMIT", "namespace_id": "4102", "simple": { "limit": 3, "period": 60 } }
   ],
   "vars": {
-    "SITE_URL": "https://sh-arman.github.io/Personal-Website/",
-    "GITHUB_REPO": "sh-arman/Personal-Website",
+    "SITE_URL": "https://sh-arman.github.io/home/",
+    "GITHUB_REPO": "sh-arman/home",
     "GITHUB_BRANCH": "main",
     "GITHUB_API_URL": "https://api.github.com"
   }
