@@ -13,27 +13,11 @@ const quickActions: [string, string][] = [
 ];
 const historyLabels: Record<string, string> = { committed: 'Sent to the website', unchanged: 'Nothing to change', failed: 'Failed', running: 'Running' };
 
-/** Shows only problems, except on the overview. */
-function DriveStatus({ full }: { full?: boolean }) {
-  const { data } = useLoad(api.storage, []);
-  if (!data) return null;
-  if (data.state === 'connected') {
-    return full ? <p class="help">{`Your files (${formatSize(data.used)}) are in `}<a href={data.folderUrl!} target="_blank" rel="noopener">your Google Drive folder</a>. <a href="/auth/drive">Use another folder</a></p> : null;
-  }
-  return (
-    <div class="alert" role="alert">
-      <p>{data.state === 'none' ? 'Images and PDFs are kept in a folder in your Google Drive. Connect it before your first upload.' : 'Google Drive no longer gives access, so uploads are paused. Files that visitors already use keep working for now. Connect again and choose the same folder.'}</p>
-      <a class="button primary" href="/auth/drive">Connect Google Drive</a>
-    </div>
-  );
-}
-
 export function OverviewPage() {
   const { data, error, reload } = useLoad(api.overview, []);
   if (!data) return <Page title="Overview"><Loading error={error} retry={reload} /></Page>;
   return (
     <Page title="Overview">
-      <DriveStatus full />
       <p class="quick">{quickActions.map(([href, label]) => <a key={href} class="button" href={href}>{label}</a>)}</p>
       <div class="columns">
         <section>
@@ -42,6 +26,7 @@ export function OverviewPage() {
             <thead><tr><th>Section</th><th class="number">Published</th><th class="number">Drafts</th><th class="number">Unpublished changes</th></tr></thead>
             <tbody>{data.counts.map((row) => <tr key={row.collection}><td><a href={`#/${row.collection}`}>{collections[row.collection].label}</a></td><td class="number">{row.published}</td><td class="number">{row.drafts}</td><td class="number">{row.changed}</td></tr>)}</tbody>
           </table>
+          <p class="help">{`${formatSize(data.storage.used)} of ${formatSize(data.storage.limit)} of free file storage used (${data.storage.name}).`}</p>
           <p><a href="#/messages">{data.unreadMessages ? `${data.unreadMessages} unread message${data.unreadMessages === 1 ? '' : 's'}` : 'No unread messages'}</a></p>
           <p><a href="/api/admin/backup" download>Download a backup</a></p>
         </section>
@@ -294,7 +279,6 @@ export function MediaPage() {
   const files = data?.filter((media) => (!kind || media.kind === kind) && `${media.filename} ${media.alt} ${media.caption}`.toLowerCase().includes(search.toLowerCase()));
   return (
     <Page title="Media library">
-      <DriveStatus />
       <Drop accept={`${acceptedTypes.image},${acceptedTypes.pdf}`} multiple busy={busy} onFiles={(selected) => void upload(selected)}>
         <span>Drop images or PDFs here, or <u>choose files</u></span>
       </Drop>
@@ -340,7 +324,6 @@ export function ResumesPage() {
   const shown = data?.find((resume) => resume.id === previewing);
   return (
     <Page title="Resume manager">
-      <DriveStatus />
       <Drop accept="application/pdf" busy={progress} onFiles={(files) => void upload(files)}><span>Drop a PDF here, or <u>choose one</u></span></Drop>
       <p class="help">The public link always opens the active resume: <a href="/resume.pdf" target="_blank">{`${location.origin}/resume.pdf`}</a></p>
       {!data ? <Loading error={error} retry={reload} /> : !data.length ? <p class="empty">No resume yet. The website uses the external CV link from your profile until you make one active.</p> : (

@@ -1,24 +1,20 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { collectionNames, collections, storedFields, toColumn, type CollectionName } from '../../shared/schema.ts';
-import { call, client, connectDrive, fakeDrive, fakeGitHub, imageForm, pdf, png, publishBasics, signIn, siteOrigin, stubFetch, upload, values } from './helpers.ts';
+import { call, client, fakeGitHub, imageForm, pdf, png, publishBasics, signIn, siteOrigin, upload, values } from './helpers.ts';
 
 let cookie: string;
 let api: ReturnType<typeof client>;
 let github: ReturnType<typeof fakeGitHub>;
-let drive: ReturnType<typeof fakeDrive>;
 const newId = () => crypto.randomUUID();
 const paragraph = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] });
 
 beforeEach(async () => {
   for (const table of ['post_tags', 'tags', 'posts', 'projects', 'publications', 'news', 'experience', 'education', 'achievements', 'profile', 'settings',
-    'categories', 'media', 'resumes', 'contact_messages', 'publish_history', 'sessions', 'drive_files', 'drive_connection']) await env.DB.prepare(`DELETE FROM ${table}`).run();
+    'categories', 'media', 'resumes', 'contact_messages', 'publish_history', 'sessions']) await env.DB.prepare(`DELETE FROM ${table}`).run();
   cookie = await signIn();
   api = client(cookie);
   github = fakeGitHub();
-  drive = fakeDrive();
-  stubFetch(github, drive);
-  await connectDrive(cookie);
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -208,7 +204,6 @@ describe('files', () => {
     await api.put(`/items/news/${id}`, { version: 1, values: samples.news });
     expect((await api.delete(`/media/${media.id}`)).status).toBe(204);
     expect(await env.FILES_KV.list()).toMatchObject({ keys: [] });
-    expect(drive.files.size).toBe(0);
   });
 
   it('are found inside article text', async () => {
@@ -228,115 +223,10 @@ describe('files', () => {
     expect((await upload(cookie, '/media', imageForm(bytes, name))).status).toBe(415);
   });
 
-  it('refuse uploads that are too large', async () => {
+  it('refuse uploads that are too large or would pass the free limit', async () => {
     expect((await call('/api/admin/media', { method: 'POST', headers: { Cookie: cookie, Origin: 'https://cms.example.com', 'Content-Type': 'multipart/form-data; boundary=x', 'Content-Length': '99000000' }, body: 'x' })).status).toBe(413);
-  });
-});
-
-describe('Google Drive', () => {
-  const connection = () => env.DB.prepare('SELECT * FROM drive_connection').first<{ folder_id: string; refresh_token: string }>();
-  const storage = async () => (await api.get('/storage')).json<any>();
-  const addPublicImage = async () => {
-    await publishBasics(api);
-    const media = await (await upload(cookie, '/media', imageForm())).json<any>();
-    const id = newId();
-    await api.put(`/items/news/${id}`, { version: 0, values: { ...samples.news, image: media.id } });
-    await api.post(`/items/news/${id}/publish`);
-    return `/media/${media.id}/480.png`;
-  };
-
-  it('asks for the chosen folder only, and keeps the access encrypted', async () => {
-    const { google, result } = await connectDrive(cookie);
-    expect(result).toBe('connected');
-    expect(Object.fromEntries(google.searchParams)).toMatchObject({ scope: 'https://www.googleapis.com/auth/drive.file', access_type: 'offline', trigger_onepick: 'true', code_challenge_method: 'S256' });
-    expect(drive.tokenRequest.get('code_verifier')!.length).toBeGreaterThan(40);
-    expect(await connection()).toMatchObject({ folder_id: drive.folder });
-    expect((await connection())!.refresh_token).not.toContain('drive-refresh');
-    expect(drive.files.size).toBe(0);
-    expect(await storage()).toMatchObject({ state: 'connected', folderUrl: `https://drive.google.com/drive/folders/${drive.folder}` });
-    expect(JSON.stringify(await storage())).not.toContain('refresh');
-  });
-
-  it('can only be connected by the administrator', async () => {
-    expect((await call('/auth/drive')).status).toBe(401);
-    expect((await call('/api/admin/storage')).status).toBe(401);
-    const before = await connection();
-    const forged = await call('/auth/callback?state=x&code=c&picked_file_ids=folder-of-someone-else', { headers: { Cookie: '__Host-drive=y.z', 'CF-Connecting-IP': '10.2.2.2' } });
-    expect(forged.headers.get('Location')).toBe('/admin/?login=failed');
-    expect(await connection()).toEqual(before);
-  });
-
-  it('refuses a folder it cannot use, and keeps the old one', async () => {
-    const before = await connection();
-    expect((await connectDrive(cookie, 'folder-of-someone-else')).result).toBe('folder');
-    expect((await connectDrive(cookie, '')).result).toBe('folder');
-    drive.permissionIds = ['owner', 'anyoneWithLink'];
-    expect((await connectDrive(cookie)).result).toBe('shared');
-    expect(await connection()).toEqual(before);
-    expect(drive.files.size).toBe(0);
-  });
-
-  it('warns when Google limits how long the access lasts', async () => {
-    drive.tokens.refresh_token_expires_in = 604_799;
-    expect((await connectDrive(cookie)).result).toBe('temporary');
-  });
-
-  it('gives files names people can read', async () => {
-    await upload(cookie, '/media', imageForm());
-    expect([...drive.files.values()].map(({ name }) => name)).toEqual(['photo-480.png']);
-  });
-
-  it('refuses uploads until it is connected', async () => {
-    await env.DB.prepare('DELETE FROM drive_connection').run();
-    expect(await storage()).toMatchObject({ state: 'none' });
-    expect((await upload(cookie, '/media', imageForm())).status).toBe(503);
-    expect(await (await api.get('/media')).json()).toEqual([]);
-  });
-
-  it('keeps public files online when access is lost, and works again after reconnecting', async () => {
-    const file = await addPublicImage();
-    await call(file);
-    await call(file);
-    expect(drive.downloads).toBe(1);
-
-    drive.revoked = true;
-    await env.DB.prepare('UPDATE drive_connection SET refresh_token = ?').bind('00.00').run();
-    expect((await api.get(file)).status).toBe(503);
-    expect(await storage()).toMatchObject({ state: 'lost' });
-    expect((await upload(cookie, '/media', imageForm())).status).toBe(503);
-    expect((await call(file)).status).toBe(200);
-
-    drive.revoked = false;
-    expect((await connectDrive(cookie)).result).toBe('connected');
-    expect(new Uint8Array(await (await api.get(file)).arrayBuffer())).toEqual(png);
-  });
-
-  it('notices when Google ends the access, but not when Google is only busy', async () => {
-    // A new connection has no access token in memory yet, so the first use asks Google for one.
-    drive.tokens.access_token = undefined;
-    expect((await upload(cookie, '/media', imageForm())).status).toBe(503);
-    expect(await storage()).toMatchObject({ state: 'connected' });
-    drive.revoked = true;
-    expect((await upload(cookie, '/media', imageForm())).status).toBe(503);
-    expect(await storage()).toMatchObject({ state: 'lost' });
-  });
-
-  it.each([
-    [403, 'storageQuotaExceeded', 413, 'full'],
-    [404, 'notFound', 409, 'Choose a folder again'],
-    [500, 'backendError', 503, 'Try again'],
-  ])('explains a %s %s and keeps no half upload', async (status, reason, expected, message) => {
-    drive.refuse = { status, reason };
-    const response = await upload(cookie, '/media', imageForm());
-    expect(response.status).toBe(expected);
-    expect(await response.text()).toContain(message);
-    expect(await (await api.get('/media')).json()).toEqual([]);
-  });
-
-  it('answers "not found" for a file that was removed in Drive', async () => {
-    const file = await addPublicImage();
-    drive.files.clear();
-    expect((await call(file)).status).toBe(404);
+    await env.DB.prepare("INSERT INTO media (id, kind, filename, size, variants, created_at, updated_at) VALUES ('big', 'pdf', 'big.pdf', 900000000, '[]', '', '')").run();
+    expect((await upload(cookie, '/media', imageForm())).status).toBe(413);
   });
 });
 
@@ -412,15 +302,12 @@ describe('contact form', () => {
   });
 });
 
-it('makes a backup that restores, without sessions or the access to Drive', async () => {
+it('makes a backup that restores, without sessions', async () => {
   await publishBasics(api);
-  await upload(cookie, '/media', imageForm());
   await api.put(`/items/posts/${newId()}`, { version: 0, values: { ...samples.posts, title: "It's a draft" } });
   await api.put(`/items/publications/${newId()}`, { version: 0, values: samples.publications });
   const sql = await (await api.get('/backup')).text();
   expect(sql).not.toContain('token_hash');
-  expect(sql).not.toContain('refresh_token');
-  expect(sql).toContain('INTO drive_files');
   await env.DB.prepare('DELETE FROM posts').run();
   await env.DB.prepare('DELETE FROM publications').run();
   for (const line of sql.split('\n').filter((entry) => entry.startsWith('INSERT'))) await env.DB.prepare(line).run();

@@ -15,16 +15,3 @@ export function toBase64(text: string) {
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(binary);
 }
-
-const secretKey = async (secret: string) => crypto.subtle.importKey('raw', await digest('SHA-256', `google-drive:${secret}`), 'AES-GCM', false, ['encrypt', 'decrypt']);
-
-export async function encrypt(text: string, secret: string) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await secretKey(secret), new TextEncoder().encode(text));
-  return `${toHex(iv)}.${toHex(data)}`;
-}
-
-export async function decrypt(value: string, secret: string) {
-  const [iv, data] = value.split('.').map((part) => Uint8Array.from(part.match(/../g) ?? [], (pair) => parseInt(pair, 16)));
-  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv! }, await secretKey(secret), data!));
-}

@@ -9,6 +9,7 @@ export default defineConfig({
         plugins: [cloudflareTest(async () => ({
           wrangler: { configPath: './worker/wrangler.jsonc' },
           miniflare: {
+            r2Buckets: [],
             bindings: {
               TEST_MIGRATIONS: await readD1Migrations('./worker/migrations'),
               ADMIN_EMAIL: 'admin@example.com',

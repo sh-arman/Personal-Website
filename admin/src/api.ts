@@ -15,8 +15,8 @@ export interface Overview {
   recent: { collection: CollectionName; id: string; title: string; updatedAt: string }[];
   history: { id: string; action: string; status: string; commitSha: string | null; error: string | null; createdAt: string }[];
   unreadMessages: number;
+  storage: { used: number; limit: number; name: string };
 }
-export interface Storage { state: 'none' | 'lost' | 'connected'; folderUrl: string | null; used: number }
 
 export class RequestError extends Error {
   constructor(readonly status: number, message: string, readonly fields: FieldErrors = {}) { super(message); }
@@ -59,7 +59,6 @@ const item = (name: CollectionName, id: string) => `/items/${name}/${id}`;
 export const api = {
   session: () => request<{ email: string; siteUrl: string }>('GET', '/session'),
   overview: () => request<Overview>('GET', '/overview'),
-  storage: () => request<Storage>('GET', '/storage'),
   status: () => request<PublishState>('GET', '/status'),
   sync: () => request<PublishResult>('POST', '/sync'),
   preview: () => request<SiteContent>('GET', '/preview'),

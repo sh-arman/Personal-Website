@@ -1,8 +1,7 @@
 import { digest, toHex } from './crypto.ts';
-import { uploadToDrive } from './drive.ts';
 import type { Env } from './env.ts';
-import { ApiError, notFound, now } from './errors.ts';
-import { cleanFilename, deleteFiles, detectType, fileHeaders, getPrivateFile, getPublicFile, readForm } from './files.ts';
+import { ApiError, log, notFound, now } from './errors.ts';
+import { cleanFilename, deleteFiles, detectType, ensureRoom, fileHeaders, getFile, putFile, readForm } from './files.ts';
 
 const maxResumeBytes = 10_000_000;
 interface ResumeRow {
@@ -24,15 +23,16 @@ export async function uploadResume(env: Env, request: Request) {
   if (!file || typeof file === 'string') throw new ApiError(400, 'invalid', 'Choose a PDF to upload.');
   const data = await (file as File).arrayBuffer();
   if (detectType(data) !== 'application/pdf') throw new ApiError(415, 'wrong_type', 'A resume must be a PDF file.');
+  await ensureRoom(env, data.byteLength);
   const id = crypto.randomUUID();
   const filename = cleanFilename((file as File).name);
   const label = String(form.get('label') ?? '').trim().slice(0, 120) || filename;
   try {
-    await uploadToDrive(env, keyOf(id), { name: filename, type: 'application/pdf', data });
+    await putFile(env, keyOf(id), data);
     await env.DB.prepare('INSERT INTO resumes (id, label, filename, size, sha256, created_at) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(id, label, filename, data.byteLength, toHex(await digest('SHA-256', data)), now()).run();
   } catch (error) {
-    await deleteFiles(env, [keyOf(id)]);
+    await deleteFiles(env, [keyOf(id)]).catch(() => log('orphan_files', { keys: [keyOf(id)] }));
     throw error;
   }
   return id;
@@ -51,7 +51,7 @@ export async function activateResume(env: Env, id: string) {
 export async function deleteResume(env: Env, id: string) {
   const { meta } = await env.DB.prepare('DELETE FROM resumes WHERE id = ? AND is_active = 0').bind(id).run();
   if (!meta.changes) throw new ApiError(409, 'active', 'Make another resume active before deleting this one.');
-  await deleteFiles(env, [keyOf(id)]);
+  await deleteFiles(env, [keyOf(id)]).catch(() => log('orphan_files', { keys: [keyOf(id)] }));
 }
 
 /** With an id, serves any version to the administrator. Without one, serves the active version to everyone. */
@@ -64,7 +64,7 @@ export async function serveResume(env: Env, request: Request, id?: string) {
   // Browsers check back every time, so a replaced resume is never served from an old copy.
   const headers = { ...fileHeaders('application/pdf', row.filename, id ? 'private, no-cache' : 'public, no-cache'), ETag: etag };
   if (request.headers.get('If-None-Match')?.includes(etag)) return new Response(null, { status: 304, headers });
-  const body = await (id ? getPrivateFile : getPublicFile)(env, keyOf(row.id));
+  const body = await getFile(env, keyOf(row.id));
   if (!body) throw notFound();
   return new Response(body, { headers });
 }

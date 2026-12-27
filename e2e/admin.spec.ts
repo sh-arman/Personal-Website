@@ -3,33 +3,18 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import type { SiteContent } from '../shared/content.ts';
 
 const portrait = join(import.meta.dirname, '../site/public/images/portrait.webp');
 const pdf = (text: string) => ({ name: `${text}.pdf`, mimeType: 'application/pdf', buffer: Buffer.from(`%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\n% ${text}\n%%EOF`) });
 const published = async () => (await (await fetch('http://localhost:8799/content')).json()) as SiteContent;
 const notice = (page: Page) => page.locator('.notices');
-const session = { name: '__Host-session', value: 'e2e-session', domain: 'localhost', path: '/', secure: true, httpOnly: true, sameSite: 'Strict' } as const;
 let errors: string[];
 let builtSite = '';
 
-/** Starts the connection and returns the address Google would send the browser back to. */
-async function chooseDriveFolder(context: BrowserContext) {
-  const start = await context.request.get('http://localhost:8788/auth/drive', { maxRedirects: 0 });
-  const google = new URL(start.headers().location!);
-  expect(google.origin).toBe('https://accounts.google.com');
-  return `http://localhost:8788/auth/callback?${new URLSearchParams({ state: google.searchParams.get('state')!, code: 'code', picked_file_ids: 'my-website-folder' })}`;
-}
-
-test.beforeAll(async ({ browser }) => {
-  const context = await browser.newContext();
-  await context.addCookies([session]);
-  await context.request.get(await chooseDriveFolder(context), { maxRedirects: 0 });
-  await context.close();
-});
 test.beforeEach(async ({ context, page }) => {
-  await context.addCookies([session]);
+  await context.addCookies([{ name: '__Host-session', value: 'e2e-session', domain: 'localhost', path: '/', secure: true, httpOnly: true, sameSite: 'Strict' }]);
   await context.route('https://sh-arman.github.io/**', (route) => route.fulfill({ path: portrait }));
   errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -56,21 +41,6 @@ test('the overview counts the imported content', async ({ page }) => {
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Download a backup' }).click();
   expect(readFileSync(await (await download).path(), 'utf8')).toContain('INSERT OR REPLACE INTO publications');
-});
-
-test('Google Drive is connected, and the dashboard says so when it is not', async ({ context, page }) => {
-  await page.goto(await chooseDriveFolder(context));
-  await expect(notice(page)).toContainText('Google Drive is connected.');
-  await expect(page.getByRole('link', { name: 'your Google Drive folder' })).toHaveAttribute('href', 'https://drive.google.com/drive/folders/my-website-folder');
-
-  await page.route('**/api/admin/storage', (route) => route.fulfill({ json: { state: 'lost', folderUrl: null, used: 0 } }));
-  for (const path of ['', 'media', 'resumes']) {
-    await page.goto(`/admin/#/${path}`);
-    await page.reload();
-    await expect(page.getByRole('alert')).toContainText('no longer gives access');
-    await expect(page.getByRole('link', { name: 'Connect Google Drive' })).toHaveAttribute('href', '/auth/drive');
-  }
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 test('news goes from draft to published to trash', async ({ page }) => {
