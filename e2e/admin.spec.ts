@@ -389,9 +389,9 @@ test('the profile can be edited and published', async ({ page }) => {
 });
 
 test('each kind of entry is previewed on the page that shows it', async ({ page }) => {
-  for (const [name, heading] of [['projects', 'Overview'], ['experience', 'Experience'], ['achievements', 'Achievements']] as const) {
+  for (const [name, heading, entry] of [['projects', 'Overview', 'DynamicMac'], ['experience', 'Experience', ''], ['achievements', 'Achievements', '']] as const) {
     await page.goto(`/admin/#/${name}`);
-    await page.locator('td.main a').first().click();
+    await page.locator('td.main a', { hasText: entry }).first().click();
     await page.getByRole('button', { name: 'Preview', exact: true }).click();
     await expect(page.frameLocator('.preview iframe').getByRole('heading', { name: heading, exact: true }).first()).toBeVisible();
     await page.goto('/admin/');
