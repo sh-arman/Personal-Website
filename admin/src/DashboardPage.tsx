@@ -127,7 +127,7 @@ export function DashboardPage({ siteUrl }: { siteUrl: string }) {
             {resume ? <ul class="feed"><li><Icon name="pdf" /><div><a href="/resume.pdf" target="_blank">{resume.filename}</a><small>{`On the website · uploaded ${timeAgo(resume.createdAt).toLowerCase()}`}</small></div></li></ul>
               : <p class="help">No resume here yet. The website uses the external CV link from your profile.</p>}
           </Card>
-          <Card title="Storage">
+          <Card title="Storage" link={['#/storage', 'Manage']}>
             <progress class="storage" aria-label="Storage used" value={storage.used} max={storage.limit} />
             <p class="help">{`${formatSize(storage.used)} of ${formatSize(storage.limit)} used`}</p>
             <a class="button" href="/api/admin/backup" download><Icon name="download" />Download a backup</a>

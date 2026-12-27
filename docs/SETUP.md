@@ -39,7 +39,7 @@ The run creates the database and file storage, copies the current website conten
 
 1. Open <https://console.cloud.google.com/projectcreate> and create a project, for example `personal-website`. No billing account is needed.
 2. Open <https://console.cloud.google.com/auth/overview> and choose **Get started**.
-   - App name: `Website admin`. Support email: your own.
+   - App name: `Admin Arman`. Support email: your own.
    - Audience: **External**.
    - Contact information: your own email.
 3. Open <https://console.cloud.google.com/auth/clients> and choose **Create client**.
