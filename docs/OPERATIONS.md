@@ -10,14 +10,18 @@ Use the dashboard. **Save draft** keeps a change private. **Publish** puts it on
 
 ## Update the code
 
-Open a pull request. The checks run by themselves, and merging to `main` deploys the website. If `admin/`, `worker/`, `shared/` or `site/src/components/` changed, also run [Deploy backend](https://github.com/sh-arman/website/actions/workflows/deploy-backend.yml). It applies new database migrations first.
+Open a pull request. The checks run by themselves, and merging to `main` deploys the website. If `admin/`, `worker/`, `shared/` or `site/src/components/` changed, also run [Deploy backend](https://github.com/sh-arman/Personal-Website/actions/workflows/deploy-backend.yml). It applies new database migrations first.
 
 Add migrations as new numbered files in `worker/migrations/`. Never edit one that has already run.
+
+## Rename the repository or use your own domain
+
+GitHub Pages addresses follow the repository name, and **old addresses stop working**. After a rename or a new domain, run **Deploy website** and then **Deploy backend**. Both pick up the new address. The publishing token keeps working. Update links on LinkedIn, Google Scholar and your CV yourself.
 
 ## Go back to an earlier version
 
 - **One item:** choose **Unpublish**, or edit it and publish again. Deleted items can be restored from the trash.
-- **The website:** in [Deploy website](https://github.com/sh-arman/website/actions/workflows/deploy-site.yml), open the last good run and choose **Re-run all jobs**. For a code change, revert its pull request.
+- **The website:** in [Deploy website](https://github.com/sh-arman/Personal-Website/actions/workflows/deploy-site.yml), open the last good run and choose **Re-run all jobs**. For a code change, revert its pull request.
 - **The backend:** in Cloudflare, open **personal-website-cms**, then **Deployments**, and roll back to an earlier version. This does not undo migrations.
 - **The database:** D1 keeps 7 days of history on the free plan. `npx wrangler d1 time-travel restore personal-website --timestamp=<time>`
 
@@ -42,7 +46,7 @@ D1 refuses single statements over 100 KB, so an extremely long article may need 
 | Cloudflare, secret | `GITHUB_TOKEN` | Publishing. Fine-grained, this repository only, Contents: read and write |
 | GitHub, secret | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Deploying the backend |
 | GitHub, variable | `USE_R2` | Set to `true` to store new files in R2 |
-| `worker/wrangler.jsonc` | `SITE_URL`, `GITHUB_REPO`, `GITHUB_BRANCH` | Not secret. Change these if the repository or address changes |
+| `package.json` | `homepage` | The website's address for local work. Deployments ask GitHub Pages for the real one |
 
 ## Switch file storage to R2
 

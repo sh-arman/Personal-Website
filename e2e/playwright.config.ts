@@ -15,7 +15,7 @@ export default defineConfig({
     { name: 'admin', testMatch: 'admin.spec.ts', workers: 1, use: { baseURL: 'http://localhost:8788' } },
   ],
   webServer: [
-    { command: 'npx astro preview --root site --port 4400', cwd: '..', url: 'http://localhost:4400/website/', reuseExistingServer: !process.env.CI },
+    { command: 'npx astro preview --root site --port 4400 --ignore-lock', cwd: '..', url: 'http://localhost:4400/Personal-Website/', reuseExistingServer: !process.env.CI },
     { command: 'node e2e/backend.mjs', cwd: '..', url: 'http://localhost:8788/api/health', timeout: 90_000 },
   ],
 });

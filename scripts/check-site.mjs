@@ -3,7 +3,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const dist = resolve(process.argv[2] ?? 'dist');
-const base = process.env.SITE_BASE ?? '/website';
+const { homepage } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const base = new URL(process.env.SITE_URL || homepage).pathname.replace(/\/$/, '');
 const pages = readdirSync(dist, { recursive: true }).map(String).filter((file) => file.endsWith('.html') && !file.startsWith('google'));
 const html = new Map(pages.map((file) => [file, readFileSync(join(dist, file), 'utf8')]));
 const problems = [];

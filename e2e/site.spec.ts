@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const home = '/website/';
+const home = '/Personal-Website/';
 const desktop = { width: 1440, height: 900 };
 const phone = { width: 390, height: 844 };
 
@@ -144,6 +144,6 @@ for (const theme of ['light', 'dark']) {
 }
 
 test('an unknown address shows the site\'s own page', async ({ page }) => {
-  expect((await page.goto('/website/nothing-here/'))!.status()).toBe(404);
+  expect((await page.goto('/Personal-Website/nothing-here/'))!.status()).toBe(404);
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
 });

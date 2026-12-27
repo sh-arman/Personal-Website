@@ -17,6 +17,8 @@ for (const name of ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID']) {
 }
 
 const { config } = ts.parseConfigFileTextToJson('wrangler.jsonc', readFileSync(path('worker/wrangler.jsonc'), 'utf8'));
+if (process.env.SITE_URL) config.vars.SITE_URL = new URL(`${process.env.SITE_URL.replace(/\/$/, '')}/`).href;
+if (process.env.GITHUB_REPOSITORY) config.vars.GITHUB_REPO = process.env.GITHUB_REPOSITORY;
 const [database] = config.d1_databases;
 const [files] = config.kv_namespaces;
 const filesName = `${database.database_name}-files`;

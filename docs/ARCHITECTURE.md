@@ -47,4 +47,4 @@ To add a field, add it to `shared/schema.ts`, add a migration for its column, an
 
 **Files are in Workers KV, not R2, by default.** Cloudflare asks for a payment method before it enables R2, and KV does not. KV's free plan holds 1 GB, which is thousands of web-sized images, and the backend stops uploads at 900 MB. R2 is one setting away: see [OPERATIONS.md](OPERATIONS.md#switch-file-storage-to-r2).
 
-**The dashboard lives on the Worker's address.** The session cookie then belongs to the same address as the API, which allows the strictest cookie setting. `/website/admin/` on the public site forwards there.
+**The dashboard lives on the Worker's address.** The session cookie then belongs to the same address as the API, which allows the strictest cookie setting. `/admin/` on the public site forwards there.

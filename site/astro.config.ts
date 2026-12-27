@@ -1,11 +1,14 @@
 import { fileURLToPath } from 'node:url';
 import preact from '@astrojs/preact';
 import { defineConfig } from 'astro/config';
+import { homepage } from '../package.json';
 
-// Set both of these if you move to your own domain.
+// GitHub Actions passes the address that GitHub Pages reports, so a renamed repository or an own domain just works.
+const url = new URL(process.env.SITE_URL || homepage);
+
 export default defineConfig({
-  site: process.env.SITE_ORIGIN ?? 'https://sh-arman.github.io',
-  base: process.env.SITE_BASE ?? '/website',
+  site: url.origin,
+  base: url.pathname,
   trailingSlash: 'always',
   outDir: process.env.SITE_OUT ?? '../dist',
   devToolbar: { enabled: false },
