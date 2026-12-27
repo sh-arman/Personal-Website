@@ -50,9 +50,10 @@ function setUpProgress() {
 }
 
 function setUpActiveSection() {
-  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.nav a[href^="#"]')].map((link) => [link.dataset.section, link]));
+  // Only the home page holds all the sections. Other pages are marked in the HTML.
+  if (!document.querySelector('.nav a[href="#about"]')) return;
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.nav a[data-section]')].map((link) => [link.dataset.section, link]));
   const sections = [...document.querySelectorAll<HTMLElement>('main > section[id]')];
-  if (!links.size) return;
   let active: string | undefined;
   const update = (id: string) => {
     // Sections without a menu entry of their own belong to the entry before them.
@@ -78,7 +79,7 @@ function setUpActiveSection() {
 
 function setUpReveal() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const lists = '.entries, .projects, .publications';
+  const lists = '.entries, .projects, .publications, .project-grid';
   const targets = document.querySelectorAll<HTMLElement>(`main > section > :not(${lists}), main > section > :is(${lists}) > li`);
   const observer = new IntersectionObserver((entries) => {
     let order = 0;
@@ -123,6 +124,43 @@ async function setUpNewsLinks() {
   }
 }
 
+/** Search and filters for the lists that are already on the page. The choice is kept in the address, so it can be shared. */
+function setUpFilters() {
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  if (!form) return;
+  const items = [...document.querySelectorAll<HTMLElement>('main [data-item]')].map((element) => ({ element, text: element.textContent!.toLowerCase() }));
+  const groups = [...document.querySelectorAll<HTMLElement>('main > section[id^="year-"]')];
+  const count = form.querySelector<HTMLElement>('[data-count]')!;
+  const clear = form.querySelector<HTMLButtonElement>('[type=reset]')!;
+  const read = () => Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, String(value).trim()]).filter(([, value]) => value));
+  const apply = () => {
+    const { q = '', type, year } = read();
+    const words = q.toLowerCase().split(/\s+/);
+    let shown = 0;
+    items.forEach(({ element, text }) => {
+      const match = (!type || element.dataset.type === type) && (!year || element.dataset.year === year) && words.every((word: string) => text.includes(word));
+      element.hidden = !match;
+      shown += Number(match);
+    });
+    groups.forEach((group) => { group.hidden = !group.querySelector('[data-item]:not([hidden])'); });
+    clear.hidden = !(q || type || year);
+    count.textContent = clear.hidden ? `${items.length} ${form.dataset.noun}` : shown ? `${shown} of ${items.length} ${form.dataset.noun}` : `No ${form.dataset.noun} match.`;
+  };
+  const change = () => {
+    apply();
+    const query = new URLSearchParams(read()).toString();
+    history.replaceState(null, '', query ? `?${query}` : location.pathname);
+  };
+  new URLSearchParams(location.search).forEach((value, key) => {
+    const field = form.elements.namedItem(key);
+    if (field && 'value' in field) (field as HTMLInputElement | RadioNodeList).value = value;
+  });
+  form.addEventListener('input', change);
+  form.addEventListener('submit', (event) => event.preventDefault());
+  form.addEventListener('reset', () => setTimeout(() => { change(); form.querySelector('input')!.focus(); }));
+  apply();
+}
+
 function setUpContact() {
   const form = document.querySelector<HTMLFormElement>('[data-contact]');
   if (!form) return;
@@ -160,6 +198,7 @@ setUpMenu();
 setUpSmoothScroll();
 setUpProgress();
 setUpActiveSection();
+setUpFilters();
 setUpReveal();
 void setUpNewsLinks();
 setUpContact();

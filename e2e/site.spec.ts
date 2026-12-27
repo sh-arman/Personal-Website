@@ -52,11 +52,11 @@ for (const width of [320, 390, 600, 768]) {
   });
 }
 
-test('the phone menu opens, moves to a section and closes', async ({ page }) => {
+test('the phone menu opens, moves to a page and closes', async ({ page }) => {
   await page.setViewportSize(phone);
   await page.goto(home);
   const menu = page.getByRole('button', { name: 'Menu' });
-  const link = page.getByRole('navigation').getByRole('link', { name: 'Publications' });
+  const link = page.getByRole('navigation').getByRole('link', { name: 'Contact' });
   await expect(link).toBeHidden();
   await menu.click();
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
@@ -65,21 +65,24 @@ test('the phone menu opens, moves to a section and closes', async ({ page }) => 
   await menu.click();
   await link.click();
   await expect(link).toBeHidden();
-  await expect(page).toHaveURL(/#publications$/);
-  await expect(page.getByRole('heading', { name: 'Publications' })).toBeInViewport();
+  await expect(page).toHaveURL(/#contact$/);
+  await expect(page.getByRole('heading', { name: 'Contact' })).toBeInViewport();
+  await menu.click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Publications' }).click();
+  await expect(page).toHaveURL(/\/publications\/$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Publications' })).toBeInViewport();
 });
 
-test('navigation marks the current section and works with direct links and Back', async ({ page }) => {
+test('navigation marks the section on the home page, and works with direct links and Back', async ({ page }) => {
   await page.setViewportSize(desktop);
   await page.goto(`${home}#experience`);
   const link = (name: string) => page.getByRole('navigation').getByRole('link', { name });
   await expect(link('Experience')).toHaveAttribute('aria-current', 'true');
   const distance = (id: string) => page.locator(id).evaluate((section) => Math.abs(section.getBoundingClientRect().top));
   expect(await distance('#experience')).toBeLessThan(100);
-  await link('News').click();
-  await expect(link('News')).toHaveAttribute('aria-current', 'true');
+  await link('Home').click();
+  await expect(link('Home')).toHaveAttribute('aria-current', 'true');
   await expect(link('Experience')).not.toHaveAttribute('aria-current');
-  await expect.poll(() => distance('#news')).toBeLessThan(100);
   // Chrome records the old place a moment after the scroll ends. Going Back sooner lands slightly higher.
   await page.waitForTimeout(1200);
   await page.goBack();
@@ -89,11 +92,85 @@ test('navigation marks the current section and works with direct links and Back'
   await expect(link('Contact')).toHaveAttribute('aria-current', 'true');
 });
 
-test('publications show the venue, the year and their links, without a filter', async ({ page }) => {
+for (const name of ['News', 'Publications', 'Projects', 'Experience']) {
+  test(`${name} is a page of its own, marked in the navigation and kept on reload`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.setViewportSize(desktop);
+    await page.goto(home);
+    await page.getByRole('link', { name: `View All ${name}` }).click();
+    const check = async () => {
+      await expect(page).toHaveURL(new RegExp(`/home/${name.toLowerCase()}/$`));
+      await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+      await expect(page.getByRole('navigation', { name: 'Main' }).locator('[aria-current]')).toHaveText([name]);
+      await expect(page.locator('.sidebar .name')).toHaveText('Shajedul Hasan Arman');
+      await expect(page.locator('.sidebar')).toHaveCSS('position', 'fixed');
+    };
+    await check();
+    await page.reload();
+    await check();
+    expect(errors).toEqual([]);
+  });
+}
+
+test('the home page shows a selection only', async ({ page }) => {
   await page.goto(home);
-  const papers = page.locator('#publications .publication');
+  await expect(page.locator('#publications .publication')).toHaveCount(4);
+  await expect(page.locator('#projects .project')).toHaveCount(3);
+  await expect(page.locator('#experience .entry')).toHaveCount(3);
+});
+
+test('publications can be searched and filtered, and the choice is in the address', async ({ page }) => {
+  await page.goto(`${home}publications/`);
+  const shown = page.locator('.publication:visible');
+  const years = page.locator('main section > h2:visible');
+  await expect(shown).toHaveCount(13);
+  await expect(years).toHaveText(['2026', '2025', '2024']);
+  await page.getByText('Preprint', { exact: true }).click();
+  await expect(shown).toHaveCount(1);
+  await expect(page.locator('[data-count]')).toHaveText('1 of 13 publications');
+  await page.getByText('All', { exact: true }).click();
+  await page.getByLabel('Year').selectOption('2025');
+  await expect(years).toHaveText(['2025']);
+  await page.getByRole('searchbox').fill('tahira alam');
+  await expect(page.locator('[data-count]')).toHaveText('No publications match.');
+  await page.getByLabel('Year').selectOption('');
+  await expect(shown).toHaveCount(3);
+  await expect(page).toHaveURL(/\?q=tahira\+alam$/);
+  await page.reload();
+  await expect(shown).toHaveCount(3);
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(shown).toHaveCount(13);
+  await expect(page).toHaveURL(/\/publications\/$/);
+});
+
+test('projects show whole pictures of one shape, filter by category and open their own page', async ({ page }) => {
+  await page.setViewportSize(desktop);
+  await page.goto(`${home}projects/`);
+  const cards = page.locator('.project-card:visible');
+  await expect(cards).toHaveCount(8);
+  const shapes = await page.locator('.frame:visible').evaluateAll((frames) => frames.map((frame) => (frame.clientWidth / frame.clientHeight).toFixed(1)));
+  expect(new Set(shapes)).toEqual(new Set(['1.6']));
+  await page.getByText('Independent product', { exact: true }).click();
+  await expect(cards).toHaveCount(1);
+  // The picture belongs to the title's link.
+  await cards.locator('.frame').click({ force: true });
+  await expect(page).toHaveURL(/\/projects\/dynamicmac\/$/);
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+});
+
+test('experience separates academic and industry positions and marks the current one', async ({ page }) => {
+  await page.goto(`${home}experience/`);
+  await expect(page.locator('#academic .entry')).toHaveCount(3);
+  await expect(page.locator('#industry .entry')).toHaveCount(2);
+  await expect(page.locator('.tag')).toHaveCount(1);
+  await expect(page.locator('#academic .entry').first()).toContainText('Current');
+  await expect(page.locator('#industry').getByRole('link', { name: 'Panacea Live' })).toHaveAttribute('href', 'https://panacea.live/');
+});
+
+test('publications show the venue, the year and their links', async ({ page }) => {
+  await page.goto(`${home}publications/`);
+  const papers = page.locator('.publication');
   await expect(papers).toHaveCount(13);
-  await expect(page.locator('#publications select')).toHaveCount(0);
   const journal = papers.filter({ hasText: 'Perovskite Solar Cell' });
   await expect(journal.locator('.venue')).toHaveText('Materials Advances, Royal Society of Chemistry, 2026');
   await expect(journal.getByRole('link', { name: 'DOI' })).toHaveAttribute('href', 'https://doi.org/10.1039/D5MA01427A');
@@ -101,8 +178,8 @@ test('publications show the venue, the year and their links, without a filter', 
 });
 
 test('publications show their authors, a citation and a figure from the paper', async ({ page }) => {
-  await page.goto(home);
-  const papers = page.locator('#publications .publication');
+  await page.goto(`${home}publications/`);
+  const papers = page.locator('.publication');
   await expect(papers.locator('.authors')).toHaveCount(13);
   await expect(papers.locator('.authors strong')).toHaveCount(13);
   await papers.first().getByText('Cite').click();
@@ -125,12 +202,14 @@ test('the CV opens in a page of its own, with a download', async ({ page }) => {
 });
 
 test('projects, work and degrees show their media, links and logos', async ({ page }) => {
-  await page.goto(home);
+  await page.goto(`${home}projects/`);
   const project = page.locator('#project-dynamicmac');
-  await expect(project.locator('video')).toHaveAttribute('poster', /dynamicmac\.webp$/);
   for (const name of ['Website', 'Code', 'Download']) await expect(project.getByRole('link', { name, exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Panacea Live' })).toHaveAttribute('href', 'https://panacea.live/');
+  await page.goto(`${home}projects/dynamicmac/`);
+  await expect(page.locator('video').first()).toHaveAttribute('poster', /dynamicmac\.webp$/);
+  await page.goto(`${home}experience/`);
   await expect(page.getByRole('link', { name: 'Nextgen Innovation Ltd.' })).toHaveAttribute('href', 'https://nextgenitltd.com/');
+  await page.goto(home);
   const degree = page.locator('#education .entry').filter({ hasText: 'University of Asia Pacific' });
   await expect(degree.locator('.when')).toHaveText(/2017.*2021/);
   await expect(page.locator('#education img.logo')).toHaveCount(2);
@@ -269,7 +348,8 @@ test('each page tells search engines what it is, and links to the pages around i
   expect(front.graph[1].alternateName).toContain('Arman Hasan');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('About Shajedul Hasan Arman');
 
-  await page.locator('#publications').getByRole('link', { name: /^GallNet/ }).click();
+  await page.goto(`${home}publications/`);
+  await page.getByRole('link', { name: /^GallNet/ }).click();
   await expect(page).toHaveURL(/\/publications\/gallnet-[\w-]+\/$/);
   await expect(page.locator('meta[name=citation_author]')).toHaveCount(8);
   await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Publications' }).click();
@@ -280,7 +360,7 @@ test('each page tells search engines what it is, and links to the pages around i
   expect((await read('about/')).types).toEqual(['AboutPage', 'Person', 'BreadcrumbList']);
 });
 
-for (const path of ['about/', 'publications/', 'publications/3d-u-net-brain-tumor-segmentation-brats/', 'projects/']) {
+for (const path of ['about/', 'experience/', 'projects/dynamicmac/', 'publications/', 'publications/3d-u-net-brain-tumor-segmentation-brats/', 'projects/']) {
   test(`/${path} has no accessibility problems and fits a phone`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const size of [desktop, phone]) {

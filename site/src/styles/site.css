@@ -46,7 +46,7 @@ h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 h1, h2 { font: 500 1.6rem/1.25 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
 h3 { font-size: 1rem; font-weight: 600; line-height: 1.45; }
-h3 a { color: var(--text); }
+h3 a, .project-card h2 a { color: var(--text); }
 img { display: block; max-width: 100%; height: auto; }
 .icon { width: 1.2rem; height: 1.2rem; flex: none; }
 
@@ -74,6 +74,7 @@ main:focus { outline: none; }
 }
 .nav, main, .footer { margin-left: var(--side); padding-inline: clamp(1.5rem, 4.5vw, 4.5rem); }
 main > *, .footer { max-width: 46rem; }
+main > .wide { max-width: 60rem; }
 .footer { box-sizing: content-box; padding-block: 1.5rem 2.5rem; color: var(--muted); font-size: 0.875rem; }
 
 .portrait { width: clamp(7rem, 21vh, 11rem); aspect-ratio: 1; object-fit: cover; border-radius: 50%; margin-bottom: 1.1rem; }
@@ -151,16 +152,55 @@ section > h1, section > h2 { margin-bottom: 1.25rem; }
 .publication + .publication, .project + .project { margin-top: 2.25rem; }
 .publication:has(> .cover) { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: 1.5rem; }
 .project:has(> .cover) { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.5rem; }
-:is(.publication h3, .project h3, .project h2) { font-family: inherit; font-weight: 600; font-size: 1.2rem; line-height: 1.35; }
-:is(.publication h3, .project h3, .project h2) a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: color 0.18s, background-size 0.3s; }
-:is(.publication h3, .project h3, .project h2) a:hover { color: var(--accent-strong); background-size: 100% 1px; }
+:is(.publication h3, .project h3, .project-card h2) { font-family: inherit; font-weight: 600; font-size: 1.2rem; line-height: 1.35; }
+:is(.publication h3, .project h3, .project-card h2) a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: color 0.18s, background-size 0.3s; }
+:is(.publication h3, .project h3, .project-card h2) a:hover { color: var(--accent-strong); background-size: 100% 1px; }
 :is(.publication, .project):hover .cover { border-color: var(--accent); }
 .venue { margin-top: 0.25rem; font-size: 0.95rem; }
 .authors { margin-top: 0.6rem; color: var(--soft); } .authors strong { color: var(--text); }
-:is(.publication, .project, .article) .actions { gap: 0.5rem 0.65rem; margin-top: 0.75rem; }
-:is(.publication, .project, .article) .actions > a, .publication summary { display: flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.6rem; border: 1px solid var(--accent); border-radius: 3px; text-decoration: none; transition: background-color 0.18s, color 0.18s; }
-:is(.publication, .project, .article) .actions > a:hover, .publication summary:hover, .publication [open] summary { background: var(--accent); color: var(--bg); }
-:is(.publication, .project, .article) .actions .icon { width: 1rem; height: 1rem; }
+:is(.publication, .project, .project-card, .article) .actions { gap: 0.5rem 0.65rem; margin-top: 0.75rem; }
+:is(.publication, .project, .project-card, .article) .actions > a, .publication summary { display: flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.6rem; border: 1px solid var(--accent); border-radius: 3px; text-decoration: none; transition: background-color 0.18s, color 0.18s; }
+:is(.publication, .project, .project-card, .article) .actions > a:hover, .publication summary:hover, .publication [open] summary { background: var(--accent); color: var(--bg); }
+:is(.publication, .project, .project-card, .article) .actions .icon { width: 1rem; height: 1rem; }
+.tag { display: inline-block; margin-right: 0.25rem; padding: 0 0.45rem; border: 1px solid var(--accent); border-radius: 3px; color: var(--accent); font-size: 0.75rem; font-weight: 600; line-height: 1.5; vertical-align: 0.1em; }
+
+/* Experience: one line that runs through the positions, filled in where one is current. */
+.timeline .entry { grid-template-columns: 9rem minmax(0, 1fr); }
+.timeline .entry + .entry { margin-top: 0; }
+.timeline .when { white-space: nowrap; }
+.timeline .what { position: relative; padding: 0 0 2.25rem 1.6rem; border-left: 1px solid var(--line); }
+.timeline .entry:last-child .what { padding-bottom: 0; }
+.timeline .what::before { content: ''; position: absolute; left: -5px; top: 0.5rem; width: 9px; height: 9px; border: 1.5px solid var(--accent); border-radius: 50%; background: var(--bg); }
+.timeline .what:has(.tag)::before { background: var(--accent); }
+
+/* Projects page: whole pictures in frames of one shape. */
+.project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 2.75rem 2rem; margin-top: 2rem; }
+.project-card { position: relative; }
+.frame { overflow: hidden; aspect-ratio: 8 / 5; margin-bottom: 1rem; border: 1px solid var(--line); background: var(--hover); transition: border-color 0.25s; }
+.frame:empty { display: none; }
+.frame .cover { width: 100%; height: 100%; border: 0; object-fit: contain; }
+.project-card:hover .frame { border-color: var(--accent); }
+.project-card:hover .frame .cover { transform: scale(1.025); }
+.project-card h2 a::after { content: ''; position: absolute; inset: 0; }
+.project-card :is(.actions, video) { position: relative; z-index: 1; }
+.project-card .actions { width: fit-content; }
+.project-card .meta { margin-top: 0.4rem; }
+.project-card p { margin-top: 0.35rem; font-size: 0.95rem; }
+
+/* Search and filters above a list. They need JavaScript, so they show only with it. */
+.filters { display: none; }
+.js .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.5rem; }
+.filters .search { flex: 1 1 16rem; } .filters .search input { width: 100%; }
+.filters fieldset { display: flex; flex-wrap: wrap; gap: 0.4rem; flex-basis: 100%; min-width: 0; margin: 0; padding: 0; border: 0; }
+.filters fieldset label { padding: 0.25rem 0.75rem; border: 1px solid var(--line); border-radius: 3px; color: var(--soft); font-size: 0.9rem; cursor: pointer; transition: color 0.18s, border-color 0.18s, background-color 0.18s; }
+.filters fieldset label:hover { border-color: var(--accent); color: var(--text); }
+.filters fieldset label:has(:checked) { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+.filters fieldset label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.filters fieldset input { position: absolute; opacity: 0; pointer-events: none; }
+.filters button { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.filters .meta { flex-basis: 100%; }
+[hidden] { display: none !important; }
+
 .credit { margin-top: 2rem; color: var(--muted); font-size: 0.85rem; }
 video { display: block; background: #000; }
 .cover img { width: 100%; }
@@ -208,8 +248,10 @@ select, input, textarea { font: inherit; color: var(--text); background: var(--b
 /* Trails, profiles and facts */
 .back ol { display: flex; flex-wrap: wrap; } .back li + li::before { content: '/'; margin-inline: 0.5rem; color: var(--muted); }
 .profiles { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; } .footer .profiles { margin-bottom: 0.75rem; }
-.facts { margin-top: 2rem; } section > .back { margin-bottom: 0.4rem; } .spaced { margin-top: 2rem; }
-.publication-page h1 { font-size: clamp(1.55rem, 2.8vw, 2rem); } .publication-page h2 { margin: 2rem 0 0.75rem; } .publication-page .hero:empty { display: none; }
+.facts { margin-top: 2rem; } section > .back { margin-bottom: 0.4rem; } 
+.publication-page h1 { font-size: clamp(1.55rem, 2.8vw, 2rem); } :is(.publication-page, .project-page) > h2 { margin: 2.25rem 0 0.75rem; } .hero:empty { display: none; }
+.project-page > h2 + .prose { margin-top: 0; }
+.project-page .prose h2 { font: 600 1.05rem/1.4 var(--sans); letter-spacing: 0; }
 
 /* Articles */
 .article { padding-block: 2.5rem 3rem; }
@@ -229,7 +271,8 @@ pre { overflow-x: auto; padding: 0.9rem 1rem; background: var(--code); border: 1
 :not(pre) > code { padding: 0.1em 0.3em; background: var(--code); border-radius: 2px; font: 0.88em var(--mono); }
 figcaption { margin-top: 0.5rem; color: var(--muted); font-size: 0.9rem; }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 0.75rem; margin-top: 1.5rem; }
-.gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--line); }
+.gallery img { width: 100%; aspect-ratio: 8 / 5; object-fit: contain; background: var(--hover); border: 1px solid var(--line); transition: border-color 0.25s; }
+.gallery a:hover img { border-color: var(--accent); }
 .hljs-comment, .hljs-quote { color: var(--muted); }
 .hljs-keyword, .hljs-built_in, .hljs-type, .hljs-selector-tag { color: var(--accent); font-weight: 600; }
 .hljs-string, .hljs-regexp, .hljs-addition { color: #3d6b4c; }
@@ -274,6 +317,13 @@ figcaption { margin-top: 0.5rem; color: var(--muted); font-size: 0.9rem; }
   .entry, .achievement-group { grid-template-columns: 1fr; gap: 0.1rem; }
   .skills > div { grid-template-columns: 1fr; gap: 0; }
   .publication:has(> .cover) { grid-template-columns: 1fr; gap: 0.9rem; }
+  .brief :is(.place, .tagline, .social) { display: none; }
+  .brief { display: grid; grid-template-columns: 1fr auto; align-items: end; } .brief .identity { grid-template-columns: 4.5rem 1fr; } .brief .portrait { width: 4.5rem; } .brief .name { font-size: 1.25rem; } .brief .affiliation .logo { display: none; }
+  .brief .tools { flex-direction: column; gap: 0; } .brief .button { display: none; }
+  .timeline .entry { grid-template-columns: 1fr; position: relative; padding: 0 0 2rem 1.25rem; border-left: 1px solid var(--line); }
+  .timeline .entry:last-child { padding-bottom: 0; }
+  .timeline .what { position: static; padding: 0; border: 0; }
+  .timeline .what::before { top: 0.55rem; }
 }
 
 /* Motion: only when the visitor allows it. */
@@ -282,9 +332,16 @@ figcaption { margin-top: 0.5rem; color: var(--muted); font-size: 0.9rem; }
   /* Between pages, the profile and the menu stay and only the content fades. */
   .sidebar { view-transition-name: profile; }
   .nav { view-transition-name: menu; }
+  [data-morph] { view-transition-name: attr(data-morph type(<custom-ident>), none); }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.2s; }
   .js .reveal { opacity: 0; transform: translateY(10px); transition: opacity 0.5s ease, transform 0.5s ease; transition-delay: calc(var(--order, 0) * 45ms); }
   .js .reveal.seen { opacity: 1; transform: none; }
+  .js .reveal :is(img.cover, .frame) { clip-path: inset(0 0 14%); transition: clip-path 0.7s ease, border-color 0.25s, transform 0.4s; transition-delay: calc(var(--order, 0) * 45ms), 0s, 0s; }
+  .js .reveal.seen :is(img.cover, .frame) { clip-path: inset(0); }
+  /* Citations and abstracts unfold where the browser can measure them. */
+  details { interpolate-size: allow-keywords; }
+  details::details-content { height: 0; overflow: clip; transition: height 0.25s ease, content-visibility 0.25s allow-discrete; }
+  details[open]::details-content { height: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-smooth] { scroll-behavior: auto; }

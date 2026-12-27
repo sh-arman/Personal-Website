@@ -36,7 +36,7 @@ export function shareImageOf(page: Pick<PageInfo, 'path' | 'image'>, { media, se
 }
 
 const listOf = (names: string[]) => new Intl.ListFormat('en').format(names);
-export const hasProjectPage = (project: Project) => Boolean(project.description || project.images.length);
+export const hasProjectPage = (project: Project) => Boolean(project.description || project.problem || project.implementation || project.images.length);
 export const publicationPath = (item: Pick<Publication, 'slug'>) => `publications/${item.slug}/`;
 export const venueLine = (item: Publication) => [item.venue, item.date.slice(0, 4)].filter(Boolean).join(', ');
 
@@ -90,6 +90,11 @@ export function pagesOf(content: SiteContent): PageInfo[] {
       ...own(item, item.name, item.summary),
       path: `projects/${item.slug}/`, label: item.name, image: item.thumbnail, updated: item.publishedAt, source: { collection: 'projects' as const, id: item.id },
     })),
+    ...(content.experience.length ? [{
+      ...base, path: 'experience/', label: 'Experience', title: `Experience — ${name}`,
+      description: clip(`Work and academic positions of ${name} at ${listOf([...new Set(content.experience.map((item) => item.organization))])}.`),
+      updated: newest(content.experience), source: { collection: 'experience' as const, id: '' },
+    }] : []),
     ...(posts.length ? [{
       ...base, path: 'blog/', label: 'Blog', title: `Blog — ${name}`, description: `Articles by ${name}.`, updated: newest(posts), source: { collection: 'posts' as const, id: '' },
     }] : []),
@@ -130,6 +135,8 @@ export function checkPages(content: SiteContent, siteUrl: string): Finding[] {
     ['', content.profile.shortBio], ['', content.profile.longBio], ['', content.profile.contactIntro],
     ...content.news.map((item): [string, RichNode | null] => ['news/', item.description]),
     ...content.projects.map((item): [string, RichNode | null] => [hasProjectPage(item) ? `projects/${item.slug}/` : 'projects/', item.description]),
+    ...content.projects.flatMap((item): [string, RichNode | null][] => [item.problem, item.implementation].map((doc) => [`projects/${item.slug}/`, doc])),
+    ...content.experience.map((item): [string, RichNode | null] => ['experience/', item.description]),
     ...content.posts.map((item): [string, RichNode | null] => [`blog/${item.slug}/`, item.body]),
   ];
   for (const [path, node] of texts) {

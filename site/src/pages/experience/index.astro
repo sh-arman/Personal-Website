@@ -1,0 +1,10 @@
+---
+import { ExperiencePage } from '../../components/pages.tsx';
+import { content, headFor, site } from '../../content.ts';
+import Page from '../../Page.astro';
+
+const head = content.experience.length ? headFor('experience/') : { title: 'experience', description: 'experience', index: false };
+---
+<Page {...head}>
+  <ExperiencePage site={site} />
+</Page>

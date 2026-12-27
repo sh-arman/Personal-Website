@@ -23,7 +23,8 @@ function Portrait() {
   return <img class="portrait" src={`${base}images/shajedul-hasan-arman.webp`} srcset={`${base}images/shajedul-hasan-arman-352.webp 352w, ${base}images/shajedul-hasan-arman.webp 480w`} sizes="(max-width: 48rem) 88px, 176px" width={480} height={480} alt={`Portrait of ${fullName}`} />;
 }
 
-export function Sidebar() {
+/** `brief` shortens the profile on phones, so that the page itself starts sooner. */
+export function Sidebar({ brief }: { brief: boolean }) {
   const { content, base } = useSite();
   const { profile } = content;
   const links: [IconName, string, string][] = [
@@ -34,7 +35,7 @@ export function Sidebar() {
     ['researchgate', 'ResearchGate', profile.researchgateUrl],
   ];
   return (
-    <header class="sidebar">
+    <header class={brief ? 'sidebar brief' : 'sidebar'}>
       <div class="identity">
         <Portrait />
         <div>

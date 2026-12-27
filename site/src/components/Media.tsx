@@ -33,8 +33,8 @@ export function Image({ id, sizes, class: className, eager, alt }: ImageProps) {
   );
 }
 
-/** The picture, GIF or video beside a paper or project. Videos wait for the visitor, and GIFs stand still when motion is reduced. */
-export function Cover({ of, image, sizes, eager }: { of: string; image: string | null; sizes: string; eager?: boolean }) {
+/** The picture, GIF or video beside a paper or project. `still` shows the first frame only. Videos wait for the visitor, and GIFs stand still when motion is reduced. */
+export function Cover({ of, image, sizes, eager, still: onlyStill }: { of: string; image: string | null; sizes: string; eager?: boolean; still?: boolean }) {
   const { base } = useSite();
   const media = useMedia();
   const item = media.item(image);
@@ -42,13 +42,13 @@ export function Cover({ of, image, sizes, eager }: { of: string; image: string |
   if (figure) {
     const { width, height, alt, video } = figure;
     const src = `${base}images/${figure.file}`;
-    return video
+    return video && !onlyStill
       ? <video class="cover" src={video} poster={src} width={width} height={height} aria-label={alt} controls muted playsInline preload="none" />
-      : <img class="cover" src={src} width={width} height={height} alt={alt} loading="lazy" decoding="async" />;
+      : <img class="cover" src={src} width={width} height={height} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />;
   }
   const moving = item && motion(item);
   const still = item && stills(item).at(-1);
-  if (!moving || !still) return <Image id={image} sizes={sizes} class="cover" eager={eager} />;
+  if (!moving || !still || onlyStill) return <Image id={image} sizes={sizes} class="cover" eager={eager} />;
   const [src, poster] = [media.url(item.id, moving.name), media.url(item.id, still.name)];
   if (moving.name.startsWith('video')) {
     return <video class="cover" src={src} poster={poster} width={moving.width} height={moving.height} aria-label={item.alt} controls muted playsInline preload="none" />;

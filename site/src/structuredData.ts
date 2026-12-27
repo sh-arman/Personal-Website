@@ -1,5 +1,5 @@
 import type { SiteContent } from '../../shared/content.ts';
-import { publicationPath, type PageInfo } from '../../shared/seo.ts';
+import { hasProjectPage, publicationPath, type PageInfo } from '../../shared/seo.ts';
 import { richTextToPlain } from '../../shared/richText.ts';
 import { cvLinks, emailsOf } from './components/Sidebar.tsx';
 import { profileLinks } from './components/Profiles.tsx';
@@ -63,6 +63,7 @@ export function structuredData(content: SiteContent, page: PageInfo, home: strin
       keywords: post.tags, articleSection: post.category, author: me, publisher: me,
     })];
   } else if (section === 'publications') main = [about('CollectionPage', { about: me, mainEntity: listOf(publications.map((item) => [item.title, publicationPath(item)])) })];
+  else if (section === 'projects') main = [about('CollectionPage', { about: me, mainEntity: listOf(projects.filter(hasProjectPage).map((item) => [item.name, `projects/${item.slug}/`])) })];
   else if (section === 'blog') main = [about('Blog', { author: me })];
   else main = [about(section === 'cv' && cvLinks(content) ? 'WebPage' : 'CollectionPage', { about: me })];
   return { '@graph': [...main, ...(page.path ? [breadcrumbs(page, home)] : [])] };

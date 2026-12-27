@@ -3,8 +3,9 @@ import { renderToString } from 'preact-render-to-string';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Post, Project, Publication, SiteContent } from '../../shared/content.ts';
 import { collections, type CollectionName } from '../../shared/schema.ts';
+import { hasProjectPage } from '../../shared/seo.ts';
 import type { SiteContext } from '../../site/src/components/context.ts';
-import { HomePage, PostPage, ProjectPage, PublicationPage } from '../../site/src/components/pages.tsx';
+import { ExperiencePage, HomePage, PostPage, ProjectPage, ProjectsPage, PublicationPage } from '../../site/src/components/pages.tsx';
 import siteCss from '../../site/src/styles/site.css?url';
 import { api, type Media, type Values } from './api.ts';
 import { IconButton, Loading, useLoad } from './ui.tsx';
@@ -29,9 +30,10 @@ function renderBody(data: SiteContent, props: Props) {
   let page: VNode = <HomePage site={site} />;
   if (name === 'posts') page = <PostPage site={site} post={content.posts.find((item) => item.id === id) as Post} />;
   if (name === 'publications') page = <PublicationPage site={site} item={content.publications.find((item) => item.id === id) as Publication} />;
+  if (name === 'experience') page = <ExperiencePage site={site} />;
   if (name === 'projects') {
     const project = content.projects.find((item) => item.id === id) as Project;
-    if (project.description || project.images.length) page = <ProjectPage site={site} project={project} />;
+    page = hasProjectPage(project) ? <ProjectPage site={site} project={project} /> : <ProjectsPage site={site} />;
   }
   return renderToString(page);
 }
