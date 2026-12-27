@@ -27,9 +27,9 @@ GitHub Pages addresses follow the repository name, and **old addresses stop work
 
 ## Back up and restore
 
-**Back up:** The **Overview** page has a **Download a backup** link. The file holds every draft, item and message, so keep it private. It does not hold images and PDFs, but those are in your Google Drive folder. Everything public is also in `content/site.json`, with its full history.
+**Back up:** The **Overview** page has a **Download a backup** link. The file holds every draft, item and message, so keep it private. It does not hold images and PDFs, so keep your originals. Everything public is also in `content/site.json`, with its full history.
 
-**Restore** into an empty database with the migrations applied, then connect Google Drive again:
+**Restore** into an empty database with the migrations applied:
 
 ```
 npx wrangler d1 execute personal-website --remote --file backup-2026-01-01.sql
@@ -42,23 +42,21 @@ D1 refuses single statements over 100 KB, so an extremely long article may need 
 | Where | Name | Purpose |
 |---|---|---|
 | Cloudflare, secret | `ADMIN_EMAIL` | The only account that may sign in |
-| Cloudflare, secret | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in and Google Drive. After a new client secret, connect Google Drive again |
+| Cloudflare, secret | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in |
 | Cloudflare, secret | `GITHUB_TOKEN` | Publishing. Fine-grained, this repository only, Contents: read and write |
 | GitHub, secret | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Deploying the backend |
+| GitHub, variable | `USE_R2` | Set to `true` to store new files in R2 |
 | `package.json` | `homepage` | The website's address for local work. Deployments ask GitHub Pages for the real one |
 
-## Files in Google Drive
+## Switch file storage to R2
 
-Images and PDFs are in the folder you connected on the **Overview** page. You can rename or move the folder and the files in it. The website still finds them.
+R2's free allowance is larger (10 GB), but **Cloudflare asks for a payment method to enable it, and use above the allowance is charged.** The backend stops uploads at 9 GB to stay inside it.
 
-- **Delete files in the dashboard, not in Drive.** A file deleted in Drive disappears from the website sooner or later. You can bring it back from Drive's trash for 30 days.
-- **Keep the folder's sharing on "Restricted".** It also holds files of unpublished drafts and old resumes.
-- **Files you add in Drive yourself do not appear in the dashboard.** Upload them there.
-- **Do not remove the app from your Google account's connections.** The dashboard would lose the files it already made, and you would have to upload them again.
+1. In Cloudflare, open **R2** and complete its sign-up.
+2. Add **Workers R2 Storage: Edit** to the Cloudflare token from the setup guide.
+3. In GitHub, add the repository variable `USE_R2` with the value `true`, then run **Deploy backend**.
 
-Google ends the access if it is not used for six months. The Overview page then asks you to connect again. Choose the same folder.
-
-A public file is copied to Cloudflare the first time somebody opens it, and the copy lasts 60 days. Visitors therefore do not wait for Google, and files in use stay online for a while when Drive is not connected. Private files are never copied.
+New files go to R2. Existing files stay in KV and keep working. Leave the variable on from then on.
 
 ## Free limits
 
@@ -66,8 +64,7 @@ A public file is copied to Cloudflare the first time somebody opens it, and the 
 |---|---|---|
 | Workers | 100,000 requests a day | Images, the CV link and the contact form pause until the next day. The website stays up |
 | D1 | 500 MB, 100,000 rows written a day | Saving pauses until the next day |
-| Google Drive | 15 GB, shared with Gmail and Google Photos | Uploads stop until you free some space |
-| KV (copies of public files) | 1 GB, 1,000 writes and 100,000 reads a day | Images and the CV link pause until the next day |
+| KV | 1 GB, 1,000 writes and 100,000 reads a day | Uploads or images pause until the next day |
 | GitHub Pages and Actions | Free for public repositories | |
 
 On the free plans, reaching a limit pauses the service. It does not create a bill.

@@ -7,13 +7,13 @@ An academic website with a private dashboard for editing it.
 
 | Guide | For |
 |---|---|
-| [Setup](docs/SETUP.md) | Connecting Cloudflare, Google sign-in, Google Drive and publishing, step by step |
+| [Setup](docs/SETUP.md) | Connecting Cloudflare, Google sign-in and publishing, step by step |
 | [Operations](docs/OPERATIONS.md) | Updating, backups, rollback, settings, limits |
 | [Architecture](docs/ARCHITECTURE.md) | How it works, and why |
 
 ## Stack
 
-Astro and Preact (static site), Cloudflare Workers with Hono (API), D1 (database), Google Drive (images and PDFs), Tiptap (editor), GitHub Actions and GitHub Pages (hosting). Everything runs on free plans.
+Astro and Preact (static site), Cloudflare Workers with Hono (API), D1 (database), Workers KV or R2 (files), Tiptap (editor), GitHub Actions and GitHub Pages (hosting). Everything runs on free plans.
 
 ## Work on it locally
 

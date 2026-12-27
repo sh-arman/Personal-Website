@@ -1,9 +1,8 @@
 import type { MediaItem, MediaVariant } from '../../shared/content.ts';
 import { collectionNames, collections, toColumn } from '../../shared/schema.ts';
-import { uploadToDrive } from './drive.ts';
 import type { Env } from './env.ts';
-import { ApiError, notFound, now } from './errors.ts';
-import { cleanFilename, deleteFiles, detectType, fileHeaders, getPrivateFile, getPublicFile, readForm, typeOf } from './files.ts';
+import { ApiError, log, notFound, now } from './errors.ts';
+import { cleanFilename, deleteFiles, detectType, ensureRoom, fileHeaders, getFile, putFile, readForm, typeOf } from './files.ts';
 
 const maxUploadBytes = 20_000_000;
 const variantName = /^(\d{2,4}\.(webp|jpg|png)|share\.jpg|file\.pdf)$/;
@@ -62,20 +61,18 @@ export async function uploadMedia(env: Env, request: Request) {
   const size = uploads.reduce((total, { data }) => total + data.byteLength, 0);
   const largest = variants.filter(({ name }) => name !== 'share.jpg').at(-1);
   if (kind === 'image' && !largest) throw new ApiError(400, 'invalid', 'The image sizes are not valid.');
-  const text = (field: string) => String(form.get(field) ?? '').trim().slice(0, 500);
-  const filename = cleanFilename(text('filename'));
-  const driveName = (name: string) => (kind === 'pdf' ? filename : `${filename.replace(/\.[^.]*$/, '')}-${name}`);
+  await ensureRoom(env, size);
+  const keys = uploads.map(({ name }) => keyOf(id, name));
   try {
-    const results = await Promise.allSettled(uploads.map(({ name, data }) => uploadToDrive(env, keyOf(id, name), { name: driveName(name), type: typeOf(name), data })));
-    const failed = results.find((result) => result.status === 'rejected');
-    if (failed) throw failed.reason;
+    await Promise.all(uploads.map(({ name, data }) => putFile(env, keyOf(id, name), data)));
+    const text = (field: string) => String(form.get(field) ?? '').trim().slice(0, 500);
     await env.DB.prepare(
       `INSERT INTO media (id, kind, filename, size, width, height, variants, alt, caption, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).bind(id, kind, filename, size, largest?.width ?? null, largest?.height ?? null,
+    ).bind(id, kind, cleanFilename(text('filename')), size, largest?.width ?? null, largest?.height ?? null,
       JSON.stringify(variants), text('alt'), text('caption'), now(), now()).run();
   } catch (error) {
-    await deleteFiles(env, uploads.map(({ name }) => keyOf(id, name)));
+    await deleteFiles(env, keys).catch(() => log('orphan_files', { keys }));
     throw error;
   }
   return toMediaItem((await findMedia(env, id))!);
@@ -115,18 +112,19 @@ export async function deleteMedia(env: Env, id: string) {
   }
   await env.DB.prepare('DELETE FROM media WHERE id = ?').bind(id).run();
   const names = row.kind === 'pdf' ? ['file.pdf'] : (JSON.parse(row.variants) as MediaVariant[]).map(({ name }) => name);
-  await deleteFiles(env, names.map((name) => keyOf(id, name)));
+  const keys = names.map((name) => keyOf(id, name));
+  await deleteFiles(env, keys).catch(() => log('orphan_files', { keys }));
 }
 
 /** Private files answer exactly like missing ones, so nobody can tell that a draft exists. */
 export async function serveMedia(env: Env, id: string, name: string, asAdmin: boolean) {
   const row = variantName.test(name) ? await findMedia(env, id) : null;
   if (!row || (!asAdmin && !row.is_public)) throw notFound();
-  const body = await (asAdmin ? getPrivateFile : getPublicFile)(env, keyOf(id, name));
+  const body = await getFile(env, keyOf(id, name));
   if (!body) throw notFound();
   return new Response(body, {
     headers: {
-      ...fileHeaders(typeOf(name), row.kind === 'pdf' ? row.filename : name, asAdmin ? 'private, max-age=86400' : 'public, max-age=86400'),
+      ...fileHeaders(typeOf(name), row.kind === 'pdf' ? row.filename : name, asAdmin ? 'private, max-age=3600' : 'public, max-age=86400'),
       ...(asAdmin ? {} : { 'Cross-Origin-Resource-Policy': 'cross-origin' }),
     },
   });

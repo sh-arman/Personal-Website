@@ -22,9 +22,7 @@
     "SITE_URL": "https://sh-arman.github.io/Personal-Website/",
     "GITHUB_REPO": "sh-arman/Personal-Website",
     "GITHUB_BRANCH": "main",
-    "GITHUB_API_URL": "https://api.github.com",
-    "GOOGLE_API_URL": "https://www.googleapis.com",
-    "GOOGLE_TOKEN_URL": "https://oauth2.googleapis.com/token"
+    "GITHUB_API_URL": "https://api.github.com"
   }
   // Secrets, set in the Cloudflare dashboard and never here:
   // ADMIN_EMAIL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GITHUB_TOKEN
