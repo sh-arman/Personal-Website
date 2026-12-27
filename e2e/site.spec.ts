@@ -137,6 +137,75 @@ test('projects, work and degrees show their media, links and logos', async ({ pa
   await expect(page.locator('.sidebar a[href^="mailto:"]')).toHaveCount(2);
 });
 
+test('the UCF seal shows beside the affiliation and the degree, from one file', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => { if (request.url().includes('ucf-seal')) requests.push(request.url()); });
+  await page.goto(home);
+  const seals = page.getByAltText('University of Central Florida seal', { exact: true });
+  await expect(seals).toHaveCount(2);
+  for (const seal of await seals.all()) {
+    await seal.scrollIntoViewIfNeeded();
+    await expect.poll(() => seal.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(192);
+    const { width, height } = (await seal.boundingBox())!;
+    expect(width).toBe(height);
+  }
+  expect(requests).toHaveLength(1);
+});
+
+for (const [name, size] of [['desktop', desktop], ['phone', phone]] as const) {
+  test(`home page news scrolls in its own list and hands over at the end, on a ${name}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto(home);
+    const list = page.getByRole('region', { name: 'Recent news' });
+    await expect(list.locator('.entry')).toHaveCount(10);
+    await expect(page.getByText('Older news')).toHaveCount(0);
+    await page.locator('#news').scrollIntoViewIfNeeded();
+    await list.focus();
+    await page.keyboard.press('End');
+    const left = () => list.evaluate((box) => box.scrollHeight - box.clientHeight - box.scrollTop);
+    await expect.poll(left).toBeLessThan(2);
+    await expect(list.locator('.entry').last()).toBeInViewport({ ratio: 1 });
+    // Let the scroll gesture end, because the wheel stays with the list until then.
+    await page.waitForTimeout(500);
+    const before = await page.evaluate(() => scrollY);
+    await list.hover();
+    await page.mouse.wheel(0, 400);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
+  });
+}
+
+test('View All News opens the archive, page by page', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(home);
+  await page.getByRole('link', { name: 'View All News' }).click();
+  await expect(page).toHaveURL(/\/home\/news\/$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'News' })).toBeVisible();
+  await expect(page.locator('main .entry')).toHaveCount(10);
+  const pages = page.getByRole('navigation', { name: 'News pages' });
+  await expect(pages.getByRole('link', { name: 'Previous' })).toHaveCount(0);
+  const dates = await page.locator('main .entry time').evaluateAll((times) => times.map((time) => time.getAttribute('datetime')!));
+  expect(dates).toEqual([...dates].sort().reverse());
+  await pages.getByRole('link', { name: 'Next' }).click();
+  await expect(page).toHaveURL(/\/home\/news\/2\/$/);
+  await expect(page.locator('main .entry')).toHaveCount(1);
+  await expect(pages.getByRole('link', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page');
+  await expect(pages.getByRole('link', { name: 'Next' })).toHaveCount(0);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/home\/news\/$/);
+  expect(errors).toEqual([]);
+});
+
+test('a direct link to a news entry works, also after it moved to another page', async ({ page }) => {
+  await page.goto(`${home}news/2/`);
+  const id = (await page.locator('main .entry').getAttribute('id'))!;
+  await page.goto(`${home}news/#${id}`);
+  await expect(page).toHaveURL(new RegExp(`/news/2/#${id}$`));
+  await expect(page.locator(`[id="${id}"]`)).toBeInViewport();
+  await page.goto(`${home}news/#news-does-not-exist`);
+  await page.reload();
+  await expect(page.locator('[data-news-status]')).toContainText('no longer on the site');
+});
+
 test('starts light, and remembers dark once chosen', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(home);
@@ -174,8 +243,10 @@ for (const theme of ['light', 'dark']) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const size of [desktop, phone]) {
       await page.setViewportSize(size);
-      await page.goto(home);
-      expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id, nodes }) => [id, nodes[0]?.html])).toEqual([]);
+      for (const path of ['', 'news/']) {
+        await page.goto(home + path);
+        expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id, nodes }) => [id, nodes[0]?.html])).toEqual([]);
+      }
     }
   });
 }

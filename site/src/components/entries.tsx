@@ -1,16 +1,15 @@
 import type { ComponentChildren } from 'preact';
 import type { Achievement, Education, Experience, LinkItem, News, Post, Project, Publication } from '../../../shared/content.ts';
 import { readingMinutes } from '../../../shared/richText.ts';
-import { logos } from '../figures.ts';
 import { useSite } from './context.ts';
 import { formatDate, formatRange } from './format.ts';
 import { Icon } from './Icon.tsx';
-import { Cover, Image, PdfLink, useMedia } from './Media.tsx';
+import { Cover, Image, Logo, PdfLink, useMedia } from './Media.tsx';
 import { RichText } from './RichText.tsx';
 
 /** One row with the date in the margin. News, jobs and degrees all share it. */
-function Entry({ when, children }: { when: string; children: ComponentChildren }) {
-  return <li class="entry"><p class="when">{when}</p><div class="what">{children}</div></li>;
+function Entry({ when, id, children }: { when: ComponentChildren; id?: string; children: ComponentChildren }) {
+  return <li id={id} class="entry"><p class="when">{when}</p><div class="what">{children}</div></li>;
 }
 
 const Linked = ({ url, children }: { url: string; children: ComponentChildren }) => (url ? <a href={url}>{children}</a> : <>{children}</>);
@@ -19,12 +18,15 @@ const Meta = ({ parts }: { parts: (string | false | undefined)[] }) => {
   return shown.length ? <p class="meta">{shown.join(' · ')}</p> : null;
 };
 
-export function NewsEntry({ item }: { item: News }) {
+/** On the News page, each date is the address of its entry. */
+export function NewsEntry({ item, anchor }: { item: News; anchor?: boolean }) {
+  const id = anchor ? `news-${item.slug}` : undefined;
+  const date = <time dateTime={item.date}>{formatDate(item.date)}</time>;
   return (
-    <Entry when={formatDate(item.date)}>
+    <Entry id={id} when={id ? <a href={`#${id}`} aria-label={`${formatDate(item.date)}: link to “${item.title}”`}>{date}</a> : date}>
+      <Image id={item.image} sizes="96px" class="thumb" />
       <p class={item.featured ? 'headline' : undefined}><Linked url={item.url}>{item.title}</Linked></p>
       <RichText doc={item.description} />
-      <Image id={item.image} sizes="(min-width: 800px) 420px, 80vw" class="inset" />
     </Entry>
   );
 }
@@ -117,18 +119,10 @@ export function ExperienceEntry({ item }: { item: Experience }) {
   );
 }
 
-/** The institution's logo from the dashboard, or the one that comes with the site. */
-function InstitutionLogo({ item }: { item: Education }) {
-  const { base } = useSite();
-  const file = logos[item.institution];
-  if (useMedia().item(item.logo) || !file) return <Image id={item.logo} sizes="56px" class="logo" />;
-  return <img class="logo" src={`${base}images/logos/${file}`} width={192} height={192} alt={`${item.institution} logo`} loading="lazy" decoding="async" />;
-}
-
 export function EducationEntry({ item }: { item: Education }) {
   return (
     <Entry when={formatRange(item.startDate, item.endDate, item.current)}>
-      <InstitutionLogo item={item} />
+      {useMedia().item(item.logo) ? <Image id={item.logo} sizes="56px" class="logo" /> : <Logo of={item.institution} />}
       <h3>{item.degree}</h3>
       <p class="venue">
         {item.department && `${item.department}, `}<Linked url={item.institutionUrl}>{item.institution}</Linked>

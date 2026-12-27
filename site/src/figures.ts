@@ -21,8 +21,8 @@ export const figures: Record<string, Figure> = {
   },
 };
 
-/** Logos from the universities' own websites, by institution. A logo chosen in the dashboard replaces them. */
-export const logos: Record<string, string> = {
-  'University of Central Florida': 'ucf.webp',
-  'University of Asia Pacific': 'uap.webp',
+/** The official UCF seal (from Wikimedia) and UAP's own logo, by institution. A logo chosen in the dashboard replaces them. */
+export const logos: Record<string, { file: string; alt: string }> = {
+  'University of Central Florida': { file: 'ucf-seal.webp', alt: 'University of Central Florida seal' },
+  'University of Asia Pacific': { file: 'uap.webp', alt: 'University of Asia Pacific logo' },
 };

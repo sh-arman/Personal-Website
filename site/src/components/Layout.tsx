@@ -3,7 +3,7 @@ import { SiteProvider, type SiteContext } from './context.ts';
 import { Icon } from './Icon.tsx';
 import { cvLinks, Sidebar } from './Sidebar.tsx';
 
-interface LayoutProps { site: SiteContext; current?: 'home' | 'blog' | 'cv'; children: ComponentChildren }
+interface LayoutProps { site: SiteContext; current?: 'home' | 'news' | 'blog' | 'cv'; children: ComponentChildren }
 
 export function Layout({ site, current, children }: LayoutProps) {
   const { content, base } = site;
@@ -26,7 +26,7 @@ export function Layout({ site, current, children }: LayoutProps) {
             <li><a href={current === 'home' ? '#about' : base} data-section="about">Home</a></li>
             {sections.filter(([, , shown]) => shown).map(([id, label]) => (
               <li key={id}>
-                <a href={current === 'home' ? `#${id}` : `${base}#${id}`} data-section={id} aria-current={id === 'blog' && current === 'blog' ? 'page' : undefined}>{label}</a>
+                <a href={current === 'home' ? `#${id}` : `${base}#${id}`} data-section={id} aria-current={id === current ? 'page' : undefined}>{label}</a>
               </li>
             ))}
             {cvLinks(content) && <li><a href={`${base}cv/`} aria-current={current === 'cv' ? 'page' : undefined}>CV</a></li>}

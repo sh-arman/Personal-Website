@@ -219,7 +219,8 @@
     "siteTitle": "Shajedul Hasan Arman — PhD Student, Computer Science, UCF",
     "seoDescription": "Shajedul Hasan Arman (Arman Hasan) is a PhD student in Computer Science at the University of Central Florida working on explainable and self-supervised learning for biomedical imaging.",
     "shareImage": null,
-    "recentNewsCount": 7,
+    "recentNewsCount": 10,
+    "newsPageSize": 10,
     "showContactForm": true,
     "showSkills": true,
     "showReferences": true

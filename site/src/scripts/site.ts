@@ -46,7 +46,7 @@ function setUpProgress() {
     bar.style.transform = `scaleX(${length > 0 ? Math.min(1, root.scrollTop / length) : 0})`;
   };
   addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(draw); } }, { passive: true });
-  draw();
+  requestAnimationFrame(draw);
 }
 
 function setUpActiveSection() {
@@ -78,21 +78,49 @@ function setUpActiveSection() {
 
 function setUpReveal() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const targets = document.querySelectorAll<HTMLElement>('main > section > :not(.entries, .projects, details), .entries > li, .projects > li');
+  const lists = '.entries, .projects, .publications';
+  const targets = document.querySelectorAll<HTMLElement>(`main > section > :not(${lists}), main > section > :is(${lists}) > li`);
   const observer = new IntersectionObserver((entries) => {
-    entries.filter((entry) => entry.isIntersecting).forEach((entry, order) => {
-      const target = entry.target as HTMLElement;
-      target.style.setProperty('--order', String(Math.min(order, 6)));
-      target.classList.add('seen');
-      observer.unobserve(target);
+    let order = 0;
+    entries.forEach(({ target, isIntersecting, boundingClientRect }) => {
+      if (!target.classList.contains('reveal')) {
+        // The first report. Anything already on screen or above stays put, so the first paint never flickers.
+        if (boundingClientRect.top < innerHeight) observer.unobserve(target);
+        else target.classList.add('reveal');
+      } else if (isIntersecting) {
+        (target as HTMLElement).style.setProperty('--order', String(Math.min(order++, 6)));
+        target.classList.add('seen');
+        observer.unobserve(target);
+      }
     });
   }, { rootMargin: '0px 0px -6% 0px' });
-  targets.forEach((target) => {
-    // Anything already on screen stays put, so the first paint never flickers.
-    if (target.getBoundingClientRect().top < innerHeight) return;
-    target.classList.add('reveal');
-    observer.observe(target);
-  });
+  targets.forEach((target) => observer.observe(target));
+}
+
+/** News moves to later pages as entries are added, so an old direct link looks for its entry on the other pages. */
+async function setUpNewsLinks() {
+  const status = document.querySelector<HTMLElement>('[data-news-status]');
+  const id = location.hash.slice(1);
+  if (!status || !id.startsWith('news-') || document.getElementById(id)) return;
+  const summary = status.textContent;
+  status.textContent = 'Looking for this entry…';
+  try {
+    const last = Number([...document.querySelectorAll('.pagination li a')].at(-1)?.textContent ?? 1);
+    const first = new URL(location.pathname.replace(/\d+\/$/, ''), location.origin);
+    for (let page = 1; page <= last; page++) {
+      const url = new URL(page > 1 ? `${page}/` : '', first);
+      if (url.pathname === location.pathname) continue;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(String(response.status));
+      if (new DOMParser().parseFromString(await response.text(), 'text/html').getElementById(id)) {
+        location.replace(`${url.pathname}#${id}`);
+        return;
+      }
+    }
+    status.textContent = `That entry is no longer on the site. ${summary}`;
+  } catch {
+    status.textContent = `That entry could not be loaded. Check your connection and reload the page. ${summary}`;
+  }
 }
 
 function setUpContact() {
@@ -133,4 +161,5 @@ setUpSmoothScroll();
 setUpProgress();
 setUpActiveSection();
 setUpReveal();
+void setUpNewsLinks();
 setUpContact();

@@ -1,0 +1,13 @@
+---
+import { NewsPage, newsPages } from '../../components/pages.tsx';
+import { content, site } from '../../content.ts';
+import Page from '../../Page.astro';
+
+export const getStaticPaths = () => newsPages(content).map((_, i) => ({ params: { page: i ? String(i + 1) : undefined }, props: { page: i + 1 } }));
+const { page } = Astro.props;
+const { fullName } = content.profile;
+const title = page > 1 ? `News, page ${page}` : 'News';
+---
+<Page title={`${title} — ${fullName}`} description={`${title}: papers, talks, positions and other updates from ${fullName}.`}>
+  <NewsPage site={site} page={page} />
+</Page>
