@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { RequestError, type PublishResult, type Status } from './api.ts';
+import { RequestError, type PublishResult, type PublishState, type Status } from './api.ts';
 import { Icon, type IconName } from './icons.tsx';
 
 // Notices
@@ -87,6 +87,10 @@ export function useLoad<T>(load: () => Promise<T>, deps: unknown[]) {
 export const Loading = ({ error, retry }: { error: string; retry: () => void }) =>
   error ? <p class="empty bad">{error} <button type="button" class="link" onClick={retry}>Try again</button></p> : <p class="empty loading">Loading…</p>;
 
+export const stateLabels: Record<PublishState['state'], string> = {
+  never: 'Website is not connected yet', live: 'Website is up to date', building: 'Website is updating…', unknown: 'Sent to the website', failed: 'Website was not updated', build_failed: 'The website build failed',
+};
+
 export const statusLabels: Record<Status, string> = { draft: 'Draft', published: 'Published', changed: 'Unpublished changes' };
 export const StatusLabel = ({ status }: { status: Status }) => <span class={`status ${status}`}>{statusLabels[status]}</span>;
 
@@ -112,7 +116,7 @@ export const IconButton = ({ icon, label, pressed, ...rest }: IconButtonProps) =
   <button type="button" class="icon-button" aria-label={label} title={label} aria-pressed={pressed} {...rest}><Icon name={icon} /></button>;
 
 /** Buttons behind a "more" button. Closes after a choice, a click elsewhere or Escape. */
-export function More({ label, children }: { label: string; children: ComponentChildren }) {
+export function More({ label, text, icon = 'more', children }: { label: string; text?: string; icon?: IconName; children: ComponentChildren }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -126,7 +130,7 @@ export function More({ label, children }: { label: string; children: ComponentCh
     addEventListener('keydown', close);
     return () => { removeEventListener('click', close); removeEventListener('keydown', close); };
   }, [open]);
-  return <details ref={ref} class="more" onToggle={(event) => setOpen(event.currentTarget.open)}><summary aria-label={label} title="More"><Icon name="more" /></summary><div>{children}</div></details>;
+  return <details ref={ref} class="more" onToggle={(event) => setOpen(event.currentTarget.open)}><summary class={text && 'button primary'} aria-label={label} title={text ? undefined : 'More'}><Icon name={icon} />{text}</summary><div>{children}</div></details>;
 }
 
 /** A file button that also takes dropped files. */
