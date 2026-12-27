@@ -20,8 +20,11 @@ const menu: { heading?: string; links: [string, string, IconName][] }[] = [
 const loginNotes: Record<string, string> = {
   refused: 'This Google account is not allowed to open the dashboard.',
   failed: 'The login did not finish. Please try again.',
-  setup: 'Google login is not set up yet. Follow the setup guide in the repository.',
+  setup: 'Google login is not set up yet. Add the sign-in values in Cloudflare as described in step 6 of the setup guide.',
 };
+const loginNote = loginNotes[new URLSearchParams(location.search).get('login') ?? ''];
+// Reloading the page should not repeat an old error.
+if (loginNote) history.replaceState(null, '', location.pathname + location.hash);
 
 function PublishStatus() {
   const [status, setStatus] = useState<PublishState | null>(null);
@@ -55,8 +58,7 @@ function PublishStatus() {
 }
 
 function Login() {
-  const note = loginNotes[new URLSearchParams(location.search).get('login') ?? ''];
-  return <main class="login"><div><h1>Website admin</h1><p>Edit and publish your website.</p>{note && <p class="bad" role="alert">{note}</p>}<a class="button primary" href="/auth/login">Sign in with Google</a></div></main>;
+  return <main class="login"><div><h1>Website admin</h1><p>Edit and publish your website.</p>{loginNote && <p class="bad" role="alert">{loginNote}</p>}<a class="button primary" href="/auth/login">Sign in with Google</a></div></main>;
 }
 
 function App() {

@@ -31,6 +31,9 @@ test('a visitor sees only the login page', async ({ browser }) => {
   await expect(page.getByRole('navigation')).toHaveCount(0);
   await page.goto('http://localhost:8788/admin/?login=refused');
   await expect(page.getByRole('alert')).toContainText('not allowed');
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Sign in with Google' })).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
   await context.close();
 });
 

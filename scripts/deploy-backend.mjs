@@ -19,6 +19,17 @@ for (const name of ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID']) {
 const { config } = ts.parseConfigFileTextToJson('wrangler.jsonc', readFileSync(path('worker/wrangler.jsonc'), 'utf8'));
 if (process.env.SITE_URL) config.vars.SITE_URL = new URL(`${process.env.SITE_URL.replace(/\/$/, '')}/`).href;
 if (process.env.GITHUB_REPOSITORY) config.vars.GITHUB_REPO = process.env.GITHUB_REPOSITORY;
+
+// Values added by hand as Text are visible to Wrangler, which prints them. GitHub hides them from the public log from here on.
+const secretNames = ['ADMIN_EMAIL', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GITHUB_TOKEN'];
+const settings = await fetch(`https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/workers/scripts/${config.name}/settings`, {
+  headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` },
+});
+if (!settings.ok && settings.status !== 404) throw new Error(`Cloudflare did not return the settings of the backend (${settings.status}).`);
+const bindings = settings.ok ? (await settings.json()).result.bindings : [];
+const asText = bindings.filter(({ type, name }) => type === 'plain_text' && secretNames.includes(name));
+for (const { text } of asText) if (text) console.log(`::add-mask::${text}`);
+
 const [database] = config.d1_databases;
 const [files] = config.kv_namespaces;
 const filesName = `${database.database_name}-files`;
@@ -51,13 +62,14 @@ if (!results[0].profiles) {
 
 const url = wrangler('deploy', '-c', configFile).match(/https:\/\/[\w.-]+\.workers\.dev/)?.[0];
 if (!url) throw new Error('The deployment did not report an address.');
-const present = json(wrangler('secret', 'list', '-c', configFile)).map(({ name }) => name);
-const missing = ['ADMIN_EMAIL', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GITHUB_TOKEN'].filter((name) => !present.includes(name));
+const present = [...json(wrangler('secret', 'list', '-c', configFile)), ...asText].map(({ name }) => name);
+const missing = secretNames.filter((name) => !present.includes(name));
+const list = (names) => names.map((name) => `\`${name}\``).join(', ');
 const summary = `## The backend is deployed
 
 - Dashboard: ${url}/admin/
 - Google redirect address: \`${url}/auth/callback\`
-- ${missing.length ? `Still to set in Cloudflare: ${missing.map((name) => `\`${name}\``).join(', ')} (docs/SETUP.md)` : 'All secrets are set.'}
-`;
+- ${missing.length ? `Still to set in Cloudflare: ${list(missing)} (docs/SETUP.md)` : 'All sign-in values are set.'}
+${asText.length ? `- Saved as Text, change to Secret in Cloudflare: ${list(asText.map(({ name }) => name))}\n` : ''}`;
 console.log(summary);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
