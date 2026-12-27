@@ -1,63 +1,13 @@
 import { useEffect, useState } from 'preact/hooks';
 import { motion, stills } from '../../shared/content.ts';
 import { collections, type CollectionName } from '../../shared/schema.ts';
-import { api, formatSize, formatTime, mediaUrl, timeAgo, type Media, type Status } from './api.ts';
+import { api, formatSize, formatTime, mediaUrl, timeAgo, type Media } from './api.ts';
 import { Icon } from './icons.tsx';
 import { acceptedTypes, MediaTile, useUploads } from './MediaPicker.tsx';
 import { go } from './router.ts';
 import { confirmAction, Dialog, Drop, Empty, Loading, notify, notifyError, notifyPublished, Page, useLoad } from './ui.tsx';
 
-const historyLabels: Record<string, string> = { committed: 'Sent to the website', unchanged: 'Nothing to change', failed: 'Failed', running: 'Running' };
 const itemUrl = (name: CollectionName, id: string) => (collections[name].singleton ? `#/${name}` : `#/${name}/${id}`);
-const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
-
-export function OverviewPage() {
-  const { data, error, reload } = useLoad(api.overview, []);
-  if (!data) return <Page title="Overview"><Loading error={error} retry={reload} /></Page>;
-  const total = (key: 'drafts' | 'changed') => data.counts.reduce((sum, row) => sum + row[key], 0);
-  const changed = total('changed');
-  const drafts = total('drafts');
-  const count = (name: CollectionName, status: Status, value: number) => <td class="number">{value ? <a href={`#/${name}?status=${status}`}>{value}</a> : <span class="zero">0</span>}</td>;
-  return (
-    <Page title="Overview" actions={<><a class="button" href="#/resumes"><Icon name="upload" />Upload resume</a><a class="button primary" href="#/posts/new"><Icon name="posts" />Write article</a></>}>
-      <p class="summary">
-        {changed ? <><strong>{plural(changed, 'published item has', 'published items have')} changes</strong> that visitors cannot see yet. </> : 'The website shows your latest published content. '}
-        {drafts > 0 && `${plural(drafts, 'draft is', 'drafts are')} waiting. `}
-        <a href="#/messages">{data.unreadMessages ? plural(data.unreadMessages, 'unread message') : 'No unread messages'}</a>
-      </p>
-      <div class="columns">
-        <section>
-          <h2>Content</h2>
-          <table class="sections">
-            <thead><tr><th>Section</th><th class="number">Published</th><th class="number">Changed</th><th class="number">Drafts</th><th><span class="hidden">Add</span></th></tr></thead>
-            <tbody>{data.counts.map(({ collection: name, ...row }) => (
-              <tr key={name}>
-                <td><a href={`#/${name}`}><Icon name={name} />{collections[name].label}</a></td>
-                {count(name, 'published', row.published - row.changed)}{count(name, 'changed', row.changed)}{count(name, 'draft', row.drafts)}
-                <td class="number"><a class="icon-button" href={`#/${name}/new`} aria-label={`Add ${collections[name].singular}`} title={`Add ${collections[name].singular}`}><Icon name="add" /></a></td>
-              </tr>
-            ))}</tbody>
-          </table>
-          <h2>Storage and backup</h2>
-          <progress class="storage" aria-label="Storage used" value={data.storage.used} max={data.storage.limit} />
-          <p class="help">{`${formatSize(data.storage.used)} of ${formatSize(data.storage.limit)} of free file storage used (${data.storage.name}).`}</p>
-          <p><a class="button" href="/api/admin/backup" download><Icon name="download" />Download a backup</a></p>
-        </section>
-        <section>
-          <h2>Recently edited</h2>
-          <ul class="plain-list">{data.recent.map((row) => (
-            <li key={row.collection + row.id}><Icon name={row.collection} /><div><a href={itemUrl(row.collection, row.id)}>{row.title}</a><span title={formatTime(row.updatedAt)}>{`${collections[row.collection].label} · ${timeAgo(row.updatedAt)}`}</span></div></li>
-          ))}</ul>
-          <h2>Publishing history</h2>
-          <ul class="plain-list">{data.history.map((row) => (
-            <li key={row.id}><Icon name={row.status === 'failed' ? 'alert' : 'publish'} /><div>{row.action}<span title={formatTime(row.createdAt)}>{`${historyLabels[row.status]} · ${timeAgo(row.createdAt)}`}</span>{row.error && <span class="bad">{row.error}</span>}</div></li>
-          ))}</ul>
-          {!data.history.length && <p class="help">Nothing has been published from here yet.</p>}
-        </section>
-      </div>
-    </Page>
-  );
-}
 
 function MediaDetails({ media, onClose, onChange }: { media: Media; onClose: () => void; onChange: () => void }) {
   const [alt, setAlt] = useState(media.alt);

@@ -3,16 +3,17 @@ import { useCallback, useEffect, useState } from 'preact/hooks';
 import { collections, isCollectionName, type CollectionName } from '../../shared/schema.ts';
 import './admin.css';
 import { api, type PublishState } from './api.ts';
+import { DashboardPage } from './DashboardPage.tsx';
 import { EditPage } from './EditPage.tsx';
 import { Icon, type IconName } from './icons.tsx';
 import { ListPage } from './ListPage.tsx';
-import { MediaPage, MessagesPage, OverviewPage, ResumesPage } from './pages.tsx';
+import { MediaPage, MessagesPage, ResumesPage } from './pages.tsx';
 import { useRoute } from './router.ts';
-import { ConfirmHost, Dialog, notifyError, notifyPublished, Notices } from './ui.tsx';
+import { ConfirmHost, Dialog, notifyError, notifyPublished, Notices, stateLabels } from './ui.tsx';
 
 const content: CollectionName[] = ['profile', 'news', 'publications', 'projects', 'experience', 'education', 'achievements', 'posts'];
 const menu: { heading?: string; links: [string, string, IconName][] }[] = [
-  { links: [['', 'Overview', 'overview'], ['messages', 'Contact messages', 'messages']] },
+  { links: [['', 'Dashboard', 'overview'], ['messages', 'Contact messages', 'messages']] },
   { heading: 'Content', links: content.map((name) => [name, collections[name].label, name]) },
   { heading: 'Files and settings', links: [['media', 'Media library', 'media'], ['resumes', 'Resume manager', 'resumes'], ['settings', 'Website settings', 'settings']] },
 ];
@@ -20,9 +21,6 @@ const loginNotes: Record<string, string> = {
   refused: 'This Google account is not allowed to open the dashboard.',
   failed: 'The login did not finish. Please try again.',
   setup: 'Google login is not set up yet. Follow the setup guide in the repository.',
-};
-const stateLabels: Record<PublishState['state'], string> = {
-  never: 'Website is not connected yet', live: 'Website is up to date', building: 'Website is updating…', unknown: 'Sent to the website', failed: 'Website was not updated', build_failed: 'The website build failed',
 };
 
 function PublishStatus() {
@@ -86,7 +84,7 @@ function App() {
 
   const [section = '', id] = route;
   const page = () => {
-    if (section === '') return <OverviewPage />;
+    if (section === '') return <DashboardPage siteUrl={session.siteUrl} />;
     if (section === 'media') return <MediaPage />;
     if (section === 'resumes') return <ResumesPage />;
     if (section === 'messages') return <MessagesPage id={id} />;
@@ -102,7 +100,7 @@ function App() {
           <a href="#/">Website admin</a>
           <button type="button" class="menu-button" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Icon name={menuOpen ? 'remove' : 'menu'} />Menu</button>
         </div>
-        <nav aria-label="Dashboard">{menu.map(({ heading, links }) => (
+        <nav aria-label="Main">{menu.map(({ heading, links }) => (
           <div key={heading}>
             {heading && <h2>{heading}</h2>}
             <ul>{links.map(([path, label, icon]) => (

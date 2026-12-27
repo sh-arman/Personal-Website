@@ -38,6 +38,24 @@ function renderBody(data: SiteContent, props: Props) {
 const emptyPage = `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="${siteCss}"></head><body></body></html>`;
 const widths = { desktop: 1180, phone: 390 };
 
+/** A small picture of the home page, drawn from the latest content. */
+export function SiteThumbnail({ siteUrl }: { siteUrl: string }) {
+  const { data: body } = useLoad(async () => renderToString(<HomePage site={{ content: await api.preview(), base: siteUrl, mediaBase: '/api/admin/media' }} />), []);
+  const [width, setWidth] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setWidth(entry!.contentRect.width));
+    observer.observe(box.current!);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <figure class="thumbnail">
+      <div ref={box} inert>{body && <iframe title="Home page" sandbox="allow-same-origin" srcDoc={emptyPage.replace('<body>', `<body>${body}`)} style={{ transform: `scale(${width / widths.desktop})` }} />}</div>
+      <figcaption>Your home page, with drafts</figcaption>
+    </figure>
+  );
+}
+
 /** Sits beside the form and follows what is typed. */
 export function Preview(props: Props) {
   const { name, id, values, library, onClose } = props;

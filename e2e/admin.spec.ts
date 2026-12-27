@@ -34,13 +34,16 @@ test('a visitor sees only the login page', async ({ browser }) => {
   await context.close();
 });
 
-test('the overview counts the imported content', async ({ page }) => {
+test('the dashboard counts the imported content and shows the website', async ({ page }) => {
   await page.goto('/admin/');
-  await expect(page.getByRole('row', { name: /Publications/ })).toContainText('13');
-  await expect(page.getByRole('row', { name: /Projects/ })).toContainText('8');
-  await page.getByRole('row', { name: /Projects/ }).getByRole('link', { name: '8' }).click();
+  const section = (name: string) => page.locator('.sections li', { hasText: name });
+  await expect(section('Publications')).toContainText('13 published');
+  await expect(section('Projects')).toContainText('8 drafts');
+  await expect(page.locator('.years li').last()).toContainText('2026');
+  await expect(page.frameLocator('.thumbnail iframe').locator('#publications')).toBeAttached();
+  await page.getByRole('link', { name: /^8 ?Drafts/ }).click();
   await expect(page.locator('.item-title')).toHaveCount(8);
-  await page.getByRole('link', { name: 'Overview' }).click();
+  await page.getByRole('link', { name: 'Dashboard' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Download a backup' }).click();
   expect(readFileSync(await (await download).path(), 'utf8')).toContain('INSERT OR REPLACE INTO publications');
@@ -75,12 +78,12 @@ test('news goes from draft to published to trash', async ({ page }) => {
 test('leaving with unsaved changes asks first', async ({ page }) => {
   await page.goto('/admin/#/projects/new');
   await page.getByLabel('Name').fill('Half finished');
-  await page.getByRole('link', { name: 'Overview' }).click();
+  await page.getByRole('link', { name: 'Dashboard' }).click();
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByLabel('Name')).toHaveValue('Half finished');
-  await page.getByRole('link', { name: 'Overview' }).click();
+  await page.getByRole('link', { name: 'Dashboard' }).click();
   await page.getByRole('button', { name: 'Leave' }).click();
-  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 });
 
 test('lists can be searched, filtered and reordered', async ({ page }) => {
@@ -293,7 +296,7 @@ test('a message sent from the built website reaches the dashboard', async ({ pag
 
 for (const colorScheme of ['light', 'dark'] as const) test(`the dashboard has no accessibility problems and fits a phone, ${colorScheme}`, async ({ page }) => {
   await page.emulateMedia({ colorScheme });
-  for (const [path, ready] of [['', 'Recently edited'], ['publications', 'Add publication'], ['posts/new', 'Article'], ['profile', 'Biography'], ['media', 'choose files'], ['resumes', 'On the website']] as const) {
+  for (const [path, ready] of [['', 'Quick actions'], ['publications', 'Add publication'], ['posts/new', 'Article'], ['profile', 'Biography'], ['media', 'choose files'], ['resumes', 'On the website']] as const) {
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/admin/#/${path}`);
