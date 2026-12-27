@@ -38,11 +38,11 @@ test('the dashboard counts the imported content and shows the website', async ({
   await page.goto('/admin/');
   const section = (name: string) => page.locator('.sections li', { hasText: name });
   await expect(section('Publications')).toContainText('13 published');
-  await expect(section('Projects')).toContainText('8 drafts');
+  await expect(section('Projects')).toContainText('8 published');
   await expect(page.locator('.years li').last()).toContainText('2026');
   await expect(page.frameLocator('.thumbnail iframe').locator('#publications')).toBeAttached();
-  await page.getByRole('link', { name: /^8 ?Drafts/ }).click();
-  await expect(page.locator('.item-title')).toHaveCount(8);
+  await page.getByRole('link', { name: /^1 ?Draft/ }).click();
+  await expect(page.locator('.item-title')).toHaveCount(1);
   await page.getByRole('link', { name: 'Dashboard' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Download a backup' }).click();
@@ -106,18 +106,18 @@ test('lists can be searched, filtered and reordered', async ({ page }) => {
 
 test('an item is published and taken down from the list', async ({ page }) => {
   await page.goto('/admin/#/projects?status=draft');
-  const row = page.locator('.items li', { hasText: 'Maxpro MUPS' });
-  await row.getByLabel('More for Maxpro MUPS').click();
+  const row = page.locator('.items li', { hasText: 'Purnava Folate Egg' });
+  await row.getByLabel('More for Purnava Folate Egg').click();
   await row.getByRole('button', { name: 'Publish' }).click();
   await expect(notice(page)).toContainText('Published.');
   await expect(row).toHaveCount(0);
-  expect((await published()).projects.some((item) => item.name === 'Maxpro MUPS')).toBe(true);
+  expect((await published()).projects.some((item) => item.name === 'Purnava Folate Egg')).toBe(true);
   await page.getByRole('button', { name: /^Published/ }).click();
-  await row.getByLabel('More for Maxpro MUPS').click();
+  await row.getByLabel('More for Purnava Folate Egg').click();
   await row.getByRole('button', { name: 'Unpublish' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Unpublish' }).click();
   await expect(notice(page)).toContainText('Unpublished.');
-  expect((await published()).projects.some((item) => item.name === 'Maxpro MUPS')).toBe(false);
+  expect((await published()).projects.some((item) => item.name === 'Purnava Folate Egg')).toBe(false);
 });
 
 test('short entries are added, edited, moved and removed as chips', async ({ page }) => {
