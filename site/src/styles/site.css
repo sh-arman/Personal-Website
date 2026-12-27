@@ -94,8 +94,8 @@ main > .wide { max-width: 60rem; }
 .social a:hover .icon, .theme:hover .icon { transform: translateY(-1px); }
 .social .icon, .theme .icon, .forward span { transition: transform 0.18s; }
 .tools { display: flex; align-items: center; gap: 0.75rem; }
-.button { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1.1rem; border-radius: 3px; background: var(--accent); color: var(--bg); font-size: 0.9375rem; font-weight: 600; white-space: nowrap; text-decoration: none; transition: background-color 0.18s, transform 0.18s; }
-.button:hover { background: var(--accent-strong); color: var(--bg); }
+.button { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1.35rem 0.5rem 1.1rem; border: 1px solid var(--accent); border-radius: 3px; background: linear-gradient(var(--accent), var(--accent)) 0 0 / 0 100% no-repeat; color: var(--accent); font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.06em; white-space: nowrap; text-decoration: none; transition: background-size 0.25s ease-out, color 0.18s, transform 0.18s; }
+.button:hover { background-size: 100% 100%; color: var(--bg); }
 :is(.button, .contact-form button):active { transform: translateY(1px); }
 .theme { padding: 0; border: 0; background: none; cursor: pointer; }
 :root:not([data-theme='dark']) .theme .icon:last-child, [data-theme='dark'] .theme .icon:first-child { display: none; }

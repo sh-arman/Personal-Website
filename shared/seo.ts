@@ -35,7 +35,7 @@ export function shareImageOf(page: Pick<PageInfo, 'path' | 'image'>, { media, se
   return uploaded ? { uploaded } : { path: drawn ? `share/${page.path.replace(/\/$/, '')}.jpg` : 'images/share.jpg' };
 }
 
-const listOf = (names: string[]) => new Intl.ListFormat('en').format(names);
+export const listOf = (names: string[]) => new Intl.ListFormat('en').format(names);
 export const hasProjectPage = (project: Project) => Boolean(project.description || project.problem || project.implementation || project.images.length);
 export const publicationPath = (item: Pick<Publication, 'slug'>) => `publications/${item.slug}/`;
 export const venueLine = (item: Publication) => [item.venue, item.date.slice(0, 4)].filter(Boolean).join(', ');
