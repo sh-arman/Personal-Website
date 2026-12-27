@@ -39,6 +39,7 @@ export function useRoute() {
       scrollTo(0, 0);
     };
     addEventListener('hashchange', change);
+    void change(); // The address may have changed while the page was starting.
     return () => removeEventListener('hashchange', change);
   }, []);
   return route;

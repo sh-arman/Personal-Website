@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
+import type { Project } from '../../shared/content.ts';
 import { collections, emptyItem, parseItem, type CollectionName, type Field, type FieldErrors, type FieldKind } from '../../shared/schema.ts';
-import { publicationPath } from '../../shared/seo.ts';
+import { hasProjectPage, publicationPath } from '../../shared/seo.ts';
 import { api, RequestError, timeAgo, type Item, type Values } from './api.ts';
 import { FieldInput } from './fields.tsx';
 import { Icon } from './icons.tsx';
@@ -138,7 +139,11 @@ export function EditPage({ name, id, siteUrl }: { name: CollectionName; id: stri
     <FieldInput key={field.name} field={field} half={half} lead={field.name === collection.titleField && !collection.singleton} value={values[field.name]} error={errors[field.name]} tools={tools}
       onChange={(value) => { setValues((all) => ({ ...all, [field.name]: value })); setErrors(({ [field.name]: _, ...rest }) => rest); }} />
   );
-  const address = name === 'posts' ? `${siteUrl}blog/${item?.slug}/` : name === 'publications' ? siteUrl + publicationPath({ slug: item?.slug ?? '' }) : `${siteUrl}#${name}`;
+  const shownAt: Partial<Record<CollectionName, string>> = {
+    posts: `blog/${item?.slug}/`, publications: publicationPath({ slug: item?.slug ?? '' }), experience: 'experience/', achievements: 'about/#achievements',
+    projects: name === 'projects' && item && hasProjectPage(item.values as unknown as Project) ? `projects/${item.slug}/` : 'projects/',
+  };
+  const address = siteUrl + (shownAt[name] ?? `#${name}`);
   return (
     <Page sticky title={title} actions={
       <>

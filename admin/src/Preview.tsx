@@ -5,7 +5,7 @@ import type { Post, Project, Publication, SiteContent } from '../../shared/conte
 import { collections, type CollectionName } from '../../shared/schema.ts';
 import { hasProjectPage } from '../../shared/seo.ts';
 import type { SiteContext } from '../../site/src/components/context.ts';
-import { ExperiencePage, HomePage, PostPage, ProjectPage, ProjectsPage, PublicationPage } from '../../site/src/components/pages.tsx';
+import { AboutPage, ExperiencePage, HomePage, PostPage, ProjectPage, ProjectsPage, PublicationPage } from '../../site/src/components/pages.tsx';
 import siteCss from '../../site/src/styles/site.css?url';
 import { api, type Media, type Values } from './api.ts';
 import { IconButton, Loading, useLoad } from './ui.tsx';
@@ -31,6 +31,7 @@ function renderBody(data: SiteContent, props: Props) {
   if (name === 'posts') page = <PostPage site={site} post={content.posts.find((item) => item.id === id) as Post} />;
   if (name === 'publications') page = <PublicationPage site={site} item={content.publications.find((item) => item.id === id) as Publication} />;
   if (name === 'experience') page = <ExperiencePage site={site} />;
+  if (name === 'achievements') page = <AboutPage site={site} />;
   if (name === 'projects') {
     const project = content.projects.find((item) => item.id === id) as Project;
     page = hasProjectPage(project) ? <ProjectPage site={site} project={project} /> : <ProjectsPage site={site} />;
