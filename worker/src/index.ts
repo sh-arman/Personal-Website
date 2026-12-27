@@ -37,7 +37,7 @@ app.get('/api/health', async (c) => {
   await c.env.DB.prepare('SELECT 1').first();
   return c.json({ ok: true });
 });
-app.get('/media/:id/:name', (c) => serveMedia(c.env, c.req.param('id'), c.req.param('name'), false));
+app.get('/media/:id/:name', (c) => serveMedia(c.env, c.req.raw, c.req.param('id'), c.req.param('name'), false));
 app.get('/resume.pdf', (c) => serveResume(c.env, c.req.raw));
 
 app.use('/api/contact', async (c, next) => {
@@ -81,7 +81,7 @@ admin.get('/categories', async (c) => {
 admin.get('/media', async (c) => c.json(await listMedia(c.env)));
 admin.post('/media', async (c) => c.json(await uploadMedia(c.env, c.req.raw), 201));
 admin.get('/media/:id/usage', async (c) => c.json(await mediaUsage(c.env, c.req.param('id'))));
-admin.get('/media/:id/:name', (c) => serveMedia(c.env, c.req.param('id'), c.req.param('name'), true));
+admin.get('/media/:id/:name', (c) => serveMedia(c.env, c.req.raw, c.req.param('id'), c.req.param('name'), true));
 admin.patch('/media/:id', async (c) => {
   const isPublic = await describeMedia(c.env, c.req.param('id'), await readJson(c.req.raw));
   return c.json(isPublic ? await syncSite(c.env, originOf(c.req.raw), 'update image text') : nothingToPublish);

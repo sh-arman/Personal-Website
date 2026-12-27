@@ -1,11 +1,11 @@
 import type { ComponentChildren } from 'preact';
-import type { Achievement, Education, Experience, News, Post, Project, Publication } from '../../../shared/content.ts';
+import type { Achievement, Education, Experience, LinkItem, News, Post, Project, Publication } from '../../../shared/content.ts';
 import { readingMinutes } from '../../../shared/richText.ts';
-import { figures } from '../figures.ts';
+import { logos } from '../figures.ts';
 import { useSite } from './context.ts';
 import { formatDate, formatRange } from './format.ts';
 import { Icon } from './Icon.tsx';
-import { Image, PdfLink, useMedia } from './Media.tsx';
+import { Cover, Image, PdfLink, useMedia } from './Media.tsx';
 import { RichText } from './RichText.tsx';
 
 /** One row with the date in the margin. News, jobs and degrees all share it. */
@@ -41,12 +41,9 @@ function publicationNote({ venue, category, state, featured }: Publication) {
   return [...new Set(notes.filter(Boolean))].join(', ');
 }
 
-function Cover({ item }: { item: Publication }) {
-  const { base } = useSite();
-  const figure = figures[item.id];
-  if (useMedia().item(item.image) || !figure) return <Image id={item.image} sizes="(min-width: 800px) 208px, 90vw" class="cover" />;
-  return <img class="cover" src={`${base}images/publications/${figure.file}`} width={figure.width} height={figure.height} alt={figure.alt} loading="lazy" decoding="async" />;
-}
+const MoreLinks = ({ links }: { links: LinkItem[] }) => (
+  <>{links.map(({ label, url }) => <a key={url} href={url}>{url.startsWith('https://github.com/') && <Icon name="github" />}{label}</a>)}</>
+);
 
 export function PublicationEntry({ item }: { item: Publication }) {
   const doiUrl = item.doi && `https://doi.org/${item.doi}`;
@@ -62,12 +59,12 @@ export function PublicationEntry({ item }: { item: Publication }) {
           <PdfLink id={item.pdf} label="PDF" />
           {item.paperUrl && <a href={item.paperUrl}>Paper</a>}
           {doiUrl && <a href={doiUrl}>DOI</a>}
-          {item.links.map((link) => <a key={link.url} href={link.url}>{link.url.startsWith('https://github.com/') && <Icon name="github" />}{link.label}</a>)}
+          <MoreLinks links={item.links} />
           {item.bibtex && <details><summary>Cite</summary><pre tabIndex={0}>{item.bibtex}</pre></details>}
           {item.abstract && <details><summary>Abstract</summary><p>{item.abstract}</p></details>}
         </div>
       </div>
-      <Cover item={item} />
+      <Cover of={item.id} image={item.image} sizes="(min-width: 800px) 208px, 90vw" />
     </li>
   );
 }
@@ -83,7 +80,8 @@ export function ProjectMeta({ item }: { item: Project }) {
       {item.technologies.length > 0 && <p class="tech">{item.technologies.join(', ')}</p>}
       <div class="actions">
         {item.demoUrl && <a href={item.demoUrl}>Website</a>}
-        {item.githubUrl && <a href={item.githubUrl}>Code</a>}
+        {item.githubUrl && <a href={item.githubUrl}><Icon name="github" />Code</a>}
+        <MoreLinks links={item.links} />
         {paper && <a href={`${base}#publication-${paper.slug}`}>Related paper</a>}
       </div>
     </>
@@ -91,16 +89,16 @@ export function ProjectMeta({ item }: { item: Project }) {
 }
 
 export function ProjectEntry({ item }: { item: Project }) {
-  const { base, content } = useSite();
+  const { base } = useSite();
   const page = hasProjectPage(item) ? `${base}projects/${item.slug}/` : '';
   return (
-    <li id={`project-${item.slug}`} class={`project ${item.featured ? 'featured' : ''} ${content.media[item.thumbnail ?? ''] ? 'illustrated' : ''}`}>
-      {content.media[item.thumbnail ?? ''] && <div class="thumbnail"><Image id={item.thumbnail} sizes="(min-width: 800px) 240px, 92vw" /></div>}
+    <li id={`project-${item.slug}`} class="project">
       <div>
         <h3><Linked url={page || item.demoUrl || item.githubUrl}>{item.name}</Linked></h3>
         <p>{item.summary}</p>
         <ProjectMeta item={item} />
       </div>
+      <Cover of={item.id} image={item.thumbnail} sizes="(min-width: 800px) 304px, 92vw" />
     </li>
   );
 }
@@ -119,10 +117,18 @@ export function ExperienceEntry({ item }: { item: Experience }) {
   );
 }
 
+/** The institution's logo from the dashboard, or the one that comes with the site. */
+function InstitutionLogo({ item }: { item: Education }) {
+  const { base } = useSite();
+  const file = logos[item.institution];
+  if (useMedia().item(item.logo) || !file) return <Image id={item.logo} sizes="56px" class="logo" />;
+  return <img class="logo" src={`${base}images/logos/${file}`} width={192} height={192} alt={`${item.institution} logo`} loading="lazy" decoding="async" />;
+}
+
 export function EducationEntry({ item }: { item: Education }) {
   return (
     <Entry when={formatRange(item.startDate, item.endDate, item.current)}>
-      <Image id={item.logo} sizes="40px" class="logo" />
+      <InstitutionLogo item={item} />
       <h3>{item.degree}</h3>
       <p class="venue">
         {item.department && `${item.department}, `}<Linked url={item.institutionUrl}>{item.institution}</Linked>

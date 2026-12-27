@@ -54,15 +54,17 @@ export async function deleteResume(env: Env, id: string) {
   await deleteFiles(env, [keyOf(id)]).catch(() => log('orphan_files', { keys: [keyOf(id)] }));
 }
 
-/** With an id, serves any version to the administrator. Without one, serves the active version to everyone. */
+/** With an id, serves any version to the administrator. Without one, serves the active version to everyone,
+ * and saves it to disk when the address ends with ?download. */
 export async function serveResume(env: Env, request: Request, id?: string) {
   const row = id
     ? await env.DB.prepare('SELECT * FROM resumes WHERE id = ?').bind(id).first<ResumeRow>()
     : await env.DB.prepare('SELECT * FROM resumes WHERE is_active = 1').first<ResumeRow>();
   if (!row) throw notFound();
   const etag = `"${row.sha256}"`;
+  const disposition = new URL(request.url).searchParams.has('download') ? 'attachment' : 'inline';
   // Browsers check back every time, so a replaced resume is never served from an old copy.
-  const headers = { ...fileHeaders('application/pdf', row.filename, id ? 'private, no-cache' : 'public, no-cache'), ETag: etag };
+  const headers = { ...fileHeaders('application/pdf', row.filename, id ? 'private, no-cache' : 'public, no-cache', disposition), ETag: etag };
   if (request.headers.get('If-None-Match')?.includes(etag)) return new Response(null, { status: 304, headers });
   const body = await getFile(env, keyOf(row.id));
   if (!body) throw notFound();

@@ -1,4 +1,5 @@
 import type { Post, Project, SiteContent } from '../../shared/content.ts';
+import { emailsOf } from './components/Sidebar.tsx';
 
 const omitEmpty = (object: Record<string, unknown>) =>
   Object.fromEntries(Object.entries(object).filter(([, value]) => value && !(Array.isArray(value) && !value.length)));
@@ -6,7 +7,7 @@ const omitEmpty = (object: Record<string, unknown>) =>
 export function personData({ profile, education }: SiteContent, url: string) {
   return omitEmpty({
     '@type': 'Person', '@id': `${url}#person`, name: profile.fullName, alternateName: profile.alternateNames, url,
-    email: profile.email && `mailto:${profile.email}`,
+    email: emailsOf(profile).map((email) => `mailto:${email}`),
     jobTitle: [profile.academicStatus, profile.department].filter(Boolean).join(', '),
     description: profile.tagline,
     affiliation: profile.university && omitEmpty({ '@type': 'CollegeOrUniversity', name: profile.university, url: profile.universityUrl }),

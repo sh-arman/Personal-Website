@@ -26,7 +26,7 @@ test('the profile stays put while the content scrolls', async ({ page }) => {
   await page.mouse.wheel(0, 2500);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1500);
   expect(await sidebar.boundingBox()).toEqual(before);
-  await expect(sidebar.getByRole('link', { name: 'Download CV' })).toBeVisible();
+  await expect(sidebar.getByRole('link', { name: 'View CV' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -113,6 +113,28 @@ test('publications show their authors, a citation and a figure from the paper', 
     await figure.scrollIntoViewIfNeeded();
     await expect.poll(() => figure.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(300);
   }
+});
+
+test('the CV opens in a page of its own, with a download', async ({ page }) => {
+  await page.route('https://drive.google.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'CV' }));
+  await page.goto(home);
+  await page.locator('.sidebar').getByRole('link', { name: 'View CV' }).click();
+  await expect(page).toHaveURL(/\/home\/cv\/$/);
+  await expect(page.locator('iframe')).toHaveAttribute('src', /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/preview$/);
+  await expect(page.getByRole('link', { name: 'Download PDF' })).toHaveAttribute('href', /export=download/);
+});
+
+test('projects, work and degrees show their media, links and logos', async ({ page }) => {
+  await page.goto(home);
+  const project = page.locator('#project-dynamicmac');
+  await expect(project.locator('video')).toHaveAttribute('poster', /dynamicmac\.webp$/);
+  for (const name of ['Website', 'Code', 'Download']) await expect(project.getByRole('link', { name, exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Panacea Live' })).toHaveAttribute('href', 'https://panacea.live/');
+  await expect(page.getByRole('link', { name: 'Nextgen Innovation Ltd.' })).toHaveAttribute('href', 'https://nextgenitltd.com/');
+  const degree = page.locator('#education .entry').filter({ hasText: 'University of Asia Pacific' });
+  await expect(degree.locator('.when')).toHaveText(/2017.*2021/);
+  await expect(page.locator('#education img.logo')).toHaveCount(2);
+  await expect(page.locator('.sidebar a[href^="mailto:"]')).toHaveCount(2);
 });
 
 test('starts light, and remembers dark once chosen', async ({ page }) => {

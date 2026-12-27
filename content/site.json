@@ -212,7 +212,8 @@
       "Shajedul Hasan",
       "S.H. Arman",
       "Md Shajedul Hasan Arman"
-    ]
+    ],
+    "personalEmail": "arman98.uap@gmail.com"
   },
   "settings": {
     "siteTitle": "Shajedul Hasan Arman — PhD Student, Computer Science, UCF",
@@ -708,21 +709,172 @@
     {
       "slug": "dynamicmac",
       "name": "DynamicMac",
-      "summary": "An independent software product. Details coming soon.",
+      "summary": "A free, open-source Mac app that turns the top of the screen into a small workspace: calendar, mail, clipboard history, music and system monitor, on Macs with or without a notch.",
       "category": "Independent product",
-      "state": "",
-      "startDate": "",
+      "state": "Active",
+      "startDate": "2026-12",
       "endDate": "",
-      "technologies": [],
-      "description": null,
+      "technologies": [
+        "Swift",
+        "SwiftUI"
+      ],
+      "description": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "DynamicMac is a native macOS app. It waits in the notch, or floats at the top of a display without one, speaks up when something arrives and opens when you need it."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "What it does"
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Calendar and mail: the next events with a Join button and reminders, and new messages beside the notch."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Clipboard history: search text, links, images, files, code and colors, including the text inside images."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Now playing: Music, Spotify and YouTube, with play, skip and seek."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "System monitor and cleaner: processor, memory, network and disk, and a cleaner that shows every file first."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "File tray, notes, calculator, focus timer and a command search for the keyboard."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Privacy"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "There is no account, no advertising and no usage statistics. Every permission is optional, and nothing connects by itself."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Requirements"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "macOS 14 or later, on Apple silicon or Intel. The app is free under the MIT license."
+              }
+            ]
+          }
+        ]
+      },
       "thumbnail": null,
       "images": [],
-      "githubUrl": "",
-      "demoUrl": "",
+      "githubUrl": "https://github.com/sh-arman/DynamicMac",
+      "demoUrl": "https://sh-arman.github.io/DynamicMac/",
       "publicationId": null,
       "featured": true,
       "id": "74a7e69c-243f-5a18-a0d0-cd86b29f3583",
-      "publishedAt": "2026-07-23T12:27:54.000Z"
+      "publishedAt": "2026-07-23T12:27:54.000Z",
+      "links": [
+        {
+          "label": "Download",
+          "url": "https://github.com/sh-arman/DynamicMac/releases/latest"
+        }
+      ]
     }
   ],
   "experience": [
@@ -770,7 +922,7 @@
       "slug": "software-engineer-panacea-live",
       "title": "Software Engineer",
       "organization": "Panacea Live",
-      "organizationUrl": "",
+      "organizationUrl": "https://panacea.live/",
       "employmentType": "",
       "location": "Dhaka, Bangladesh",
       "startDate": "2022",
@@ -793,7 +945,7 @@
       "slug": "junior-software-engineer-nextgen-innovation-ltd",
       "title": "Junior Software Engineer",
       "organization": "Nextgen Innovation Ltd.",
-      "organizationUrl": "",
+      "organizationUrl": "https://nextgenitltd.com/",
       "employmentType": "",
       "location": "Dhaka, Bangladesh",
       "startDate": "2021",
@@ -832,12 +984,12 @@
     },
     {
       "slug": "b-sc-computer-science-and-engineering",
-      "degree": "B.Sc., Computer Science and Engineering",
+      "degree": "Bachelor of Science (B.Sc.), Computer Science and Engineering",
       "institution": "University of Asia Pacific",
       "institutionUrl": "https://www.uap-bd.edu/",
       "department": "",
       "location": "Dhaka, Bangladesh",
-      "startDate": "",
+      "startDate": "2017",
       "endDate": "2021",
       "current": false,
       "description": null,

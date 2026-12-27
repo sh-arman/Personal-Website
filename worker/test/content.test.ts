@@ -206,6 +206,24 @@ describe('files', () => {
     expect(await env.FILES_KV.list()).toMatchObject({ keys: [] });
   });
 
+  it('keep a video with its first frame, and send it in parts', async () => {
+    const video = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 1, 2, 3, 4]);
+    const form = imageForm();
+    form.append('file', new File([video], 'video.mp4'));
+    form.set('sizes', JSON.stringify([{ name: '480.png', width: 480, height: 320 }, { name: 'video.mp4', width: 1600, height: 1000 }]));
+    const media = await (await upload(cookie, '/media', form)).json<any>();
+    expect(media).toMatchObject({ kind: 'image', width: 480, variants: [{ name: '480.png' }, { name: 'video.mp4' }] });
+    const part = (range: string) => call(`/api/admin/media/${media.id}/video.mp4`, { headers: { Cookie: cookie, Range: range } });
+    const response = await part('bytes=12-13');
+    expect(response.status).toBe(206);
+    expect(response.headers.get('Content-Type')).toBe('video/mp4');
+    expect(response.headers.get('Content-Range')).toBe('bytes 12-13/16');
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(new Uint8Array([1, 2]));
+    expect((await part('bytes=-2')).headers.get('Content-Range')).toBe('bytes 14-15/16');
+    expect((await part('bytes=99-')).status).toBe(416);
+    expect((await call(`/media/${media.id}/video.mp4`)).status).toBe(404);
+  });
+
   it('are found inside article text', async () => {
     const media = await (await upload(cookie, '/media', imageForm())).json<any>();
     const body = { type: 'doc', content: [{ type: 'figure', attrs: { mediaId: media.id, caption: '' } }] };
@@ -219,6 +237,8 @@ describe('files', () => {
     ['an SVG', new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>'), '480.svg'],
     ['a PDF named as an image', pdf, '480.png'],
     ['a path in the name', png, '../480.png'],
+    ['a QuickTime file named as a video', new TextEncoder().encode('....ftypqt  '), 'video.mp4'],
+    ['a QuickTime name', new TextEncoder().encode('....ftypisom'), 'video.mov'],
   ])('refuse %s', async (_, bytes, name) => {
     expect((await upload(cookie, '/media', imageForm(bytes, name))).status).toBe(415);
   });
@@ -246,6 +266,8 @@ describe('resume', () => {
     expect(github.site().hasResume).toBe(true);
     const response = await call('/resume.pdf');
     expect(await response.text()).toContain('first');
+    expect(response.headers.get('Content-Disposition')).toMatch(/^inline/);
+    expect((await call('/resume.pdf?download')).headers.get('Content-Disposition')).toMatch(/^attachment/);
     expect((await call('/resume.pdf', { headers: { 'If-None-Match': response.headers.get('ETag')! } })).status).toBe(304);
 
     const second = await send('second');
