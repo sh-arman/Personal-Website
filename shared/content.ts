@@ -60,7 +60,7 @@ export interface Publication extends Item, SearchFields {
   links: LinkItem[]; featured: boolean;
 }
 export interface Project extends Item, SearchFields {
-  name: string; summary: string; description: RichDoc | null; category: string; thumbnail: string | null;
+  name: string; summary: string; description: RichDoc | null; problem: RichDoc | null; implementation: RichDoc | null; category: string; thumbnail: string | null;
   images: string[]; technologies: string[]; githubUrl: string; demoUrl: string; links: LinkItem[]; publicationId: string | null;
   startDate: string; endDate: string; state: string; featured: boolean;
 }

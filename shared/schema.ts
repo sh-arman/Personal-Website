@@ -57,7 +57,7 @@ export const publicationCategories = [
   'Journal article', 'Conference paper', 'Workshop paper', 'Preprint', 'Under review', 'Other',
 ];
 export const projectCategories = [
-  'Research project', 'Software application', 'Machine learning project', 'Independent product',
+  'Research project', 'Machine learning project', 'Software application', 'Web application', 'Independent product',
 ];
 export const achievementCategories = [
   'Award', 'Scholarship', 'Academic achievement', 'Research recognition', 'Certification', 'Competition', 'Professional milestone',
@@ -154,6 +154,8 @@ export const collections: Record<CollectionName, Collection> = {
       { name: 'endDate', label: 'End date', kind: 'date' },
       { name: 'technologies', label: 'Technologies and tools', kind: 'list' },
       { name: 'description', label: 'Detailed description', kind: 'richtext', article: true, help: 'Adding this gives the project its own page.' },
+      { name: 'problem', label: 'Problem and motivation', kind: 'richtext', article: true, help: 'Optional. Shown under its own heading on the project page.' },
+      { name: 'implementation', label: 'Implementation', kind: 'richtext', article: true, help: 'Optional. How it was built.' },
       { name: 'thumbnail', label: 'Image, GIF or video', kind: 'image', group: 'Images and links' },
       { name: 'images', label: 'More images', kind: 'images' },
       { name: 'githubUrl', label: 'GitHub repository', kind: 'url' },

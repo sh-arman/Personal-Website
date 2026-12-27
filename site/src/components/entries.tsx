@@ -67,9 +67,11 @@ export function PublicationFacts({ item, children }: { item: Publication; childr
   );
 }
 
+const facets = (item: Publication) => ({ 'data-item': true, 'data-type': item.category, 'data-year': item.date.slice(0, 4) });
+
 export function PublicationEntry({ item }: { item: Publication }) {
   return (
-    <li id={`publication-${item.slug}`} class="publication">
+    <li id={`publication-${item.slug}`} class="publication" {...facets(item)}>
       <div>
         <h3><a href={useSite().base + publicationPath(item)}>{item.title}</a></h3>
         <PublicationFacts item={item}>
@@ -82,30 +84,46 @@ export function PublicationEntry({ item }: { item: Publication }) {
   );
 }
 
-export function ProjectMeta({ item }: { item: Project }) {
+export function ProjectLinks({ item }: { item: Project }) {
   const { content, base } = useSite();
   const paper = content.publications.find((publication) => publication.id === item.publicationId);
   return (
-    <>
-      <Meta parts={[item.category, item.state, formatRange(item.startDate, item.endDate, false)]} />
-      {item.technologies.length > 0 && <p class="tech">{item.technologies.join(', ')}</p>}
-      <div class="actions">
-        {item.demoUrl && <a href={item.demoUrl}>Website</a>}
-        {item.githubUrl && <a href={item.githubUrl}><Icon name="github" />Code</a>}
-        <MoreLinks links={item.links} />
-        {paper && <a href={base + publicationPath(paper)}>Related paper</a>}
-      </div>
-    </>
+    <div class="actions">
+      {item.demoUrl && <a href={item.demoUrl}>Website</a>}
+      {item.githubUrl && <a href={item.githubUrl}><Icon name="github" />Code</a>}
+      <MoreLinks links={item.links} />
+      {paper && <a href={base + publicationPath(paper)}>Related paper</a>}
+    </div>
   );
 }
 
-export function ProjectEntry({ item, heading: Heading = 'h3' }: { item: Project; heading?: 'h2' | 'h3' }) {
-  const { base } = useSite();
-  const page = hasProjectPage(item) ? `${base}projects/${item.slug}/` : '';
+const ProjectMeta = ({ item }: { item: Project }) => (
+  <>
+    <Meta parts={[item.category, item.state, formatRange(item.startDate, item.endDate, false)]} />
+    {item.technologies.length > 0 && <p class="tech">{item.technologies.join(', ')}</p>}
+    <ProjectLinks item={item} />
+  </>
+);
+
+const projectUrl = (item: Project, base: string) => (hasProjectPage(item) ? `${base}projects/${item.slug}/` : item.demoUrl || item.githubUrl);
+
+/** In the grid of the Projects page. The whole picture is part of the title's link. A video plays here only when the project has no page of its own. */
+export function ProjectCard({ item }: { item: Project }) {
+  return (
+    <li id={`project-${item.slug}`} class="project-card" data-item data-type={item.category}>
+      <div class="frame" data-morph={`project-${item.slug}`}><Cover of={item.id} image={item.thumbnail} sizes="(min-width: 1024px) 420px, 92vw" still={hasProjectPage(item)} /></div>
+      <h2><Linked url={projectUrl(item, useSite().base)}>{item.name}</Linked></h2>
+      <p>{item.summary}</p>
+      <ProjectMeta item={item} />
+    </li>
+  );
+}
+
+export function ProjectEntry({ item }: { item: Project }) {
   return (
     <li id={`project-${item.slug}`} class="project">
       <div>
-        <Heading><Linked url={page || item.demoUrl || item.githubUrl}>{item.name}</Linked></Heading>
+        <h3><Linked url={projectUrl(item, useSite().base)}>{item.name}</Linked></h3>
         <p>{item.summary}</p>
         <ProjectMeta item={item} />
       </div>
@@ -114,16 +132,17 @@ export function ProjectEntry({ item, heading: Heading = 'h3' }: { item: Project;
   );
 }
 
-export function ExperienceEntry({ item }: { item: Experience }) {
+/** `brief` leaves the details to the Experience page. */
+export function ExperienceEntry({ item, brief }: { item: Experience; brief?: boolean }) {
   return (
     <Entry when={item.dateLabel || formatRange(item.startDate, item.endDate, item.current)}>
-      <Image id={item.logo} sizes="40px" class="logo" />
-      <h3>{item.title}</h3>
+      {useMedia().item(item.logo) ? <Image id={item.logo} sizes="56px" class="logo" /> : !brief && <Logo of={item.organization} />}
+      <h3>{item.title}{item.current && <> <span class="tag">Current</span></>}</h3>
       <p class="venue"><Linked url={item.organizationUrl}>{item.organization}</Linked></p>
       <Meta parts={[item.employmentType, item.location]} />
-      <RichText doc={item.description} />
-      {item.responsibilities.length > 0 && <ul class="points">{item.responsibilities.map((point) => <li key={point}>{point}</li>)}</ul>}
-      {item.technologies.length > 0 && <p class="tech">{item.technologies.join(', ')}</p>}
+      {!brief && <RichText doc={item.description} />}
+      {!brief && item.responsibilities.length > 0 && <ul class="points">{item.responsibilities.map((point) => <li key={point}>{point}</li>)}</ul>}
+      {!brief && item.technologies.length > 0 && <p class="tech">{item.technologies.join(', ')}</p>}
     </Entry>
   );
 }
