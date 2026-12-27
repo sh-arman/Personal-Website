@@ -1,3 +1,5 @@
+import { motion, stills } from '../../../shared/content.ts';
+import { figures } from '../figures.ts';
 import { useSite } from './context.ts';
 
 export function useMedia() {
@@ -13,7 +15,7 @@ interface ImageProps { id: string | null; sizes: string; class?: string; eager?:
 export function Image({ id, sizes, class: className, eager, alt }: ImageProps) {
   const media = useMedia();
   const item = media.item(id);
-  const scaled = item?.variants.filter((variant) => variant.name !== 'share.jpg') ?? [];
+  const scaled = item ? stills(item) : [];
   const largest = scaled.at(-1);
   if (!item || !largest) return null;
   return (
@@ -28,6 +30,34 @@ export function Image({ id, sizes, class: className, eager, alt }: ImageProps) {
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
     />
+  );
+}
+
+/** The picture, GIF or video beside a paper or project. Videos wait for the visitor, and GIFs stand still when motion is reduced. */
+export function Cover({ of, image, sizes, eager }: { of: string; image: string | null; sizes: string; eager?: boolean }) {
+  const { base } = useSite();
+  const media = useMedia();
+  const item = media.item(image);
+  const figure = item ? undefined : figures[of];
+  if (figure) {
+    const { width, height, alt, video } = figure;
+    const src = `${base}images/${figure.file}`;
+    return video
+      ? <video class="cover" src={video} poster={src} width={width} height={height} aria-label={alt} controls muted playsInline preload="none" />
+      : <img class="cover" src={src} width={width} height={height} alt={alt} loading="lazy" decoding="async" />;
+  }
+  const moving = item && motion(item);
+  const still = item && stills(item).at(-1);
+  if (!moving || !still) return <Image id={image} sizes={sizes} class="cover" eager={eager} />;
+  const [src, poster] = [media.url(item.id, moving.name), media.url(item.id, still.name)];
+  if (moving.name.startsWith('video')) {
+    return <video class="cover" src={src} poster={poster} width={moving.width} height={moving.height} aria-label={item.alt} controls muted playsInline preload="none" />;
+  }
+  return (
+    <picture class="cover">
+      <source media="(prefers-reduced-motion: reduce)" srcset={poster} />
+      <img src={src} width={moving.width} height={moving.height} alt={item.alt} loading="lazy" decoding="async" />
+    </picture>
   );
 }
 

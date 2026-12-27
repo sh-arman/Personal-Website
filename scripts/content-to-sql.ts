@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import type { MediaItem, SiteContent } from '../shared/content.ts';
-import { collectionNames, collections, encodeValue, slugify, storedFields, toColumn, type CollectionName } from '../shared/schema.ts';
+import { collectionNames, collections, emptyItem, encodeValue, slugify, storedFields, toColumn, type CollectionName } from '../shared/schema.ts';
 
 type Entry = Record<string, unknown> & { id: string; slug: string; publishedAt: string };
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
@@ -36,7 +36,7 @@ for (const name of order) {
     ? [{ ...content[name], id: name, slug: name, publishedAt: created } as unknown as Entry]
     : (content[name] as unknown as Entry[]);
   const add = (entry: Entry, position: number, isPublic: boolean) => {
-    const { id, publishedAt, ...values } = entry;
+    const { id, publishedAt, ...values } = { ...emptyItem(collection), ...entry };
     const paperExists = content.publications.some((paper) => paper.id === values.publicationId);
     if (name === 'projects' && !paperExists) values.publicationId = null;
     lines.push(insert(name, {

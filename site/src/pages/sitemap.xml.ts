@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { hasProjectPage } from '../components/entries.tsx';
+import { cvLinks } from '../components/Sidebar.tsx';
 import { content, site } from '../content.ts';
 
 const collections = [content.news, content.publications, content.projects, content.experience, content.education, content.achievements, content.posts];
@@ -8,6 +9,7 @@ export const GET: APIRoute = ({ site: origin }) => {
   const newest = collections.flat().map((item) => item.publishedAt).sort().at(-1) ?? '';
   const pages = [
     ['', newest],
+    ...(cvLinks(content) ? [['cv/', newest]] : []),
     ...(content.posts.length ? [['blog/', newest]] : []),
     ...content.posts.map((post) => [`blog/${post.slug}/`, post.publishedAt]),
     ...content.projects.filter(hasProjectPage).map((project) => [`projects/${project.slug}/`, project.publishedAt]),

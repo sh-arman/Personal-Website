@@ -1,11 +1,11 @@
-import type { MediaItem, MediaVariant } from '../../shared/content.ts';
+import { stills, type MediaItem, type MediaVariant } from '../../shared/content.ts';
 import { collectionNames, collections, toColumn } from '../../shared/schema.ts';
 import type { Env } from './env.ts';
 import { ApiError, log, notFound, now } from './errors.ts';
-import { cleanFilename, deleteFiles, detectType, ensureRoom, fileHeaders, getFile, putFile, readForm, typeOf } from './files.ts';
+import { cleanFilename, deleteFiles, detectType, ensureRoom, fileHeaders, getFile, putFile, rangeResponse, readForm, typeOf } from './files.ts';
 
 const maxUploadBytes = 20_000_000;
-const variantName = /^(\d{2,4}\.(webp|jpg|png)|share\.jpg|file\.pdf)$/;
+const variantName = /^(\d{2,4}\.(webp|jpg|png)|share\.jpg|animation\.gif|video\.(mp4|webm)|file\.pdf)$/;
 
 interface MediaRow {
   id: string; kind: 'image' | 'pdf'; filename: string; size: number; width: number | null; height: number | null;
@@ -30,7 +30,7 @@ export async function mediaByIds(env: Env, ids: string[]) {
   return results.map(toMediaItem);
 }
 
-/** Takes the sizes the dashboard already made, or one PDF. */
+/** Takes the sizes the dashboard already made, with the GIF or video they came from if there is one, or one PDF. */
 export async function uploadMedia(env: Env, request: Request) {
   const form = await readForm(request, maxUploadBytes);
   const files = form.getAll('file').filter((entry) => typeof entry !== 'string') as File[];
@@ -39,7 +39,7 @@ export async function uploadMedia(env: Env, request: Request) {
   const uploads = await Promise.all(files.map(async (file) => ({ name: file.name, data: await file.arrayBuffer() })));
   for (const { name, data } of uploads) {
     const type = detectType(data);
-    if (!variantName.test(name) || type !== typeOf(name)) throw new ApiError(415, 'wrong_type', 'Use a JPEG, PNG or WebP image, or a PDF.');
+    if (!variantName.test(name) || type !== typeOf(name)) throw new ApiError(415, 'wrong_type', 'Use a JPEG, PNG, WebP or GIF image, an MP4 or WebM video, or a PDF.');
   }
   if (new Set(uploads.map(({ name }) => name)).size !== uploads.length) throw new ApiError(400, 'invalid', 'The upload could not be read.');
   const kind = uploads.some(({ name }) => name === 'file.pdf') ? 'pdf' : 'image';
@@ -59,7 +59,7 @@ export async function uploadMedia(env: Env, request: Request) {
 
   const id = crypto.randomUUID();
   const size = uploads.reduce((total, { data }) => total + data.byteLength, 0);
-  const largest = variants.filter(({ name }) => name !== 'share.jpg').at(-1);
+  const largest = stills({ variants }).at(-1);
   if (kind === 'image' && !largest) throw new ApiError(400, 'invalid', 'The image sizes are not valid.');
   await ensureRoom(env, size);
   const keys = uploads.map(({ name }) => keyOf(id, name));
@@ -117,15 +117,16 @@ export async function deleteMedia(env: Env, id: string) {
 }
 
 /** Private files answer exactly like missing ones, so nobody can tell that a draft exists. */
-export async function serveMedia(env: Env, id: string, name: string, asAdmin: boolean) {
+export async function serveMedia(env: Env, request: Request, id: string, name: string, asAdmin: boolean) {
   const row = variantName.test(name) ? await findMedia(env, id) : null;
   if (!row || (!asAdmin && !row.is_public)) throw notFound();
   const body = await getFile(env, keyOf(id, name));
   if (!body) throw notFound();
-  return new Response(body, {
-    headers: {
-      ...fileHeaders(typeOf(name), row.kind === 'pdf' ? row.filename : name, asAdmin ? 'private, max-age=3600' : 'public, max-age=86400'),
-      ...(asAdmin ? {} : { 'Cross-Origin-Resource-Policy': 'cross-origin' }),
-    },
-  });
+  const headers = {
+    ...fileHeaders(typeOf(name), row.kind === 'pdf' ? row.filename : name, asAdmin ? 'private, max-age=3600' : 'public, max-age=86400'),
+    ...(asAdmin ? {} : { 'Cross-Origin-Resource-Policy': 'cross-origin' }),
+    'Accept-Ranges': 'bytes',
+  };
+  const range = request.headers.get('Range');
+  return range ? rangeResponse(body, range, headers) : new Response(body, { headers });
 }

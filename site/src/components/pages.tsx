@@ -8,8 +8,10 @@ import {
 } from './entries.tsx';
 import { formatDate } from './format.ts';
 import { Layout } from './Layout.tsx';
-import { Image } from './Media.tsx';
+import { Icon } from './Icon.tsx';
+import { Cover, Image } from './Media.tsx';
 import { RichText } from './RichText.tsx';
+import { cvLinks, emailsOf } from './Sidebar.tsx';
 
 const plural: Record<string, string> = {
   Award: 'Awards', Scholarship: 'Scholarships', 'Academic achievement': 'Academic achievements', 'Research recognition': 'Research recognition',
@@ -133,7 +135,7 @@ export function HomePage({ site }: { site: SiteContext }) {
 
       <Section id="contact" title="Contact">
         <RichText doc={profile.contactIntro} />
-        {profile.email && <p class="more"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>}
+        {emailsOf(profile).length > 0 && <ul class="more">{emailsOf(profile).map((email) => <li key={email}><a href={`mailto:${email}`}>{email}</a></li>)}</ul>}
         {settings.showContactForm && content.apiOrigin && <ContactForm apiOrigin={content.apiOrigin} />}
       </Section>
     </Layout>
@@ -177,12 +179,29 @@ export function ProjectPage({ site, project }: { site: SiteContext; project: Pro
         <h1>{project.name}</h1>
         <p class="standfirst">{project.summary}</p>
         <ProjectMeta item={project} />
-        <Image id={project.thumbnail} sizes="(min-width: 800px) 720px, 92vw" class="hero" eager />
+        <div class="hero"><Cover of={project.id} image={project.thumbnail} sizes="(min-width: 800px) 720px, 92vw" eager /></div>
         <RichText doc={project.description} />
         {project.images.length > 0 && (
           <div class="gallery">{project.images.map((id) => <Image key={id} id={id} sizes="(min-width: 800px) 350px, 45vw" />)}</div>
         )}
       </article>
+    </Layout>
+  );
+}
+
+export function CvPage({ site }: { site: SiteContext }) {
+  const { fullName } = site.content.profile;
+  const cv = cvLinks(site.content)!;
+  return (
+    <Layout site={site} current="cv">
+      <section class="cv">
+        <h1>Curriculum vitae</h1>
+        <p class="tools">
+          <a class="button" href={cv.download} rel="noopener"><Icon name="download" />Download PDF</a>
+          <a href={cv.view} target="_blank" rel="noopener">Open in a new tab</a>
+        </p>
+        <iframe src={cv.view} title={`CV of ${fullName}`} />
+      </section>
     </Layout>
   );
 }

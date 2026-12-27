@@ -16,6 +16,7 @@ export interface Profile {
   tagline: string;
   photo: string | null;
   email: string;
+  personalEmail: string;
   location: string;
   showLocation: boolean;
   linkedinUrl: string;
@@ -56,7 +57,7 @@ export interface Publication extends Item {
 }
 export interface Project extends Item {
   name: string; summary: string; description: RichDoc | null; category: string; thumbnail: string | null;
-  images: string[]; technologies: string[]; githubUrl: string; demoUrl: string; publicationId: string | null;
+  images: string[]; technologies: string[]; githubUrl: string; demoUrl: string; links: LinkItem[]; publicationId: string | null;
   startDate: string; endDate: string; state: string; featured: boolean;
 }
 export interface Experience extends Item {
@@ -81,6 +82,11 @@ export interface MediaItem {
   id: string; kind: 'image' | 'pdf'; filename: string; size: number;
   width: number | null; height: number | null; alt: string; caption: string; variants: MediaVariant[];
 }
+
+/** The picture sizes, smallest first. A GIF or video keeps its first frame here. */
+export const stills = (media: Pick<MediaItem, 'variants'>) => media.variants.filter(({ name }) => /^\d/.test(name));
+/** The GIF or video itself, for media that moves. */
+export const motion = (media: MediaItem) => media.variants.find(({ name }) => /^(animation|video)\./.test(name));
 
 /** Everything the public site is built from. Drafts and private data never enter this object. */
 export interface SiteContent {

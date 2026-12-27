@@ -5,6 +5,7 @@
 Use the dashboard. **Save draft** keeps a change private. **Publish** puts it online, usually within two minutes. The menu shows whether the last publish is live.
 
 - Images: drop them in the media library or in any image field. They are resized to WebP automatically.
+- Pictures that come with the site (paper figures, the DynamicMac video, university logos) are listed in `site/src/figures.ts`. A file you choose in the dashboard replaces them.
 - PDFs: 10 MB for a resume, 19 MB for other files.
 - The blog section and its menu entry appear once the first article is published.
 

@@ -1,13 +1,12 @@
 import type { ComponentChildren } from 'preact';
 import { SiteProvider, type SiteContext } from './context.ts';
 import { Icon } from './Icon.tsx';
-import { cvUrl, Sidebar } from './Sidebar.tsx';
+import { cvLinks, Sidebar } from './Sidebar.tsx';
 
-interface LayoutProps { site: SiteContext; current?: 'home' | 'blog'; children: ComponentChildren }
+interface LayoutProps { site: SiteContext; current?: 'home' | 'blog' | 'cv'; children: ComponentChildren }
 
 export function Layout({ site, current, children }: LayoutProps) {
   const { content, base } = site;
-  const cv = cvUrl(content);
   const sections: [string, string, boolean][] = [
     ['news', 'News', content.news.length > 0],
     ['publications', 'Publications', content.publications.length > 0],
@@ -30,7 +29,7 @@ export function Layout({ site, current, children }: LayoutProps) {
                 <a href={current === 'home' ? `#${id}` : `${base}#${id}`} data-section={id} aria-current={id === 'blog' && current === 'blog' ? 'page' : undefined}>{label}</a>
               </li>
             ))}
-            {cv && <li><a href={cv} rel="noopener">CV</a></li>}
+            {cvLinks(content) && <li><a href={`${base}cv/`} aria-current={current === 'cv' ? 'page' : undefined}>CV</a></li>}
           </ul>
           <div class="progress" data-progress aria-hidden="true" />
         </nav>

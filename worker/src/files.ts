@@ -45,11 +45,15 @@ export function detectType(data: ArrayBuffer): string | null {
   if (startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/png';
   if (startsWith(bytes, [0x52, 0x49, 0x46, 0x46]) && startsWith(bytes, [0x57, 0x45, 0x42, 0x50], 8)) return 'image/webp';
   if (startsWith(bytes, [0x25, 0x50, 0x44, 0x46, 0x2d])) return 'application/pdf';
+  if (startsWith(bytes, [0x47, 0x49, 0x46, 0x38])) return 'image/gif';
+  if (startsWith(bytes, [0x1a, 0x45, 0xdf, 0xa3])) return 'video/webm';
+  // "ftyp" also starts QuickTime files, which many browsers cannot play.
+  if (startsWith(bytes, [0x66, 0x74, 0x79, 0x70], 4) && !startsWith(bytes, [0x71, 0x74], 8)) return 'video/mp4';
   return null;
 }
 
 export const typeOf = (name: string) =>
-  ({ jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', pdf: 'application/pdf' })[name.split('.').at(-1) ?? ''] ?? 'application/octet-stream';
+  ({ jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', mp4: 'video/mp4', webm: 'video/webm', pdf: 'application/pdf' })[name.split('.').at(-1) ?? ''] ?? 'application/octet-stream';
 
 /** Reads an upload form, refusing it early when it is larger than allowed. */
 export async function readForm(request: Request, maxBytes: number) {
@@ -64,9 +68,19 @@ export async function readForm(request: Request, maxBytes: number) {
 export const cleanFilename = (name: string) =>
   name.normalize('NFKC').replace(/[^\p{L}\p{N}._ -]/gu, '').trim().slice(0, 120) || 'file';
 
-export const fileHeaders = (type: string, filename: string, cache: string) => ({
+/** Sends one part of a file when the browser asks for it. Safari plays video only from servers that do this. */
+export async function rangeResponse(body: ReadableStream, range: string, headers: Record<string, string>) {
+  const data = await new Response(body).arrayBuffer();
+  const [, first, last] = /^bytes=(\d*)-(\d*)$/.exec(range) ?? [];
+  const start = first ? Number(first) : data.byteLength - Number(last || NaN);
+  const end = first && last ? Math.min(Number(last), data.byteLength - 1) : data.byteLength - 1;
+  if (!(start >= 0 && start <= end)) return new Response(null, { status: 416, headers: { ...headers, 'Content-Range': `bytes */${data.byteLength}` } });
+  return new Response(data.slice(start, end + 1), { status: 206, headers: { ...headers, 'Content-Range': `bytes ${start}-${end}/${data.byteLength}` } });
+}
+
+export const fileHeaders = (type: string, filename: string, cache: string, disposition = 'inline') => ({
   'Content-Type': type,
-  'Content-Disposition': `inline; filename="${filename.replace(/[^\x20-\x7e]|["\\]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
+  'Content-Disposition': `${disposition}; filename="${filename.replace(/[^\x20-\x7e]|["\\]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
   'Cache-Control': cache,
   'X-Content-Type-Options': 'nosniff',
 });
