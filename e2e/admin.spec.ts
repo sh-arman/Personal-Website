@@ -31,6 +31,9 @@ test('a visitor sees only the login page', async ({ browser }) => {
   await expect(page.getByRole('navigation')).toHaveCount(0);
   await page.goto('http://localhost:8788/admin/?login=refused');
   await expect(page.getByRole('alert')).toContainText('not allowed');
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Sign in with Google' })).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
   await context.close();
 });
 
@@ -241,18 +244,54 @@ test('a video and a GIF are uploaded with a still picture', async ({ page }) => 
   await expect.poll(() => page.getByRole('dialog').locator('video').evaluate((video: HTMLVideoElement) => video.readyState)).toBeGreaterThan(0);
 });
 
-test('a resume is uploaded, activated and replaced', async ({ page }) => {
+test('a new resume replaces the old one', async ({ page }) => {
+  const live = async () => (await fetch('http://localhost:8788/resume.pdf')).text();
   await page.goto('/admin/#/resumes');
-  for (const name of ['first', 'second']) {
-    await page.locator('input[type=file]').setInputFiles(pdf(name));
-    await page.getByRole('dialog').getByRole('button', { name: 'Make active' }).click();
-    await expect(notice(page)).toContainText('The CV link now opens this resume.');
-    await expect.poll(async () => (await fetch('http://localhost:8788/resume.pdf')).text()).toContain(name);
-  }
+  await page.locator('input[type=file]').setInputFiles(pdf('first'));
+  await page.getByRole('button', { name: 'Publish resume' }).click();
+  await expect(notice(page)).toContainText('Your new resume is on the website.');
+  await expect.poll(live).toContain('first');
   expect((await published()).hasResume).toBe(true);
-  await page.locator('li', { hasText: 'first.pdf' }).getByRole('button', { name: 'Delete' }).click();
+
+  await page.locator('input[type=file]').setInputFiles(pdf('second'));
+  await expect(page.getByText('"first.pdf" is deleted once the new file is online.')).toBeVisible();
+  await page.getByRole('button', { name: 'Replace resume' }).click();
+  await expect(page.locator('.items li')).toHaveText(/second\.pdf.*On the website/);
+  await expect.poll(live).toContain('second');
+
+  await page.locator('input[type=file]').setInputFiles(pdf('third'));
+  await page.getByLabel('Keep the current resume').check();
+  await page.getByRole('button', { name: 'Replace resume' }).click();
+  await expect(page.locator('.items li')).toHaveCount(2);
+  await page.locator('li', { hasText: 'second.pdf' }).getByRole('button', { name: 'Use this one' }).click();
+  await expect.poll(live).toContain('second');
+});
+
+test('storage shows what uses each file and deletes only unused ones', async ({ page }) => {
+  await page.goto('/admin/#/media');
+  await page.locator('input[type=file]').setInputFiles([pdf('unused-a'), pdf('unused-b')]);
+  await expect(page.getByRole('button', { name: /unused-b/ })).toBeVisible();
+  await page.goto('/admin/#/storage');
+  const row = (name: string) => page.locator('.stored li', { hasText: name });
+  await expect(row('second.pdf')).toContainText('the CV link on your website');
+  await expect(row('second.pdf').getByRole('checkbox')).toBeDisabled();
+  await page.getByRole('button', { name: /^Blog files/ }).click();
+  await expect(page.locator('.stored li')).toContainText(['Reading Grad-CAM maps']);
+  await page.getByRole('button', { name: /^Unused/ }).click();
+  await expect(row('unused-a')).toContainText('Safe to delete');
+  await row('unused-a').getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Delete selected (1)' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
-  await expect(page.locator('.items li')).toHaveCount(1);
+  await expect(notice(page)).toContainText('1 file deleted.');
+  await expect(row('unused-a')).toHaveCount(0);
+  await expect(row('unused-b')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Delete all unused' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByText('Nothing matches.')).toBeVisible();
+  await page.getByRole('button', { name: 'Check for leftover files' }).click();
+  await expect(notice(page)).toContainText('No leftover files.');
+  await page.getByRole('button', { name: /^All/ }).click();
+  await expect(row('second.pdf')).toHaveCount(1);
 });
 
 test('the profile can be edited and published', async ({ page }) => {
@@ -296,7 +335,7 @@ test('a message sent from the built website reaches the dashboard', async ({ pag
 
 for (const colorScheme of ['light', 'dark'] as const) test(`the dashboard has no accessibility problems and fits a phone, ${colorScheme}`, async ({ page }) => {
   await page.emulateMedia({ colorScheme });
-  for (const [path, ready] of [['', 'Quick actions'], ['publications', 'Add publication'], ['posts/new', 'Article'], ['profile', 'Biography'], ['media', 'choose files'], ['resumes', 'On the website']] as const) {
+  for (const [path, ready] of [['', 'Quick actions'], ['publications', 'Add publication'], ['posts/new', 'Article'], ['profile', 'Biography'], ['media', 'choose files'], ['resumes', 'On the website'], ['storage', 'stored files']] as const) {
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/admin/#/${path}`);

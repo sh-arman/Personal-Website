@@ -3,6 +3,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preac
 import { RequestError, type PublishResult, type PublishState, type Status } from './api.ts';
 import { Icon, type IconName } from './icons.tsx';
 
+/** The name shown in the panel. It has nothing to do with the Google account that signs in. */
+export const adminName = 'Admin Arman';
+
 // Notices
 interface Notice { id: number; text: string; bad: boolean }
 let nextNotice = 0;
@@ -96,7 +99,7 @@ export const StatusLabel = ({ status }: { status: Status }) => <span class={`sta
 
 interface PageProps { title: string; back?: { href: string; label: string }; actions?: ComponentChildren; children: ComponentChildren }
 export function Page({ title, back, actions, children }: PageProps) {
-  useEffect(() => { document.title = `${title} — Website admin`; }, [title]);
+  useEffect(() => { document.title = `${title} — ${adminName}`; }, [title]);
   return (
     <>
       <header class="page-head">

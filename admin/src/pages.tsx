@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { motion, stills } from '../../shared/content.ts';
 import { collections, type CollectionName } from '../../shared/schema.ts';
-import { api, formatSize, formatTime, mediaUrl, timeAgo, type Media } from './api.ts';
+import { api, formatSize, formatTime, mediaUrl, timeAgo, type Media, type Resume } from './api.ts';
 import { Icon } from './icons.tsx';
 import { acceptedTypes, MediaTile, useUploads } from './MediaPicker.tsx';
 import { go } from './router.ts';
@@ -53,7 +53,7 @@ export function MediaPage() {
   const { busy, upload } = useUploads((added) => { notify(added.length === 1 ? 'File uploaded.' : `${added.length} files uploaded.`); void reload(); });
   const files = data?.filter((media) => (!kind || media.kind === kind) && `${media.filename} ${media.alt} ${media.caption}`.toLowerCase().includes(search.toLowerCase()));
   return (
-    <Page title="Media library">
+    <Page title="Media library" actions={<a class="button" href="#/storage"><Icon name="storage" />Clean up storage</a>}>
       <Drop accept={`${acceptedTypes.image},${acceptedTypes.pdf}`} multiple busy={busy} onFiles={(selected) => void upload(selected)}>
         <span>Drop images, videos or PDFs here, or <u>choose files</u></span>
       </Drop>
@@ -67,58 +67,79 @@ export function MediaPage() {
   );
 }
 
-export function ResumesPage() {
-  const { data, error, reload } = useLoad(api.resumes, []);
+function ReplaceResume({ file, current, onClose, onDone }: { file: File; current?: Resume; onClose: () => void; onDone: () => void }) {
+  const [keep, setKeep] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [previewing, setPreviewing] = useState<string | null>(null);
-  const upload = async ([file]: File[]) => {
-    if (!file) return;
-    if (file.type !== 'application/pdf') return notify('A resume must be a PDF file.', true);
+  const [preview, setPreview] = useState('');
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  const save = async () => {
     const form = new FormData();
     form.append('file', file);
+    if (keep) form.append('keep', '1');
     setProgress(0);
     try {
-      const { id } = await api.uploadResume(form, setProgress);
-      notify('Uploaded. Check the preview, then make it active.');
-      await reload();
-      setPreviewing(id);
+      const result = await api.uploadResume(form, setProgress);
+      notifyPublished(result, 'Your new resume is on the website.');
+      if (result.pending) notify('The old file could not be removed yet. Open Storage and choose "Try again".', true);
+      onDone();
     } catch (failure) { notifyError(failure); }
     setProgress(null);
+  };
+  return (
+    <Dialog wide title={current ? 'Replace your resume?' : 'Put this resume on the website?'} onClose={() => progress === null && onClose()} footer={progress === null
+      ? <><button type="button" onClick={onClose}>Cancel</button><button type="button" class="primary" onClick={save}>{current ? 'Replace resume' : 'Publish resume'}</button></>
+      : <span>Uploading… <progress value={progress} max={1} /></span>}>
+      <p>{`${file.name}, ${formatSize(file.size)}.`}{current && !keep && ` "${current.filename}" is deleted once the new file is online.`}</p>
+      {current && <label class="check"><input type="checkbox" checked={keep} disabled={progress !== null} onChange={(event) => setKeep(event.currentTarget.checked)} />Keep the current resume as an older version</label>}
+      {preview && <iframe title={file.name} src={preview} />}
+    </Dialog>
+  );
+}
+
+export function ResumesPage() {
+  const { data, error, reload } = useLoad(api.resumes, []);
+  const [busy, setBusy] = useState(false);
+  const [chosen, setChosen] = useState<File | null>(null);
+  const [previewing, setPreviewing] = useState<Resume | null>(null);
+  const choose = ([file]: File[]) => {
+    if (!file) return;
+    if (file.type !== 'application/pdf' || !/\.pdf$/i.test(file.name)) return notify('A resume must be a PDF file.', true);
+    if (file.size > 9_900_000) return notify('A resume can be up to 10 MB.', true);
+    setChosen(file);
   };
   const run = async (work: () => Promise<void>) => {
     setBusy(true);
     try { await work(); await reload(); } catch (failure) { notifyError(failure); }
     setBusy(false);
   };
-  const activate = (id: string) => run(async () => { notifyPublished(await api.activateResume(id), 'The CV link now opens this resume.'); setPreviewing(null); });
+  const activate = (id: string) => run(async () => { notifyPublished(await api.activateResume(id), 'The CV link now opens this resume.'); });
   const remove = async (id: string, filename: string) => {
     if (!await confirmAction({ title: 'Delete this version?', text: `"${filename}" cannot be brought back after this.`, action: 'Delete', danger: true })) return;
     await run(async () => { await api.deleteResume(id); notify('Version deleted.'); });
   };
-  const shown = data?.find((resume) => resume.id === previewing);
   return (
     <Page title="Resume manager">
-      <Drop accept="application/pdf" busy={progress} onFiles={(files) => void upload(files)}><span>Drop a PDF here, or <u>choose one</u></span></Drop>
-      <p class="help">The public link always opens the active resume: <a href="/resume.pdf" target="_blank">{`${location.origin}/resume.pdf`}</a></p>
-      {!data ? <Loading error={error} retry={reload} /> : !data.length ? <Empty icon="resumes"><p>No resume yet. The website uses the external CV link from your profile until you make one active.</p></Empty> : (
+      <Drop accept="application/pdf" busy={null} onFiles={choose}><span>{data?.length ? 'Drop a new PDF here to replace your resume' : 'Drop your resume here as a PDF'}, or <u>choose one</u></span></Drop>
+      <p class="help">The CV link on your website always opens the current resume: <a href="/resume.pdf" target="_blank">{`${location.origin}/resume.pdf`}</a></p>
+      {!data ? <Loading error={error} retry={reload} /> : !data.length ? <Empty icon="resumes"><p>No resume yet. The website uses the external CV link from your profile until you upload one.</p></Empty> : (
         <ul class="items">{data.map((resume) => (
           <li key={resume.id}>
             <Icon name="pdf" />
             <div class="item-main"><span class="item-title">{resume.filename}</span><span class="item-meta">{`${formatSize(resume.size)} · uploaded ${timeAgo(resume.createdAt).toLowerCase()}`}</span></div>
-            {resume.isActive && <span class="status published">On the website</span>}
+            <span class={`status ${resume.isActive ? 'published' : 'draft'}`}>{resume.isActive ? 'On the website' : 'Older version'}</span>
             <div class="actions">
-              <button type="button" onClick={() => setPreviewing(resume.id)}>Preview</button>
-              {!resume.isActive && <><button type="button" class="primary" disabled={busy} onClick={() => activate(resume.id)}>Make active</button><button type="button" class="danger" disabled={busy} onClick={() => remove(resume.id, resume.filename)}>Delete</button></>}
+              <button type="button" onClick={() => setPreviewing(resume)}>Preview</button>
+              {!resume.isActive && <><button type="button" disabled={busy} onClick={() => activate(resume.id)}>Use this one</button><button type="button" class="danger" disabled={busy} onClick={() => remove(resume.id, resume.filename)}>Delete</button></>}
             </div>
           </li>
         ))}</ul>
       )}
-      {shown && (
-        <Dialog wide title={shown.filename} onClose={() => setPreviewing(null)} footer={!shown.isActive && <button type="button" class="primary" disabled={busy} onClick={() => activate(shown.id)}>Make active</button>}>
-          <iframe title={shown.filename} src={`/api/admin/resumes/${shown.id}/file`} />
-        </Dialog>
-      )}
+      {chosen && <ReplaceResume file={chosen} current={data?.find(({ isActive }) => isActive)} onClose={() => setChosen(null)} onDone={() => { setChosen(null); void reload(); }} />}
+      {previewing && <Dialog wide title={previewing.filename} onClose={() => setPreviewing(null)}><iframe title={previewing.filename} src={`/api/admin/resumes/${previewing.id}/file`} /></Dialog>}
     </Page>
   );
 }

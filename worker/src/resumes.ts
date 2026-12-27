@@ -1,7 +1,8 @@
 import { digest, toHex } from './crypto.ts';
 import type { Env } from './env.ts';
 import { ApiError, log, notFound, now } from './errors.ts';
-import { cleanFilename, deleteFiles, detectType, ensureRoom, fileHeaders, getFile, putFile, readForm } from './files.ts';
+import { cleanFilename, detectType, ensureRoom, fileHeaders, getFile, putFile, readForm } from './files.ts';
+import { deleteUnused, discardFiles, removePending } from './storage.ts';
 
 const maxResumeBytes = 10_000_000;
 interface ResumeRow {
@@ -17,28 +18,45 @@ export async function listResumes(env: Env) {
   }));
 }
 
+/**
+ * Puts a new resume on the website and removes the one it replaces, unless `keep` is set. The old one goes only after
+ * the new file was read back from storage and the database points at it, so the public link always works.
+ */
 export async function uploadResume(env: Env, request: Request) {
   const form = await readForm(request, maxResumeBytes);
   const file = form.get('file');
   if (!file || typeof file === 'string') throw new ApiError(400, 'invalid', 'Choose a PDF to upload.');
+  const { name, type } = file as File;
   const data = await (file as File).arrayBuffer();
-  if (detectType(data) !== 'application/pdf') throw new ApiError(415, 'wrong_type', 'A resume must be a PDF file.');
+  if (!/\.pdf$/i.test(name) || type !== 'application/pdf' || detectType(data) !== 'application/pdf') throw new ApiError(415, 'wrong_type', 'A resume must be a PDF file.');
   await ensureRoom(env, data.byteLength);
   const id = crypto.randomUUID();
-  const filename = cleanFilename((file as File).name);
-  const label = String(form.get('label') ?? '').trim().slice(0, 120) || filename;
+  const filename = cleanFilename(name);
+  const sha256 = toHex(await digest('SHA-256', data));
+  const time = now();
+  const replace = form.get('keep') === '1'
+    ? [env.DB.prepare('UPDATE resumes SET is_active = 0 WHERE is_active = 1')]
+    : [env.DB.prepare("INSERT OR IGNORE INTO pending_deletes SELECT 'resumes/' || id || '.pdf', ? FROM resumes WHERE is_active = 1").bind(time),
+      env.DB.prepare('DELETE FROM resumes WHERE is_active = 1')];
   try {
     await putFile(env, keyOf(id), data);
-    await env.DB.prepare('INSERT INTO resumes (id, label, filename, size, sha256, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(id, label, filename, data.byteLength, toHex(await digest('SHA-256', data)), now()).run();
+    const stored = await getFile(env, keyOf(id));
+    if (!stored || toHex(await digest('SHA-256', await new Response(stored).arrayBuffer())) !== sha256) {
+      throw new Error('The stored file differs from the upload.');
+    }
+    await env.DB.batch([...replace,
+      env.DB.prepare('INSERT INTO resumes (id, label, filename, size, sha256, is_active, created_at, activated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)')
+        .bind(id, filename, filename, data.byteLength, sha256, time, time)]);
   } catch (error) {
-    await deleteFiles(env, [keyOf(id)]).catch(() => log('orphan_files', { keys: [keyOf(id)] }));
-    throw error;
+    log('resume_not_saved', { message: String(error) });
+    await discardFiles(env, [keyOf(id)]).catch(() => {});
+    throw new ApiError(503, 'not_stored', 'The new resume could not be saved. Your current resume is unchanged. Try again.');
   }
-  return id;
+  // The new resume is live by now. A file that could not be removed stays on the list for another try.
+  return { id, pending: await removePending(env).catch(() => 1) };
 }
 
-/** The public link always serves whichever row is active, so switching needs no new address. */
+/** Brings back an older version that was kept. The public link always serves whichever row is active. */
 export async function activateResume(env: Env, id: string) {
   const exists = await env.DB.prepare('SELECT 1 FROM resumes WHERE id = ?').bind(id).first();
   if (!exists) throw notFound();
@@ -49,9 +67,8 @@ export async function activateResume(env: Env, id: string) {
 }
 
 export async function deleteResume(env: Env, id: string) {
-  const { meta } = await env.DB.prepare('DELETE FROM resumes WHERE id = ? AND is_active = 0').bind(id).run();
-  if (!meta.changes) throw new ApiError(409, 'active', 'Make another resume active before deleting this one.');
-  await deleteFiles(env, [keyOf(id)]).catch(() => log('orphan_files', { keys: [keyOf(id)] }));
+  const { deleted } = await deleteUnused(env, [id]);
+  if (!deleted.length) throw new ApiError(409, 'active', 'This resume is on the website. Upload a new one to replace it.');
 }
 
 /** With an id, serves any version to the administrator. Without one, serves the active version to everyone,

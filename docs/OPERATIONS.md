@@ -7,11 +7,17 @@ Use the dashboard. **Save draft** keeps a change private. **Publish** puts it on
 - Images: drop them in the media library or in any image field. They are resized to WebP automatically.
 - Pictures that come with the site (paper figures, the DynamicMac video, university logos) are listed in `site/src/figures.ts`. A file you choose in the dashboard replaces them.
 - PDFs: 10 MB for a resume, 19 MB for other files.
+- Resume: uploading a new PDF replaces the current one. The old file is deleted only after the new one is saved, read back and online. Tick **Keep the current resume** to keep it as an older version.
+- Storage: the **Storage** page lists every file, what uses it, and what is safe to delete. A file that any item uses, even one in the trash, cannot be deleted. **Check for leftover files** finds files without a record.
 - The blog section and its menu entry appear once the first article is published.
 
 ## Update the code
 
 Open a pull request. The checks run by themselves, and merging to `main` deploys the website. If `admin/`, `worker/`, `shared/` or `site/src/components/` changed, also run [Deploy backend](https://github.com/sh-arman/home/actions/workflows/deploy-backend.yml). It applies new database migrations first.
+
+**What a backend deployment leaves alone:** secrets and variables you added in Cloudflare, custom domains, the database and the stored files. It checks this itself: it stops before changing anything if the database or file store is not the one in use, compares the settings before and after, and tests the database connection and the Google sign-in address at the end. The run's summary lists what was kept. It never deletes a database, a file store or a secret.
+
+**What it sets every time**, from `worker/wrangler.jsonc`: `SITE_URL`, `GITHUB_REPO`, `GITHUB_BRANCH`, `GITHUB_API_URL`, the rate limits, the workers.dev address, preview addresses (off) and logging. Change those in the file, not in Cloudflare.
 
 Add migrations as new numbered files in `worker/migrations/`. Never edit one that has already run.
 

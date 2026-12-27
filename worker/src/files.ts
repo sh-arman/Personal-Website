@@ -24,7 +24,7 @@ export async function ensureRoom(env: Env, incoming: number) {
 
 export const putFile = async (env: Env, key: string, data: ArrayBuffer) => {
   if (env.FILES_R2) await env.FILES_R2.put(key, data);
-  else await env.FILES_KV.put(key, data);
+  else await env.FILES_KV.put(key, data, { metadata: { size: data.byteLength, at: Date.now() } });
 };
 
 export async function getFile(env: Env, key: string): Promise<ReadableStream | null> {
@@ -32,9 +32,29 @@ export async function getFile(env: Env, key: string): Promise<ReadableStream | n
   return object?.body ?? env.FILES_KV.get(key, 'stream');
 }
 
-export const deleteFiles = async (env: Env, keys: string[]) => {
-  await Promise.all([env.FILES_R2?.delete(keys), ...keys.map((key) => env.FILES_KV.delete(key))]);
+export const deleteFile = async (env: Env, key: string) => {
+  await Promise.all([env.FILES_R2?.delete(key), env.FILES_KV.delete(key)]);
 };
+
+export interface StoredFile { key: string; size?: number; at?: number }
+
+/** Everything that is really in storage. KV knows the size and time only of files saved since they were added. */
+export async function listStored(env: Env): Promise<StoredFile[]> {
+  const files: StoredFile[] = [];
+  for (let cursor: string | undefined, done = false; !done;) {
+    const page = await env.FILES_KV.list<Omit<StoredFile, 'key'>>({ cursor });
+    files.push(...page.keys.map(({ name, metadata }) => ({ key: name, ...metadata })));
+    done = page.list_complete;
+    cursor = page.list_complete ? undefined : page.cursor;
+  }
+  for (let cursor: string | undefined, done = !env.FILES_R2; !done;) {
+    const page: R2Objects = await env.FILES_R2!.list({ cursor });
+    files.push(...page.objects.map(({ key, size, uploaded }) => ({ key, size, at: uploaded.getTime() })));
+    done = !page.truncated;
+    cursor = page.truncated ? page.cursor : undefined;
+  }
+  return files;
+}
 
 const startsWith = (bytes: Uint8Array, signature: number[], offset = 0) => signature.every((byte, i) => bytes[offset + i] === byte);
 

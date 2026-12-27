@@ -1,8 +1,9 @@
 import { stills, type MediaItem, type MediaVariant } from '../../shared/content.ts';
-import { collectionNames, collections, toColumn } from '../../shared/schema.ts';
+import { collectionNames, collections, toColumn, type CollectionName } from '../../shared/schema.ts';
 import type { Env } from './env.ts';
-import { ApiError, log, notFound, now } from './errors.ts';
-import { cleanFilename, deleteFiles, detectType, ensureRoom, fileHeaders, getFile, putFile, rangeResponse, readForm, typeOf } from './files.ts';
+import { ApiError, notFound, now } from './errors.ts';
+import { cleanFilename, detectType, ensureRoom, fileHeaders, getFile, putFile, rangeResponse, readForm, typeOf } from './files.ts';
+import { deleteUnused, discardFiles } from './storage.ts';
 
 const maxUploadBytes = 20_000_000;
 const variantName = /^(\d{2,4}\.(webp|jpg|png)|share\.jpg|animation\.gif|video\.(mp4|webm)|file\.pdf)$/;
@@ -72,7 +73,7 @@ export async function uploadMedia(env: Env, request: Request) {
     ).bind(id, kind, cleanFilename(text('filename')), size, largest?.width ?? null, largest?.height ?? null,
       JSON.stringify(variants), text('alt'), text('caption'), now(), now()).run();
   } catch (error) {
-    await deleteFiles(env, keys).catch(() => log('orphan_files', { keys }));
+    await discardFiles(env, keys).catch(() => {});
     throw error;
   }
   return toMediaItem((await findMedia(env, id))!);
@@ -87,33 +88,38 @@ export async function describeMedia(env: Env, id: string, input: Record<string, 
   return row.is_public === 1;
 }
 
-/** Every item that uses a file, in its working copy, its public copy or the trash. */
-export async function mediaUsage(env: Env, id: string) {
-  const statements = collectionNames.map((name) => {
-    const collection = collections[name];
-    const columns = collection.fields
-      .filter((field) => ['image', 'pdf', 'images', 'richtext'].includes(field.kind))
-      .map((field) => toColumn(field.name));
-    const title = toColumn(collection.titleField);
-    const matches = [...columns, 'published_data'].map((column) => `instr(COALESCE(${column}, ''), ?1) > 0`).join(' OR ');
-    return env.DB.prepare(`SELECT id, ${title} AS title, deleted_at IS NOT NULL AS trashed FROM ${name} WHERE ${matches}`).bind(id);
-  });
-  const results = await env.DB.batch<{ id: string; title: string; trashed: number }>(statements);
-  return results.flatMap(({ results: rows }, i) =>
-    rows.map((row) => ({ collection: collectionNames[i]!, id: row.id, title: row.title, trashed: row.trashed === 1 })));
+/** The columns of each collection that can point at a file: the working copy and the public copy. */
+const references = collectionNames.map((name) => {
+  const fields = collections[name].fields.filter((field) => ['image', 'pdf', 'images', 'richtext'].includes(field.kind));
+  const text = [...fields.map((field) => toColumn(field.name)), 'published_data'].map((column) => `COALESCE(${column}, '')`).join(" || ' ' || ");
+  return { name, text };
+});
+
+/** A condition on `media` that holds for files no item mentions, not even one in the trash. */
+export const unusedMedia = references.map(({ name, text }) => `NOT EXISTS (SELECT 1 FROM ${name} WHERE instr(${text}, media.id) > 0)`).join(' AND ');
+
+export interface Usage { collection: CollectionName; id: string; title: string; trashed: boolean }
+
+/** Every item that uses each file, in its working copy, its public copy or the trash. */
+export async function usageByMedia(env: Env) {
+  const results = await env.DB.batch<{ id: string; title: string; trashed: number; text: string }>(references.map(({ name, text }) => env.DB.prepare(
+    `SELECT id, ${toColumn(collections[name].titleField)} AS title, deleted_at IS NOT NULL AS trashed, ${text} AS text FROM ${name}`,
+  )));
+  const usage = new Map<string, Usage[]>();
+  results.forEach(({ results: rows }, i) => rows.forEach(({ id, title, trashed, text }) => {
+    for (const mediaId of new Set(text.match(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g))) {
+      usage.set(mediaId, [...usage.get(mediaId) ?? [], { collection: references[i]!.name, id, title, trashed: trashed === 1 }]);
+    }
+  }));
+  return usage;
 }
 
 export async function deleteMedia(env: Env, id: string) {
-  const row = await findMedia(env, id);
-  if (!row) throw notFound();
-  const usage = await mediaUsage(env, id);
-  if (usage.length) {
-    throw new ApiError(409, 'in_use', `This file is used by: ${usage.map((item) => `${item.title}${item.trashed ? ' (in the trash)' : ''}`).join(', ')}.`);
-  }
-  await env.DB.prepare('DELETE FROM media WHERE id = ?').bind(id).run();
-  const names = row.kind === 'pdf' ? ['file.pdf'] : (JSON.parse(row.variants) as MediaVariant[]).map(({ name }) => name);
-  const keys = names.map((name) => keyOf(id, name));
-  await deleteFiles(env, keys).catch(() => log('orphan_files', { keys }));
+  if (!await findMedia(env, id)) throw notFound();
+  const { deleted } = await deleteUnused(env, [id]);
+  if (deleted.length) return;
+  const usage = (await usageByMedia(env)).get(id) ?? [];
+  throw new ApiError(409, 'in_use', `This file is used by: ${usage.map((item) => `${item.title}${item.trashed ? ' (in the trash)' : ''}`).join(', ')}.`);
 }
 
 /** Private files answer exactly like missing ones, so nobody can tell that a draft exists. */

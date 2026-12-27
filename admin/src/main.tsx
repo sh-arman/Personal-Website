@@ -4,24 +4,27 @@ import { collections, isCollectionName, type CollectionName } from '../../shared
 import './admin.css';
 import { api, type PublishState } from './api.ts';
 import { DashboardPage } from './DashboardPage.tsx';
-import { EditPage } from './EditPage.tsx';
 import { Icon, type IconName } from './icons.tsx';
 import { ListPage } from './ListPage.tsx';
 import { MediaPage, MessagesPage, ResumesPage } from './pages.tsx';
 import { useRoute } from './router.ts';
-import { ConfirmHost, Dialog, notifyError, notifyPublished, Notices, stateLabels } from './ui.tsx';
+import { StoragePage } from './StoragePage.tsx';
+import { adminName, ConfirmHost, Dialog, Loading, Notices, notifyError, notifyPublished, stateLabels, useLoad } from './ui.tsx';
 
 const content: CollectionName[] = ['profile', 'news', 'publications', 'projects', 'experience', 'education', 'achievements', 'posts'];
 const menu: { heading?: string; links: [string, string, IconName][] }[] = [
   { links: [['', 'Dashboard', 'overview'], ['messages', 'Contact messages', 'messages']] },
   { heading: 'Content', links: content.map((name) => [name, collections[name].label, name]) },
-  { heading: 'Files and settings', links: [['media', 'Media library', 'media'], ['resumes', 'Resume manager', 'resumes'], ['settings', 'Website settings', 'settings']] },
+  { heading: 'Files and settings', links: [['media', 'Media library', 'media'], ['resumes', 'Resume manager', 'resumes'], ['storage', 'Storage', 'storage'], ['settings', 'Website settings', 'settings']] },
 ];
 const loginNotes: Record<string, string> = {
   refused: 'This Google account is not allowed to open the dashboard.',
   failed: 'The login did not finish. Please try again.',
-  setup: 'Google login is not set up yet. Follow the setup guide in the repository.',
+  setup: 'Google login is not set up yet. Add the sign-in values in Cloudflare as described in step 6 of the setup guide.',
 };
+const loginNote = loginNotes[new URLSearchParams(location.search).get('login') ?? ''];
+// Reloading the page should not repeat an old error.
+if (loginNote) history.replaceState(null, '', location.pathname + location.hash);
 
 function PublishStatus() {
   const [status, setStatus] = useState<PublishState | null>(null);
@@ -54,9 +57,16 @@ function PublishStatus() {
   );
 }
 
+const Brand = () => <span class="brand-name"><span aria-hidden="true">{adminName.split(' ').map(([letter]) => letter).join('')}</span>{adminName}</span>;
+
+/** The editor is most of the panel's code, so it loads only when a form opens. */
+function EditPage(props: { name: CollectionName; id: string; siteUrl: string }) {
+  const { data, error, reload } = useLoad(() => import('./EditPage.tsx'), []);
+  return data ? <data.EditPage {...props} /> : <Loading error={error && 'The form could not be loaded. Reload the page.'} retry={reload} />;
+}
+
 function Login() {
-  const note = loginNotes[new URLSearchParams(location.search).get('login') ?? ''];
-  return <main class="login"><div><h1>Website admin</h1><p>Edit and publish your website.</p>{note && <p class="bad" role="alert">{note}</p>}<a class="button primary" href="/auth/login">Sign in with Google</a></div></main>;
+  return <main class="login"><div><h1><Brand /></h1><p>Edit and publish your website.</p>{loginNote && <p class="bad" role="alert">{loginNote}</p>}<a class="button primary" href="/auth/login">Sign in with Google</a></div></main>;
 }
 
 function App() {
@@ -86,6 +96,7 @@ function App() {
   const page = () => {
     if (section === '') return <DashboardPage siteUrl={session.siteUrl} />;
     if (section === 'media') return <MediaPage />;
+    if (section === 'storage') return <StoragePage />;
     if (section === 'resumes') return <ResumesPage />;
     if (section === 'messages') return <MessagesPage id={id} />;
     if (!isCollectionName(section)) return <p class="empty">This page does not exist.</p>;
@@ -97,7 +108,7 @@ function App() {
     <div class="shell">
       <aside data-open={menuOpen || undefined}>
         <div class="brand">
-          <a href="#/">Website admin</a>
+          <a href="#/"><Brand /></a>
           <button type="button" class="menu-button" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Icon name={menuOpen ? 'remove' : 'menu'} />Menu</button>
         </div>
         <nav aria-label="Main">{menu.map(({ heading, links }) => (

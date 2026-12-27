@@ -11,7 +11,8 @@ const paragraph = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph
 
 beforeEach(async () => {
   for (const table of ['post_tags', 'tags', 'posts', 'projects', 'publications', 'news', 'experience', 'education', 'achievements', 'profile', 'settings',
-    'categories', 'media', 'resumes', 'contact_messages', 'publish_history', 'sessions']) await env.DB.prepare(`DELETE FROM ${table}`).run();
+    'categories', 'media', 'resumes', 'pending_deletes', 'contact_messages', 'publish_history', 'sessions']) await env.DB.prepare(`DELETE FROM ${table}`).run();
+  for (const { name } of (await env.FILES_KV.list()).keys) await env.FILES_KV.delete(name);
   cookie = await signIn();
   api = client(cookie);
   github = fakeGitHub();
@@ -251,37 +252,155 @@ describe('files', () => {
 });
 
 describe('resume', () => {
-  const send = async (text: string) => {
-    const form = new FormData();
-    form.append('file', new File([`%PDF-1.7 ${text}`], 'cv.pdf'));
-    return (await (await upload(cookie, '/resumes', form)).json<{ id: string }>()).id;
+  const form = (text: string, keep = false, name = 'cv.pdf', type = 'application/pdf') => {
+    const data = new FormData();
+    data.append('file', new File([text], name, { type }));
+    if (keep) data.append('keep', '1');
+    return data;
+  };
+  const send = async (text: string, keep = false) => (await upload(cookie, '/resumes', form(`%PDF-1.7 ${text}`, keep))).json<any>();
+  const live = async () => (await call('/resume.pdf')).text();
+  const stored = async () => (await env.FILES_KV.list()).keys.map(({ name }) => name);
+  /** Storage where one operation fails. */
+  const broken = (method: 'get' | 'put' | 'delete', result: () => unknown) => new Proxy(env.FILES_KV, {
+    get: (target, name) => (name === method ? result : (target as any)[name].bind(target)),
+  });
+  const sendWith = async (files: KVNamespace, text: string) => {
+    const body = new Response(form(`%PDF-1.7 ${text}`));
+    const bytes = await body.arrayBuffer();
+    return call('/api/admin/resumes', { method: 'POST', body: bytes, headers: {
+      Cookie: cookie, Origin: 'https://cms.example.com', 'Content-Type': body.headers.get('Content-Type')!, 'Content-Length': String(bytes.byteLength),
+    } }, { FILES_KV: files });
   };
 
-  it('serves the active version at one address', async () => {
+  it('is live at one address as soon as it is uploaded', async () => {
     await publishBasics(api);
-    const first = await send('first');
     expect((await call('/resume.pdf')).status).toBe(404);
     expect(github.site().hasResume).toBe(false);
-    await api.post(`/resumes/${first}/activate`);
+    await send('first');
     expect(github.site().hasResume).toBe(true);
     const response = await call('/resume.pdf');
     expect(await response.text()).toContain('first');
     expect(response.headers.get('Content-Disposition')).toMatch(/^inline/);
     expect((await call('/resume.pdf?download')).headers.get('Content-Disposition')).toMatch(/^attachment/);
     expect((await call('/resume.pdf', { headers: { 'If-None-Match': response.headers.get('ETag')! } })).status).toBe(304);
-
-    const second = await send('second');
-    await api.post(`/resumes/${second}/activate`);
-    expect(await (await call('/resume.pdf')).text()).toContain('second');
-    expect(await (await api.get('/resumes')).json()).toHaveLength(2);
-    expect((await api.delete(`/resumes/${second}`)).status).toBe(409);
-    expect((await api.delete(`/resumes/${first}`)).status).toBe(204);
   });
 
-  it('must be a real PDF', async () => {
-    const form = new FormData();
-    form.append('file', new File(['not a pdf'], 'cv.pdf'));
-    expect((await upload(cookie, '/resumes', form)).status).toBe(415);
+  it('replaces the old one and frees its storage', async () => {
+    await publishBasics(api);
+    await send('first');
+    const { id, pending } = await send('second');
+    expect(pending).toBe(0);
+    expect(await live()).toContain('second');
+    expect(await stored()).toEqual([`resumes/${id}.pdf`]);
+    expect(await (await api.get('/resumes')).json()).toMatchObject([{ id, isActive: true }]);
+    expect((await api.delete(`/resumes/${id}`)).status).toBe(409);
+  });
+
+  it('keeps the old one when asked, and can go back to it', async () => {
+    await publishBasics(api);
+    const first = await send('first');
+    const second = await send('second', true);
+    expect(await stored()).toHaveLength(2);
+    await api.post(`/resumes/${first.id}/activate`);
+    expect(await live()).toContain('first');
+    expect((await api.delete(`/resumes/${second.id}`)).status).toBe(204);
+    expect(await stored()).toEqual([`resumes/${first.id}.pdf`]);
+  });
+
+  it.each([
+    ['cannot be saved', () => broken('put', async () => { throw new Error('no'); })],
+    ['cannot be read back', () => broken('get', async () => null)],
+    ['comes back damaged', () => broken('get', async () => new Response('%PDF-1.7 other').body)],
+  ])('stays when the new one %s', async (_, files) => {
+    await publishBasics(api);
+    const { id } = await send('first');
+    expect((await sendWith(files(), 'second')).status).toBeGreaterThanOrEqual(500);
+    expect(await live()).toContain('first');
+    expect(await stored()).toEqual([`resumes/${id}.pdf`]);
+  });
+
+  it('remembers an old file that could not be removed', async () => {
+    await publishBasics(api);
+    await send('first');
+    const response = await sendWith(broken('delete', async () => { throw new Error('no'); }), 'second');
+    expect(await response.json()).toMatchObject({ pending: 1 });
+    expect(await live()).toContain('second');
+    expect(await stored()).toHaveLength(2);
+    expect(await (await api.get('/storage')).json()).toMatchObject({ pending: 1 });
+    expect(await (await api.post('/storage/retry')).json()).toEqual({ pending: 0 });
+    expect(await stored()).toHaveLength(1);
+    expect(await live()).toContain('second');
+  });
+
+  it.each([
+    ['text named as a PDF', form('not a pdf')],
+    ['a PDF with another name', form('%PDF-1.7', false, 'cv.exe')],
+    ['a PDF with another type', form('%PDF-1.7', false, 'cv.pdf', 'text/html')],
+  ])('refuses %s', async (_, data) => {
+    expect((await upload(cookie, '/resumes', data)).status).toBe(415);
+  });
+});
+
+describe('storage', () => {
+  const add = async () => (await (await upload(cookie, '/media', imageForm())).json<any>()).id as string;
+
+  it('shows what uses each file and deletes only what nothing uses', async () => {
+    await publishBasics(api);
+    const [unused, inNews, inTrash, inText] = [await add(), await add(), await add(), await add()];
+    const [news, trashed] = [newId(), newId()];
+    await api.put(`/items/news/${news}`, { version: 0, values: { ...samples.news, image: inNews } });
+    await api.post(`/items/news/${news}/publish`);
+    // The working copy no longer uses the file, but the public copy does.
+    await api.put(`/items/news/${news}`, { version: 1, values: samples.news });
+    await api.put(`/items/projects/${trashed}`, { version: 0, values: { ...samples.projects, thumbnail: inTrash } });
+    await api.delete(`/items/projects/${trashed}`);
+    await api.put(`/items/posts/${newId()}`, { version: 0, values: { ...samples.posts, body: { type: 'doc', content: [{ type: 'gallery', attrs: { mediaIds: [inText] } }] } } });
+
+    const { media } = await (await api.get('/storage')).json<any>();
+    const usage = Object.fromEntries(media.map((item: any) => [item.id, item.usage.map((use: any) => [use.collection, use.trashed])]));
+    expect(usage).toEqual({ [unused]: [], [inNews]: [['news', false]], [inTrash]: [['projects', true]], [inText]: [['posts', false]] });
+
+    const result = await (await api.post('/storage/delete', { ids: [unused, inNews, inTrash, inText] })).json();
+    expect(result).toEqual({ deleted: [unused], pending: 0 });
+    expect((await env.FILES_KV.list()).keys).toHaveLength(3);
+    expect((await call(`/media/${inNews}/480.png`)).status).toBe(200);
+  });
+
+  it('deletes nothing while the website is behind', async () => {
+    await publishBasics(api);
+    const id = await add();
+    github.failWith = 500;
+    await api.post('/sync');
+    expect((await api.post('/storage/delete', { ids: [id] })).status).toBe(409);
+    github.failWith = 0;
+    await api.post('/sync');
+    expect(await (await api.post('/storage/delete', { ids: [id] })).json()).toMatchObject({ deleted: [id] });
+  });
+
+  it('finds files without a record, but not those of a running upload', async () => {
+    const id = await add();
+    const old = { metadata: { size: 5, at: Date.now() - 7_200_000 } };
+    await env.FILES_KV.put(`media/${newId()}/480.png`, 'stray', old);
+    await env.FILES_KV.put(`resumes/${newId()}.pdf`, 'stray', old);
+    await env.FILES_KV.put(`media/${newId()}/480.png`, 'running', { metadata: { size: 7, at: Date.now() } });
+    await env.FILES_KV.put('something-else', 'not ours', old);
+    expect(await (await api.get('/storage/leftovers')).json()).toEqual({ count: 2, size: 10 });
+    expect(await (await api.post('/storage/leftovers/delete')).json()).toEqual({ deleted: 2, pending: 0 });
+    expect((await env.FILES_KV.list()).keys).toHaveLength(3);
+    expect((await api.get(`/media/${id}/480.png`)).status).toBe(200);
+  });
+
+  it('never removes a listed file that has a record', async () => {
+    const id = await add();
+    await env.DB.prepare("INSERT INTO pending_deletes VALUES (?, '')").bind(`media/${id}/480.png`).run();
+    await api.post('/storage/retry');
+    expect((await api.get(`/media/${id}/480.png`)).status).toBe(200);
+  });
+
+  it('is only for the administrator', async () => {
+    for (const path of ['/storage', '/storage/leftovers']) expect((await call(`/api/admin${path}`)).status).toBe(401);
+    for (const path of ['/storage/delete', '/storage/retry', '/storage/leftovers/delete']) expect((await call(`/api/admin${path}`, { method: 'POST' })).status).toBe(401);
   });
 });
 
