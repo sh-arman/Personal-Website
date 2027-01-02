@@ -1,7 +1,7 @@
 import type { Profile, SiteContent } from '../../../shared/content.ts';
 import { useSite } from './context.ts';
 import { Icon, type IconName } from './Icon.tsx';
-import { Image, Logo, useMedia } from './Media.tsx';
+import { Image, useMedia } from './Media.tsx';
 
 /** Addresses for reading the CV inside a page and for saving it. A Google Drive link becomes Drive's own viewer. */
 export function cvLinks({ hasResume, apiOrigin, profile }: SiteContent) {
@@ -42,13 +42,10 @@ export function Sidebar({ brief }: { brief: boolean }) {
         <div>
           <Name class="name"><a href={base}>{profile.fullName}</a></Name>
           {profile.title && <p class="role">{profile.title}</p>}
-          <div class="affiliation">
-            <Logo of={profile.university} eager />
-            <p>
-              {[profile.academicStatus, profile.department].filter(Boolean).join(', ')}
-              {profile.university && <><br />{profile.universityUrl ? <a href={profile.universityUrl}>{profile.university}</a> : profile.university}</>}
-            </p>
-          </div>
+          <p class="affiliation">
+            {[profile.academicStatus, profile.department].filter(Boolean).join(', ')}
+            {profile.university && <><br />{profile.universityUrl ? <a href={profile.universityUrl}>{profile.university}</a> : profile.university}</>}
+          </p>
           {profile.showLocation && profile.location && <p class="place"><Icon name="pin" />{profile.location}</p>}
           {emailsOf(profile).map((email) => <p key={email} class="place"><Icon name="mail" /><a href={`mailto:${email}`}>{email}</a></p>)}
         </div>

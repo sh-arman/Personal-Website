@@ -61,12 +61,12 @@ export function Cover({ of, image, sizes, eager, still: onlyStill }: { of: strin
   );
 }
 
-/** The university mark that comes with the site. The sidebar and the education list share one file. */
-export function Logo({ of, eager }: { of: string; eager?: boolean }) {
+/** The university mark that comes with the site. Jobs and degrees share one file. */
+export function Logo({ of }: { of: string }) {
   const { base } = useSite();
   const logo = logos[of];
   if (!logo) return null;
-  return <img class="logo" src={`${base}images/logos/${logo.file}`} width={192} height={192} alt={logo.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />;
+  return <img class="logo" src={`${base}images/logos/${logo.file}`} width={192} height={192} alt={logo.alt} loading="lazy" decoding="async" />;
 }
 
 export function PdfLink({ id, label }: { id: string | null; label: string }) {

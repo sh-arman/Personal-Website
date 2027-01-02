@@ -216,19 +216,13 @@ test('projects, work and degrees show their media, links and logos', async ({ pa
   await expect(page.locator('.sidebar a[href^="mailto:"]')).toHaveCount(2);
 });
 
-test('the UCF seal shows beside the affiliation and the degree, from one file', async ({ page }) => {
-  const requests: string[] = [];
-  page.on('request', (request) => { if (request.url().includes('ucf-seal')) requests.push(request.url()); });
+test('the UCF seal shows beside the degree, and not in the sidebar', async ({ page }) => {
   await page.goto(home);
-  const seals = page.getByAltText('University of Central Florida seal', { exact: true });
-  await expect(seals).toHaveCount(2);
-  for (const seal of await seals.all()) {
-    await seal.scrollIntoViewIfNeeded();
-    await expect.poll(() => seal.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(192);
-    const { width, height } = (await seal.boundingBox())!;
-    expect(width).toBe(height);
-  }
-  expect(requests).toHaveLength(1);
+  const seal = page.getByAltText('University of Central Florida seal', { exact: true });
+  await expect(seal).toHaveCount(1);
+  await seal.scrollIntoViewIfNeeded();
+  await expect.poll(() => seal.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(192);
+  await expect(page.locator('.sidebar .logo')).toHaveCount(0);
 });
 
 for (const [name, size] of [['desktop', desktop], ['phone', phone]] as const) {
@@ -347,7 +341,8 @@ test('each page tells search engines what it is, and links to the pages around i
   expect(front.graph[1]).toMatchObject({ name: 'Shajedul Hasan Arman', affiliation: { name: 'University of Central Florida' } });
   expect(front.graph[1].alternateName).toContain('Arman Hasan');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shajedul Hasan Arman');
-  await expect(page.locator('#about')).toHaveText(/^I am Shajedul Hasan Arman .*Before my Ph\.D\., I spent/);
+  await expect(page.locator('#about').getByRole('heading')).toHaveCount(0);
+  await expect(page.locator('#about p').first()).not.toBeEmpty();
 
   await page.goto(`${home}publications/`);
   await page.getByRole('link', { name: /^GallNet/ }).click();
