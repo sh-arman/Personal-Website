@@ -1,7 +1,7 @@
 import { Fragment, type ComponentChildren } from 'preact';
 import type { Achievement, Experience, Post, Profile, Project, Publication } from '../../../shared/content.ts';
 import { stills } from '../../../shared/content.ts';
-import { listOf, newsPages, newsPath } from '../../../shared/seo.ts';
+import { listOf, newsPages, newsPath, otherNames } from '../../../shared/seo.ts';
 import { achievementCategories, projectCategories, publicationCategories } from '../../../shared/schema.ts';
 import { readingMinutes } from '../../../shared/richText.ts';
 import type { SiteContext } from './context.ts';
@@ -253,8 +253,9 @@ const HomeCrumb = () => <Breadcrumbs trail={[{ label: 'Home', path: '' }]} />;
 export function AboutPage({ site }: { site: SiteContext }) {
   const { content, base } = site;
   const { profile, settings } = content;
+  const others = otherNames(profile);
   const facts: [string, ComponentChildren][] = [
-    ['Name', [profile.fullName, ...profile.alternateNames.length ? [`also written ${profile.alternateNames.join(', ')}`] : []].join('; ')],
+    ['Name', [profile.fullName, ...others.length ? [`also written ${others.join(', ')}`] : []].join('; ')],
     ['Position', [profile.academicStatus, profile.department].filter(Boolean).join(', ')],
     ['University', profile.university],
     ['Interests', profile.researchInterests.map((item) => item.label).join(', ')],

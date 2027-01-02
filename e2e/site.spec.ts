@@ -373,9 +373,9 @@ test('an unknown address shows the site\'s own page', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
 });
 
-test('old addresses under /home/ lead to the same page', async ({ page }) => {
-  for (const path of ['', 'cv/', 'news/2/', 'projects/dynamicmac/', 'about/?from=cv#education']) {
-    await page.goto(`/home/${path}`);
+test('old addresses lead to the same page', async ({ page }) => {
+  for (const [old, path] of [['website', ''], ['Personal-Website', 'publications/'], ['home', ''], ['home', 'cv/'], ['home', 'news/2/'], ['home', 'projects/dynamicmac/'], ['home', 'about/?from=cv#education']]) {
+    await page.goto(`/${old}/${path}`);
     await expect(page).toHaveURL(`http://localhost:4400/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   }

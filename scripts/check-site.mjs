@@ -7,8 +7,8 @@ const dist = resolve(process.argv[2] ?? 'dist');
 const { homepage } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const home = new URL(`${(process.env.SITE_URL || homepage).replace(/\/$/, '')}/`);
 const base = home.pathname.replace(/\/$/, '');
-// Pages under home/ only forward the old addresses.
-const pages = readdirSync(dist, { recursive: true }).map(String).filter((file) => file.endsWith('.html') && !/^(google|home\/)/.test(file));
+// Pages under these folders only forward the old addresses.
+const pages = readdirSync(dist, { recursive: true }).map(String).filter((file) => file.endsWith('.html') && !/^(google|(website|Personal-Website|home)\/)/.test(file));
 const html = new Map(pages.map((file) => [file, readFileSync(join(dist, file), 'utf8')]));
 const problems = [];
 

@@ -1,4 +1,4 @@
-import type { News, Project, Publication, SiteContent } from './content.ts';
+import type { News, Profile, Project, Publication, SiteContent } from './content.ts';
 import { richTextToPlain, type RichNode } from './richText.ts';
 import type { CollectionName } from './schema.ts';
 
@@ -33,6 +33,12 @@ export const isDrawn = (page: PageInfo, media: SiteContent['media']) => !page.pa
 export function shareImageOf(page: Pick<PageInfo, 'path' | 'image'>, { media, settings }: SiteContent, drawn: boolean) {
   const uploaded = media[page.image ?? ''] ?? (drawn ? undefined : media[settings.shareImage ?? '']);
   return uploaded ? { uploaded } : { path: drawn ? `share/${page.path.replace(/\/$/, '')}.jpg` : 'images/share.jpg' };
+}
+
+/** Other forms of the name, without those that differ from an earlier one only in capitals. */
+export function otherNames({ fullName, alternateNames }: Pick<Profile, 'fullName' | 'alternateNames'>) {
+  const seen = new Set([fullName.toLowerCase()]);
+  return alternateNames.filter((name) => !seen.has(name.toLowerCase()) && seen.add(name.toLowerCase()));
 }
 
 export const listOf = (names: string[]) => new Intl.ListFormat('en').format(names);
@@ -92,7 +98,7 @@ export function pagesOf(content: SiteContent): PageInfo[] {
     })),
     ...(content.experience.length ? [{
       ...base, path: 'experience/', label: 'Experience', title: `Experience — ${name}`,
-      description: clip(`Work and academic positions of ${name} at ${listOf([...new Set(content.experience.map((item) => item.organization))])}.`),
+      description: clip(`Work and academic positions of ${name} at ${listOf([...new Set(content.experience.map((item) => item.organization))]).replace(/\.$/, '')}.`),
       updated: newest(content.experience), source: { collection: 'experience' as const, id: '' },
     }] : []),
     ...(posts.length ? [{
