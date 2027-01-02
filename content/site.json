@@ -28,11 +28,8 @@
           "type": "paragraph",
           "content": [
             {
-              "type": "hardBreak"
-            },
-            {
               "type": "text",
-              "text": "Hello, I am Arman, a 2nd year Ph.D. student in Ph.D. student in Computer Science at the University of Central Florida (UCF), under supervised by "
+              "text": "Hello, I am Arman, a second-year Ph.D. student in Computer Science at the University of Central Florida (UCF), under the supervision of "
             },
             {
               "type": "text",
@@ -43,6 +40,12 @@
                   "attrs": {
                     "href": "https://healthprofessions.ucf.edu/person/jaeyoung-park/"
                   }
+                },
+                {
+                  "type": "bold"
+                },
+                {
+                  "type": "italic"
                 }
               ]
             },
@@ -57,20 +60,7 @@
           "content": [
             {
               "type": "text",
-              "text": "My research domain is about machine learning for healthcare: explainable AI and self-supervised learning for biomedical imaging, with models whose predictions clinicians can check. My work spans XAI methods (SHAP, Grad-CAM), contrastive representation learning (SimCLR), and multimodal learning for healthcare, with "
-            },
-            {
-              "type": "text",
-              "text": "13 publications",
-              "marks": [
-                {
-                  "type": "bold"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "text": " across IEEE conferences, journals, and peer-reviewed venues."
+              "text": "My research domain is about machine learning for healthcare: explainable AI and self-supervised learning for biomedical imaging, with models whose predictions clinicians can check. My work spans XAI methods (SHAP, Grad-CAM), contrastive representation learning (SimCLR), and multimodal learning for healthcare, with 13 publications across IEEE conferences, journals, and peer-reviewed venues."
             }
           ]
         }
@@ -93,7 +83,7 @@
           "content": [
             {
               "type": "text",
-              "text": "I received my B.Sc. in Computer Science and Engineering from the University of Asia Pacific (UAP) in 2021, advised by "
+              "text": "I received my B.Sc. in Computer Science and Engineering from the University of Asia Pacific (UAP) in 2021, supervised by "
             },
             {
               "type": "text",
@@ -104,6 +94,12 @@
                   "attrs": {
                     "href": "https://cse.uap-bd.edu/people/faculty/tam/"
                   }
+                },
+                {
+                  "type": "bold"
+                },
+                {
+                  "type": "italic"
                 }
               ]
             },
