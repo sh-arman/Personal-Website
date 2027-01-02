@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import raw from '../content/site.json';
 import type { Post, SiteContent } from './content.ts';
-import { checkPages, clip, isDrawn, pagesOf, shareImageOf, verificationCode } from './seo.ts';
+import { checkPages, clip, isDrawn, otherNames, pagesOf, shareImageOf, verificationCode } from './seo.ts';
 
 const siteUrl = 'https://example.com/home/';
 const load = () => structuredClone(raw) as unknown as SiteContent;
@@ -43,6 +43,13 @@ test('a sharing image is the uploaded one, the drawn one or the one for the whol
   content.projects[0]!.thumbnail = 'picture';
   content.media = { picture: { id: 'picture' } as SiteContent['media'][string] };
   expect(of('projects/dynamicmac/').uploaded?.id).toBe('picture');
+});
+
+test('other names are listed once, and a name ending in a period does not end the sentence twice', () => {
+  expect(otherNames({ fullName: 'Ada Byron', alternateNames: ['A. Byron', 'ada byron', 'a. byron', 'Ada'] })).toEqual(['A. Byron', 'Ada']);
+  const content = load();
+  content.experience = [{ ...content.experience[0]!, organization: 'Nextgen Innovation Ltd.' }];
+  expect(pagesOf(content).find((page) => page.path === 'experience/')!.description).toMatch(/at Nextgen Innovation Ltd\.$/);
 });
 
 test('texts are cut at a word, and a pasted verification tag gives its code', () => {

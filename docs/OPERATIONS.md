@@ -25,7 +25,7 @@ Add migrations as new numbered files in `worker/migrations/`. Never edit one tha
 
 GitHub Pages addresses follow the repository name, and **old addresses stop working**. After a rename or a new domain, run **Deploy website** and then **Deploy backend**. Both pick up the new address. The publishing token keeps working. Update links on LinkedIn, Google Scholar and your CV yourself.
 
-The site lived under `/home/` until January 2027. The build adds a small forwarding page for each old address (`oldAddresses` in `site/astro.config.ts`). Do not create a repository named `home` with GitHub Pages: it would replace them.
+The site lived under `/website/`, then `/Personal-Website/`, then `/home/` until January 2027. The build adds a small forwarding page for each old address (`oldAddresses` in `site/astro.config.ts`). Do not create a repository with one of those names and GitHub Pages: it would replace them.
 
 ## Change the dashboard's address
 

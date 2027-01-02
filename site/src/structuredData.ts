@@ -1,5 +1,5 @@
 import type { SiteContent } from '../../shared/content.ts';
-import { hasProjectPage, publicationPath, type PageInfo } from '../../shared/seo.ts';
+import { hasProjectPage, otherNames, publicationPath, type PageInfo } from '../../shared/seo.ts';
 import { richTextToPlain } from '../../shared/richText.ts';
 import { cvLinks, emailsOf } from './components/Sidebar.tsx';
 import { profileLinks } from './components/Profiles.tsx';
@@ -23,7 +23,7 @@ export function structuredData(content: SiteContent, page: PageInfo, home: strin
     '@type': type, '@id': `${url}#page`, url, name: page.title, description: page.description, inLanguage: 'en', dateModified: page.updated, isPartOf: { '@id': `${home}#website` }, ...extra,
   });
   const person = omitEmpty({
-    ...me, alternateName: profile.alternateNames, image: portrait, description: settings.seoDescription || richTextToPlain(profile.shortBio),
+    ...me, alternateName: otherNames(profile), image: portrait, description: settings.seoDescription || richTextToPlain(profile.shortBio),
     email: emailsOf(profile).map((email) => `mailto:${email}`),
     jobTitle: [...new Set([[profile.academicStatus, profile.department].filter(Boolean).join(', '), ...experience.filter((item) => item.current).map((item) => item.title)])].filter(Boolean),
     affiliation: profile.university && place(profile.university, profile.universityUrl),
