@@ -13,7 +13,7 @@ Papers, projects and articles without a picture get a drawn sharing image with t
 
 ## Google Search Console
 
-1. Open [Search Console](https://search.google.com/search-console), choose **Add property**, then **URL prefix**, and enter `https://sh-arman.github.io/home/`. The **Domain** type does not work, because github.io is not yours.
+1. Open [Search Console](https://search.google.com/search-console), choose **Add property**, then **URL prefix**, and enter `https://sh-arman.github.io/`. The **Domain** type does not work, because github.io is not yours.
 2. Choose **HTML tag** and compare its code with the one in **Website settings**. If it differs, paste the new one there, publish, wait two minutes, then choose **Verify**.
 3. Under **Sitemaps**, submit `sitemap.xml`. For github.io sites this can say "Couldn't fetch" for a long time. The next step does not depend on it.
 4. Paste a page address into the search bar at the top and choose **Request indexing**. Start with the home page, `about/`, `publications/` and your most important papers. Google limits the number per day.
@@ -23,8 +23,8 @@ Papers, projects and articles without a picture get a drawn sharing image with t
 
 1. Open [Bing Webmaster Tools](https://www.bing.com/webmasters) and import the site from Search Console. No code is needed for that.
 2. To add it by hand instead, choose the meta tag, paste it into **Website settings**, publish, then verify.
-3. Submit `https://sh-arman.github.io/home/sitemap.xml` under **Sitemaps**.
+3. Submit `https://sh-arman.github.io/sitemap.xml` under **Sitemaps**.
 
 ## robots.txt
 
-Crawlers read `robots.txt` only at the root of a host, `https://sh-arman.github.io/robots.txt`. This site lives under `/home/`, so its own file is not read, and no file at the root means that everything may be crawled. Pages are therefore kept out of results with a `noindex` tag, never with robots.txt. With your own domain, the file counts without a change.
+`https://sh-arman.github.io/robots.txt` allows everything and names the sitemap. It counts for every site under this address, including DynamicMac. Pages are kept out of results with a `noindex` tag, never with robots.txt: a page that crawlers may not read can still appear in results.

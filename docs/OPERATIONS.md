@@ -13,7 +13,7 @@ Use the dashboard. **Save draft** keeps a change private. **Publish** puts it on
 
 ## Update the code
 
-Open a pull request. The checks run by themselves, and merging to `main` deploys the website. If `admin/`, `worker/`, `shared/` or `site/src/components/` changed, also run [Deploy backend](https://github.com/sh-arman/home/actions/workflows/deploy-backend.yml). It applies new database migrations first.
+Open a pull request. The checks run by themselves, and merging to `main` deploys the website. If `admin/`, `worker/`, `shared/` or `site/src/components/` changed, also run [Deploy backend](https://github.com/sh-arman/sh-arman.github.io/actions/workflows/deploy-backend.yml). It applies new database migrations first.
 
 **What a backend deployment leaves alone:** secrets and variables you added in Cloudflare, custom domains, the database and the stored files. It checks this itself: it stops before changing anything if the database or file store is not the one in use, compares the settings before and after, and tests the database connection and the Google sign-in address at the end. The run's summary lists what was kept. It never deletes a database, a file store or a secret.
 
@@ -24,6 +24,8 @@ Add migrations as new numbered files in `worker/migrations/`. Never edit one tha
 ## Rename the repository or use your own domain
 
 GitHub Pages addresses follow the repository name, and **old addresses stop working**. After a rename or a new domain, run **Deploy website** and then **Deploy backend**. Both pick up the new address. The publishing token keeps working. Update links on LinkedIn, Google Scholar and your CV yourself.
+
+The site lived under `/home/` until January 2027. The build adds a small forwarding page for each old address (`oldAddresses` in `site/astro.config.ts`). Do not create a repository named `home` with GitHub Pages: it would replace them.
 
 ## Change the dashboard's address
 
@@ -37,7 +39,7 @@ The address is `https://<Worker name>.<account subdomain>.workers.dev/admin/`. T
 ## Go back to an earlier version
 
 - **One item:** choose **Unpublish**, or edit it and publish again. Deleted items can be restored from the trash.
-- **The website:** in [Deploy website](https://github.com/sh-arman/home/actions/workflows/deploy-site.yml), open the last good run and choose **Re-run all jobs**. For a code change, revert its pull request.
+- **The website:** in [Deploy website](https://github.com/sh-arman/sh-arman.github.io/actions/workflows/deploy-site.yml), open the last good run and choose **Re-run all jobs**. For a code change, revert its pull request.
 - **The backend:** in Cloudflare, open **admin**, then **Deployments**, and roll back to an earlier version. This does not undo migrations.
 - **The database:** D1 keeps 7 days of history on the free plan. `npx wrangler d1 time-travel restore personal-website --timestamp=<time>`
 

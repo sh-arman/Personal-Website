@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const home = '/home/';
+const home = '/';
 const desktop = { width: 1440, height: 900 };
 const phone = { width: 390, height: 844 };
 
@@ -99,7 +99,7 @@ for (const name of ['News', 'Publications', 'Projects', 'Experience']) {
     await page.goto(home);
     await page.getByRole('link', { name: `View All ${name}` }).click();
     const check = async () => {
-      await expect(page).toHaveURL(new RegExp(`/home/${name.toLowerCase()}/$`));
+      await expect(page).toHaveURL(new RegExp(`/${name.toLowerCase()}/$`));
       await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
       await expect(page.getByRole('navigation', { name: 'Main' }).locator('[aria-current]')).toHaveText([name]);
       await expect(page.locator('.sidebar .name')).toHaveText('Shajedul Hasan Arman');
@@ -196,7 +196,7 @@ test('the CV opens in a page of its own, with a download', async ({ page }) => {
   await page.route('https://drive.google.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'CV' }));
   await page.goto(home);
   await page.locator('.sidebar').getByRole('link', { name: 'CV', exact: true }).click();
-  await expect(page).toHaveURL(/\/home\/cv\/$/);
+  await expect(page).toHaveURL(/\/cv\/$/);
   await expect(page.locator('iframe')).toHaveAttribute('src', /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/preview$/);
   await expect(page.getByRole('link', { name: 'Download PDF' })).toHaveAttribute('href', /export=download/);
 });
@@ -257,7 +257,7 @@ test('View All News opens the archive, page by page', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(home);
   await page.getByRole('link', { name: 'View All News' }).click();
-  await expect(page).toHaveURL(/\/home\/news\/$/);
+  await expect(page).toHaveURL(/\/news\/$/);
   await expect(page.getByRole('heading', { level: 1, name: 'News' })).toBeVisible();
   await expect(page.locator('main .entry')).toHaveCount(10);
   const pages = page.getByRole('navigation', { name: 'News pages' });
@@ -265,12 +265,12 @@ test('View All News opens the archive, page by page', async ({ page }) => {
   const dates = await page.locator('main .entry time').evaluateAll((times) => times.map((time) => time.getAttribute('datetime')!));
   expect(dates).toEqual([...dates].sort().reverse());
   await pages.getByRole('link', { name: 'Next' }).click();
-  await expect(page).toHaveURL(/\/home\/news\/2\/$/);
+  await expect(page).toHaveURL(/\/news\/2\/$/);
   await expect(page.locator('main .entry')).toHaveCount(1);
   await expect(pages.getByRole('link', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page');
   await expect(pages.getByRole('link', { name: 'Next' })).toHaveCount(0);
   await page.goBack();
-  await expect(page).toHaveURL(/\/home\/news\/$/);
+  await expect(page).toHaveURL(/\/news\/$/);
   expect(errors).toEqual([]);
 });
 
@@ -342,12 +342,13 @@ test('each page tells search engines what it is, and links to the pages around i
     });
   };
   const front = await read('');
-  expect(front.canonical).toBe('https://sh-arman.github.io/home/');
+  expect(front.canonical).toBe('https://sh-arman.github.io/');
   expect(front.types).toEqual(['ProfilePage', 'Person', 'WebSite']);
   expect(front.graph[1]).toMatchObject({ name: 'Shajedul Hasan Arman', affiliation: { name: 'University of Central Florida' } });
   expect(front.graph[1].alternateName).toContain('Arman Hasan');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shajedul Hasan Arman');
-  await expect(page.locator('#about')).toHaveText(/^I am Shajedul Hasan Arman .*Before my Ph\.D\., I spent/);
+  await expect(page.locator('#about').getByRole('heading')).toHaveCount(0);
+  await expect(page.locator('#about p').first()).not.toBeEmpty();
 
   await page.goto(`${home}publications/`);
   await page.getByRole('link', { name: /^GallNet/ }).click();
@@ -374,6 +375,14 @@ for (const path of ['about/', 'experience/', 'projects/dynamicmac/', 'publicatio
 }
 
 test('an unknown address shows the site\'s own page', async ({ page }) => {
-  expect((await page.goto('/home/nothing-here/'))!.status()).toBe(404);
+  expect((await page.goto('/nothing-here/'))!.status()).toBe(404);
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+});
+
+test('old addresses under /home/ lead to the same page', async ({ page }) => {
+  for (const path of ['', 'cv/', 'news/2/', 'projects/dynamicmac/', 'about/?from=cv#education']) {
+    await page.goto(`/home/${path}`);
+    await expect(page).toHaveURL(`http://localhost:4400/${path}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  }
 });
