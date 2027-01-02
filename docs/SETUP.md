@@ -24,13 +24,13 @@ You need a Google account, a GitHub account and an email address for Cloudflare.
    | Account | Account Settings | Read |
 
 3. Under **Account Resources**, choose only your own account. Create the token and copy it. It is shown once.
-4. Open <https://github.com/sh-arman/home/settings/secrets/actions> and add two repository secrets:
+4. Open <https://github.com/sh-arman/sh-arman.github.io/settings/secrets/actions> and add two repository secrets:
    - `CLOUDFLARE_API_TOKEN`: the token
    - `CLOUDFLARE_ACCOUNT_ID`: the Account ID from step 1
 
 ## 3. Deploy the backend
 
-1. Open <https://github.com/sh-arman/home/actions/workflows/deploy-backend.yml>, choose **Run workflow**, keep `main`, and run it.
+1. Open <https://github.com/sh-arman/sh-arman.github.io/actions/workflows/deploy-backend.yml>, choose **Run workflow**, keep `main`, and run it.
 2. When it is green, open the run. Its summary shows your **dashboard address** and your **Google redirect address**. Keep the page open.
 
 The run creates the database and file storage, copies the current website content into the database, and adds eight older projects as private drafts. Running it again is safe.
@@ -54,7 +54,7 @@ The run creates the database and file storage, copies the current website conten
 
 1. Open <https://github.com/settings/personal-access-tokens/new>.
 2. Name it `website publishing` and choose an expiry. Add a reminder to your calendar, because publishing stops when it expires.
-3. **Repository access**: Only select repositories, then `sh-arman/home`.
+3. **Repository access**: Only select repositories, then `sh-arman/sh-arman.github.io`.
 4. **Permissions**, repository: set **Contents** to **Read and write**. Add nothing else.
 5. Generate the token and copy it.
 

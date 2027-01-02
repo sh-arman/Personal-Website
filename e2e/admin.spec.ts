@@ -413,7 +413,7 @@ test('search texts are previewed, published and checked', async ({ page }) => {
   const findings = page.locator('.findings li');
   await expect(findings.filter({ hasText: 'GallNet' })).toContainText('Hidden from search engines');
   await page.locator('table').getByRole('button', { name: 'About', exact: true }).click();
-  await expect(page.locator('.result')).toContainText('sh-arman.github.io › home › about');
+  await expect(page.locator('.result')).toContainText('sh-arman.github.io › about');
   await page.getByRole('link', { name: 'Edit home page and verification' }).click();
   await page.getByLabel('Bing Webmaster Tools code').fill('<meta name="msvalidate.01" content="AB12" />');
   await page.getByRole('button', { name: 'Publish', exact: true }).click();
@@ -424,11 +424,11 @@ test('a message sent from the built website reaches the admin panel', async ({ p
   // Without the test build, this would open the real website and send its owner a message.
   expect(builtSite, 'the article test must run first').not.toBe('');
   await context.route('https://sh-arman.github.io/**', (route) => {
-    const path = new URL(route.request().url()).pathname.replace('/home/', '');
+    const path = new URL(route.request().url()).pathname.slice(1);
     return route.fulfill({ path: join(builtSite, 'dist', path || 'index.html') });
   });
   await context.grantPermissions(['local-network-access'], { origin: 'https://sh-arman.github.io' });
-  await page.goto('https://sh-arman.github.io/home/');
+  await page.goto('https://sh-arman.github.io/');
   const form = page.locator('form[data-contact]');
   await form.getByRole('button', { name: 'Send message' }).click();
   await expect(form.getByLabel('Name')).toBeFocused();
