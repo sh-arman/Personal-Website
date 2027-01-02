@@ -192,16 +192,7 @@
           "content": [
             {
               "type": "text",
-              "text": "Open to research collaboration, internships, and industry roles.",
-              "marks": [
-                {
-                  "type": "bold"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "text": " If your lab works on explainable AI, medical imaging, or trustworthy ML or your team needs an engineer who has shipped production systems and publishes research I'd love to talk."
+              "text": "Open to research collaboration, internships, and industry roles."
             }
           ]
         }
